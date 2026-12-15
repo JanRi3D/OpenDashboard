@@ -1,0 +1,28 @@
+# Decision records
+
+One file per architectural decision. Each states the context, the decision, the alternatives that were considered and the consequences. The full argument is in the [blueprint](../blueprint/README.md); these records are the short, binding form.
+
+A decision is changed by adding a new record that supersedes the old one, never by rewriting history.
+
+| # | Decision | Status | Blueprint |
+|---|---|---|---|
+| [0001](0001-minimum-android-api-16.md) | Support Android from API 16 | Accepted | D1, Q1 |
+| [0002](0002-own-scene-renderer.md) | Own scene renderer on `android.graphics.Canvas` | Accepted | D2 |
+| [0003](0003-shared-engine-kotlin-multiplatform.md) | Shared engine in Kotlin Multiplatform | Accepted, pending Phase 0 spike 0.2 | D3, Q2 |
+| [0004](0004-studio-stack.md) | Studio stack | Accepted | D4 |
+| [0005](0005-theme-format.md) | Theme format: declarative documents in a ZIP, no code | Accepted | D5 |
+| [0006](0006-extension-model.md) | Extensions as declarative modules and provider apps | Accepted | D6, Q3 |
+| [0007](0007-fixed-system-screens.md) | System screens have a fixed structure | Accepted | D7, Q4 |
+| [0008](0008-layout-model.md) | Layout by constraint boxes, containers and screen classes | Accepted | D8 |
+| [0009](0009-engine-owned-text-layout.md) | Engine-owned text layout, bundled fonts | Accepted, pending Phase 0 spike 0.3; "no kerning" superseded by 0018 | D9 |
+| [0010](0010-immutable-themes-and-overlay.md) | Immutable themes, personal changes as an overlay | Accepted | D10 |
+| [0011](0011-data-keys-and-value-status.md) | Short data keys defined against VSS; every value has a status | Accepted | D11 |
+| [0012](0012-files-first-live-link-later.md) | Files first, live link later | Accepted | D12 |
+| [0013](0013-licence-apache-2.md) | Licence: Apache-2.0 | Accepted | D13, Q6 |
+| [0014](0014-one-repository.md) | One repository; car integrations separate | Accepted | D14 |
+| [0015](0015-application-identity.md) | New, project-neutral application id | Accepted; exact value open | Q7 |
+| [0016](0016-vehicle-data-after-mvp.md) | Real vehicle data after the MVP | Accepted | Q5 |
+| [0017](0017-mvp-acceptance.md) | How the MVP is accepted | Accepted; tolerance set in Phase 0 | Q8 |
+| [0018](0018-pair-kerning-from-format-version-1.md) | Pair kerning in the engine from format version 1 | Accepted | D9 |
+
+Records 0001 to 0017 were agreed by the project owner on 15 December 2026. Record 0018 was agreed the same day, after the first Phase 0 measurements.
