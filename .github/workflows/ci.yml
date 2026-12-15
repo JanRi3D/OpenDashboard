@@ -35,8 +35,26 @@ jobs:
       - name: Engine tests on the JVM and in JavaScript
         run: ./gradlew :engine:jvmTest :engine:jsNodeTest
 
+      # Building the app also checks and packs the themes with the command-line tool.
       - name: App tests, lint and debug build
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      # The Studio uses the engine as a package, so it has to exist before npm looks for it.
+      - name: Engine as a JavaScript package
+        run: ./gradlew :engine:jsNodeProductionLibraryDistribution
+
+      - name: Studio packages
+        working-directory: studio
+        run: npm ci
+
+      - name: Studio unit tests and build
+        working-directory: studio
+        run: npm test && npm run build
+
+      # Uses the Chrome that the runner brings along.
+      - name: Studio in the browser
+        working-directory: studio
+        run: npm run e2e
 
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -45,3 +63,4 @@ jobs:
           path: |
             engine/build/reports
             app/build/reports
+            studio/apps/studio/node_modules/.e2e

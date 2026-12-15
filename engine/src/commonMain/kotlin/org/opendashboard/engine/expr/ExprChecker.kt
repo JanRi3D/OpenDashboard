@@ -158,6 +158,17 @@ class ExprChecker(
                 return Kind.RECORD
             }
 
+            Fn.CONTAINS -> {
+                operand(args[0], Kind.TEXT, name)
+                operand(args[1], Kind.TEXT, name)
+                return Kind.BOOL
+            }
+
+            Fn.APP -> {
+                report("expr.app", "app() needs the name of a place as a fixed text, as in app('home.shortcut.1')", e.offset)
+                return Kind.RECORD
+            }
+
             else -> {
                 for (arg in args) operand(arg, Kind.NUMBER, name)
                 return Kind.NUMBER

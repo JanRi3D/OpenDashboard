@@ -1,0 +1,108 @@
+{
+  "id": "import", "name": "Open a theme",
+  "root": {
+    "type": "frame", "id": "import.root",
+    "children": [
+      {
+        "type": "frame", "id": "import.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "import.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          { "type": "text", "id": "import.title", "color": "$color.ink", "style": "$type.page", "box": {"grow": 1}, "text": "Open a theme" }
+        ]
+      },
+      {
+        "type": "scroll", "id": "import.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "import.loading", "style": "$type.label", "color": "$color.dim",
+            "visibleWhen": "status(launcher.import.ok) == 'loading'", "text": "Checking the theme …"
+          },
+          {
+            "type": "frame", "id": "import.good", "visibleWhen": "launcher.import.ok ?? false",
+            "layout": { "type": "row", "gap": 40, "align": "start" },
+            "variants": { "tall": {"layout": {"type": "column", "gap": 24, "align": "stretch"}} },
+            "children": [
+              {
+                "type": "image", "id": "import.preview", "src": "{{ launcher.import.preview }}", "fit": "contain",
+                "radius": 16, "box": { "width": 760, "height": 285 },
+                "variants": { "wide": {"box": {"width": 480, "height": 270}}, "tall": {"box": {"width": 270, "height": 480}} }
+              },
+              {
+                "type": "frame", "id": "import.texts", "box": { "grow": 1 },
+                "layout": { "type": "column", "gap": 12, "align": "stretch" },
+                "children": [
+                  {
+                    "type": "text", "id": "import.name", "color": "$color.ink", "style": "$type.page", "maxLines": 2,
+                    "text": "{{ launcher.import.name }} {{ launcher.import.version }}"
+                  },
+                  {
+                    "type": "text", "id": "import.by", "style": "$type.body", "color": "$color.dim",
+                    "visibleWhen": "launcher.import.by != ''", "text": "{{ launcher.import.by }}"
+                  },
+                  {
+                    "type": "text", "id": "import.about", "color": "$color.ink", "style": "$type.body",
+                    "visibleWhen": "launcher.import.about != ''", "maxLines": 3, "text": "{{ launcher.import.about }}"
+                  },
+                  {
+                    "type": "text", "id": "import.can", "style": "$type.body", "color": "$color.dim", "maxLines": 3,
+                    "text": "This theme can: {{ launcher.import.can }}."
+                  },
+                  {
+                    "type": "use", "id": "import.apps", "component": "row", "visibleWhen": "launcher.import.hasApps ?? false",
+                    "props": {
+                      "title": "Also use its apps for the shortcuts", "detail": "{{ launcher.import.apps }}",
+                      "icon": "assets/icons/apps.svg", "kind": "switch", "on": "launcher.import.takeApps",
+                      "tap": { "do": "command", "key": "launcher.import.takeApps" }
+                    }
+                  },
+                  {
+                    "type": "frame", "id": "import.buttons",
+                    "layout": { "type": "row", "gap": 16, "align": "center" },
+                    "children": [
+                      {
+                        "type": "use", "id": "import.accept", "component": "button",
+                        "props": {
+                          "label": "Use this theme", "strong": true,
+                          "tap": { "do": "command", "key": "launcher.import.accept" }
+                        }
+                      },
+                      {
+                        "type": "use", "id": "import.no", "component": "button",
+                        "props": { "label": "Not now", "tap": {"do": "nav.back"} }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "frame", "id": "import.bad", "visibleWhen": "!(launcher.import.ok ?? true)",
+            "layout": { "type": "column", "gap": 8, "align": "stretch" },
+            "children": [
+              { "type": "text", "id": "import.badTitle", "color": "$color.ink", "style": "$type.page", "text": "This theme cannot be used" },
+              {
+                "type": "text", "id": "import.badText", "style": "$type.body", "color": "$color.dim",
+                "text": "The theme in use stays as it is."
+              }
+            ]
+          },
+          {
+            "type": "repeat", "id": "import.findings", "source": "launcher.import.findings", "as": "finding",
+            "layout": { "type": "column", "gap": 8, "align": "stretch" },
+            "template": {
+              "type": "text", "id": "import.finding", "style": "$type.caption", "color": "$color.dim", "maxLines": 3,
+              "text": "{{ finding.text }}"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

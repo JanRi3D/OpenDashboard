@@ -1,0 +1,124 @@
+{
+  "id": "menu", "name": "OpenDashboard",
+  "root": {
+    "type": "frame", "id": "menu.root",
+    "children": [
+      {
+        "type": "frame", "id": "menu.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "menu.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          { "type": "text", "id": "menu.title", "color": "$color.ink", "style": "$type.page", "box": {"grow": 1}, "text": "OpenDashboard" }
+        ]
+      },
+      {
+        "type": "scroll", "id": "menu.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "use", "id": "menu.givenUp", "component": "row", "visibleWhen": "available(launcher.givenUp)",
+            "props": {
+              "title": "{{ launcher.givenUp }}", "detail": "This theme did not work and was switched off.",
+              "icon": "assets/icons/warning.svg", "kind": "plain",
+              "tap": { "do": "command", "key": "launcher.givenUp.seen" }
+            }
+          },
+          {
+            "type": "use", "id": "menu.home", "component": "row", "visibleWhen": "!launcher.isHome",
+            "props": {
+              "title": "Use as the home screen",
+              "detail": "OpenDashboard then appears at every start and with the home button.",
+              "icon": "assets/icons/launcher.svg", "tap": { "do": "command", "key": "launcher.home.choose" }
+            }
+          },
+          {
+            "type": "frame", "id": "menu.grid", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "menu.apps", "component": "row",
+                "props": {
+                  "title": "Apps", "icon": "assets/icons/apps.svg", "detail": "Open, mark as favourite, remove",
+                  "tap": { "do": "command", "key": "launcher.open", "value": "apps" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.places", "component": "row",
+                "props": {
+                  "title": "Home screen", "icon": "assets/icons/places.svg",
+                  "detail": "Apps and modules in the places of the theme",
+                  "tap": { "do": "command", "key": "launcher.open", "value": "places" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.look", "component": "row",
+                "props": {
+                  "title": "Appearance", "icon": "assets/icons/look.svg", "detail": "Colours, day and night",
+                  "tap": { "do": "command", "key": "launcher.open", "value": "appearance" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.themes", "component": "row",
+                "props": {
+                  "title": "Themes", "icon": "assets/icons/theme.svg", "detail": "{{ launcher.theme.name }}",
+                  "tap": { "do": "command", "key": "launcher.open", "value": "themes" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.units", "component": "row",
+                "props": {
+                  "title": "Units and language", "icon": "assets/icons/units.svg",
+                  "tap": { "do": "command", "key": "launcher.open", "value": "units" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.demo", "component": "row",
+                "props": {
+                  "title": "Demo", "icon": "assets/icons/demo.svg",
+                  "detail": "Invented values for the car and the music",
+                  "tap": { "do": "command", "key": "launcher.open", "value": "demo" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.media", "component": "row", "visibleWhen": "!launcher.mediaAccess",
+                "props": {
+                  "title": "Show what is playing", "icon": "assets/icons/music.svg",
+                  "detail": "Android ties this to the access to notifications.",
+                  "tap": { "do": "command", "key": "launcher.access.media" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.bluetooth", "component": "row", "visibleWhen": "!launcher.bluetoothAccess",
+                "props": {
+                  "title": "Show Bluetooth connections", "icon": "assets/icons/bluetooth.svg",
+                  "tap": { "do": "command", "key": "launcher.access.bluetooth" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.android", "component": "row",
+                "props": {
+                  "title": "Android settings", "icon": "assets/icons/settings.svg",
+                  "tap": { "do": "system.open", "target": "android" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.info", "component": "row",
+                "props": {
+                  "title": "Diagnostics", "icon": "assets/icons/info.svg", "detail": "{{ launcher.version }}",
+                  "tap": { "do": "command", "key": "launcher.open", "value": "diagnostics" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

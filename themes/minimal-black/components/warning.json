@@ -1,0 +1,17 @@
+{
+  "name": "Warning",
+  "root": {
+    "type": "frame", "id": "root", "padding": [0, 28, 0, 24],
+    "layout": { "type": "row", "gap": 14, "align": "center" }, "fill": "$color.surface",
+    "stroke": { "color": "$color.edge", "width": 1 }, "radius": 32,
+    "on": { "tap": [{"do": "nav.open", "page": "vehicle"}] }, "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+    "enter": { "from": {"opacity": 0, "translate": [0, -12]}, "motion": "$motion.calm" },
+    "children": [
+      {
+        "type": "shape", "id": "dot", "shape": "ellipse", "box": { "width": 12, "height": 12 },
+        "fill": "{{ first(vehicle.warnings).severity == 'crit' ? '$color.crit' : '$color.warn' }}"
+      },
+      { "type": "text", "id": "text", "color": "$color.ink", "style": "$type.body", "text": "{{ first(vehicle.warnings).text }}" }
+    ]
+  }
+}

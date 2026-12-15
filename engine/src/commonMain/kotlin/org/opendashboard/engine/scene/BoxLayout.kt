@@ -1,6 +1,7 @@
 package org.opendashboard.engine.scene
 
 import org.opendashboard.engine.layout.TextLayouter
+import org.opendashboard.engine.vector.VectorIcon
 import kotlin.math.max
 
 /**
@@ -36,10 +37,15 @@ internal class BoxLayout(private val layouter: TextLayouter) {
         position(root, 0.0, 0.0)
     }
 
+    /** Puts the nodes at their places again after something was scrolled. No size changes by that. */
+    fun place(root: SceneNode) = position(root, 0.0, 0.0)
+
     private fun position(n: SceneNode, parentX: Double, parentY: Double) {
         n.absX = parentX + n.x
         n.absY = parentY + n.y
-        for (c in n.children) if (c.visibleSelf) position(c, n.absX, n.absY)
+        val x = if (n.scrollsX) n.absX - n.scroll else n.absX
+        val y = if (n.scrollsX) n.absY else n.absY - n.scroll
+        for (c in n.children) if (c.visibleSelf) position(c, x, y)
     }
 
     /**
@@ -61,7 +67,7 @@ internal class BoxLayout(private val layouter: TextLayouter) {
         if (!h.isNaN()) h = clamp(h, n.minHeight, n.maxHeight)
 
         when (n.type) {
-            SceneNode.TEXT -> {
+            SceneNode.TEXT, SceneNode.INPUT -> {
                 val style = n.style
                 val block = n.block
                 if (style == null || block == null) {
@@ -81,11 +87,13 @@ internal class BoxLayout(private val layouter: TextLayouter) {
                 }
             }
 
-            SceneNode.FRAME -> {
+            SceneNode.FRAME, SceneNode.REPEAT, SceneNode.SCROLL -> {
                 val padX = n.padLeft + n.padRight
                 val padY = n.padTop + n.padBottom
-                val iw = if (w.isNaN()) Double.NaN else max(0.0, w - padX)
-                val ih = if (h.isNaN()) Double.NaN else max(0.0, h - padY)
+                val scrolls = n.type == SceneNode.SCROLL
+                // Content that scrolls may be as long as it likes.
+                val iw = if (w.isNaN() || (scrolls && n.scrollsX)) Double.NaN else max(0.0, w - padX)
+                val ih = if (h.isNaN() || (scrolls && !n.scrollsX)) Double.NaN else max(0.0, h - padY)
                 when (n.layout) {
                     SceneNode.LAYOUT_ROW -> measureFlow(n, true, iw, ih)
                     SceneNode.LAYOUT_COLUMN -> measureFlow(n, false, iw, ih)
@@ -94,8 +102,18 @@ internal class BoxLayout(private val layouter: TextLayouter) {
                 }
                 if (w.isNaN()) w = clamp(outW + padX, n.minWidth, n.maxWidth)
                 if (h.isNaN()) h = hugHeight(n, w, outH + padY)
-                val innerW = max(0.0, w - padX)
-                val innerH = max(0.0, h - padY)
+                var innerW = max(0.0, w - padX)
+                var innerH = max(0.0, h - padY)
+                if (scrolls) {
+                    if (n.scrollsX) {
+                        n.scrollMax = max(0.0, outW - innerW)
+                        innerW = max(innerW, outW)
+                    } else {
+                        n.scrollMax = max(0.0, outH - innerH)
+                        innerH = max(innerH, outH)
+                    }
+                    if (n.scroll > n.scrollMax) n.scroll = n.scrollMax
+                }
                 when (n.layout) {
                     SceneNode.LAYOUT_ROW -> placeFlow(n, true, innerW, innerH)
                     SceneNode.LAYOUT_COLUMN -> placeFlow(n, false, innerW, innerH)
@@ -128,6 +146,20 @@ internal class BoxLayout(private val layouter: TextLayouter) {
                 }
             }
 
+            SceneNode.ICON -> {
+                val icon = n.curPicture as? VectorIcon
+                val side = n.iconSize
+                if (w.isNaN() && h.isNaN()) {
+                    w = clamp(if (side > 0.0) side else icon?.width ?: 0.0, n.minWidth, n.maxWidth)
+                    h = clamp(if (side > 0.0) side else icon?.height ?: 0.0, n.minHeight, n.maxHeight)
+                } else if (w.isNaN()) {
+                    w = if (side > 0.0) side else h
+                } else if (h.isNaN()) {
+                    h = if (side > 0.0) side else w
+                }
+                n.baseline = h
+            }
+
             else -> {
                 if (w.isNaN()) w = 0.0
                 if (h.isNaN()) h = 0.0
@@ -157,7 +189,8 @@ internal class BoxLayout(private val layouter: TextLayouter) {
 
     /** Whether [n] has no content to take the size of this axis from, so that it takes the room there is. */
     private fun fills(n: SceneNode, size: Int): Boolean =
-        (n.type == SceneNode.SHAPE || n.type == SceneNode.PROGRESS || n.type == SceneNode.PAGE_HOST) && !givenByAspect(n, size)
+        (n.type == SceneNode.SHAPE || n.type == SceneNode.PROGRESS || n.type == SceneNode.PAGE_HOST || n.type == SceneNode.IMAGE ||
+            n.type == SceneNode.GAUGE || (n.type == SceneNode.INPUT && size == SceneNode.WIDTH)) && !givenByAspect(n, size)
 
     /** Whether `aspect` decides this axis: the height, unless only the height is given. */
     private fun givenByAspect(n: SceneNode, size: Int): Boolean {

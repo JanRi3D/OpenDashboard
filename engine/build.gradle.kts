@@ -14,6 +14,10 @@ kotlin {
     js {
         nodejs()
         useEsModules()
+        // The Studio takes the engine as an npm package with type definitions, from build/dist/js/productionLibrary.
+        outputModuleName.set("opendashboard-engine")
+        binaries.library()
+        generateTypeScriptDefinitions()
         compilerOptions { target.set("es2015") }
     }
     sourceSets {

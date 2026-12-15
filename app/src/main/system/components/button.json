@@ -1,0 +1,20 @@
+{
+  "name": "Button",
+  "params": {
+    "label": { "type": "text", "label": "Label" },
+    "strong": { "type": "condition", "label": "Main action", "default": false },
+    "tap": { "type": "action", "label": "On tap" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "height": 72 }, "padding": [0, 36], "radius": 36,
+    "layout": { "type": "row", "align": "center", "justify": "center" },
+    "fill": "{{ props.strong ? '$color.accent' : '$color.surface' }}", "on": { "tap": "{{ props.tap }}" },
+    "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+    "children": [
+      {
+        "type": "text", "id": "label", "style": "$type.title",
+        "color": "{{ props.strong ? '$color.onAccent' : '$color.ink' }}", "text": "{{ props.label }}"
+      }
+    ]
+  }
+}

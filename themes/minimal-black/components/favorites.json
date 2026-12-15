@@ -1,0 +1,27 @@
+{
+  "kind": "module", "name": "Favourite apps", "category": "apps",
+  "description": "The apps marked as favourites, to be moved sideways.",
+  "size": { "min": [300, 124], "default": [780, 124] },
+  "root": {
+    "type": "scroll", "id": "root", "direction": "horizontal", "box": { "height": 130 },
+    "layout": { "type": "row", "gap": 28, "align": "start" },
+    "children": [
+      {
+        "type": "text", "id": "none", "style": "$type.body", "color": "$color.dim",
+        "visibleWhen": "count(apps.favorites) == 0",
+        "text": "No favourites yet. Press and hold an app in the list of apps."
+      },
+      {
+        "type": "repeat", "id": "list", "source": "apps.favorites", "as": "app",
+        "layout": { "type": "row", "gap": 28, "align": "start" },
+        "template": {
+          "type": "use", "id": "item", "component": "app",
+          "props": {
+            "icon": "{{ app.icon }}", "label": "{{ app.label }}",
+            "tap": { "do": "app.launch", "package": "{{ app.package }}" }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "theme", "name": "Theme",
+  "root": {
+    "type": "frame", "id": "theme.root",
+    "children": [
+      {
+        "type": "frame", "id": "theme.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "theme.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          { "type": "text", "id": "theme.title", "color": "$color.ink", "style": "$type.page", "box": {"grow": 1}, "text": "Theme" }
+        ]
+      },
+      {
+        "type": "scroll", "id": "theme.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "repeat", "id": "theme.list", "source": "launcher.themes", "as": "theme",
+            "where": "theme.file == launcher.chosen", "layout": { "type": "column", "gap": 18, "align": "stretch" },
+            "template": {
+              "type": "frame", "id": "theme.one", "layout": { "type": "column", "gap": 18, "align": "stretch" },
+              "children": [
+                {
+                  "type": "text", "id": "theme.name", "color": "$color.ink", "style": "$type.title",
+                  "text": "{{ theme.name }} {{ theme.version }}"
+                },
+                {
+                  "type": "frame", "id": "theme.grid",
+                  "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+                  "variants": {
+                    "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+                    "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+                  },
+                  "children": [
+                    {
+                      "type": "use", "id": "theme.use", "component": "row", "visibleWhen": "!theme.active",
+                      "props": {
+                        "title": "Use this theme", "icon": "assets/icons/check.svg",
+                        "tap": { "do": "command", "key": "launcher.theme.use", "value": "{{ theme.file }}" }
+                      }
+                    },
+                    {
+                      "type": "use", "id": "theme.export", "component": "row",
+                      "props": {
+                        "title": "Save as a file", "icon": "assets/icons/export.svg",
+                        "detail": "To open it in the Studio or to pass it on",
+                        "tap": { "do": "command", "key": "launcher.theme.export", "value": "{{ theme.file }}" }
+                      }
+                    },
+                    {
+                      "type": "use", "id": "theme.delete", "component": "row", "visibleWhen": "!theme.builtIn",
+                      "props": {
+                        "title": "Remove", "icon": "assets/icons/trash.svg",
+                        "tap": { "do": "command", "key": "launcher.theme.delete", "value": "{{ theme.file }}" }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

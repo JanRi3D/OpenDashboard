@@ -147,14 +147,23 @@ object Fn {
     const val COUNT = 13
     const val FIRST = 14
 
+    /** `contains(text, part)`, without regard to capitals. An empty part is contained in every text. */
+    const val CONTAINS = 15
+
+    /**
+     * `app('home.shortcut.1')`: the app the user put into this place, as an item with `assigned`, `label`, `icon`
+     * and `package`. The name is fixed when the scene is built; the call then becomes the data key `slot.` + name.
+     */
+    const val APP = 16
+
     private val NAMES = arrayOf(
         "format", "round", "floor", "ceil", "clamp", "min", "max", "mapRange",
-        "upper", "lower", "available", "status", "unit", "count", "first",
+        "upper", "lower", "available", "status", "unit", "count", "first", "contains", "app",
     )
 
     /** Fewest and most arguments; -1 for "any number". */
-    private val MIN_ARGS = intArrayOf(2, 1, 1, 1, 3, 2, 2, 5, 1, 1, 1, 1, 1, 1, 1)
-    private val MAX_ARGS = intArrayOf(2, 1, 1, 1, 3, -1, -1, 5, 1, 1, 1, 1, 1, 1, 1)
+    private val MIN_ARGS = intArrayOf(2, 1, 1, 1, 3, 2, 2, 5, 1, 1, 1, 1, 1, 1, 1, 2, 1)
+    private val MAX_ARGS = intArrayOf(2, 1, 1, 1, 3, -1, -1, 5, 1, 1, 1, 1, 1, 1, 1, 2, 1)
 
     fun byName(name: String): Int = NAMES.indexOf(name)
 

@@ -1,0 +1,14 @@
+{
+  "name": "Round button",
+  "params": { "icon": {"type": "icon", "label": "Icon"}, "tap": {"type": "action", "label": "On tap"} },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 72, "height": 72 }, "radius": 999, "fill": "$color.surface",
+    "on": { "tap": "{{ props.tap }}" }, "rules": [{"if": "pressed", "set": {"fill": "$color.edge"}}],
+    "children": [
+      {
+        "type": "icon", "id": "icon", "icon": "{{ props.icon }}", "size": 30, "color": "$color.ink",
+        "box": { "centerX": 0, "centerY": 0 }
+      }
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "files", "name": "Theme files",
+  "root": {
+    "type": "frame", "id": "files.root",
+    "children": [
+      {
+        "type": "frame", "id": "files.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "files.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          { "type": "text", "id": "files.title", "color": "$color.ink", "style": "$type.page", "box": {"grow": 1}, "text": "Theme files" }
+        ]
+      },
+      {
+        "type": "scroll", "id": "files.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "files.loading", "style": "$type.label", "color": "$color.dim",
+            "visibleWhen": "status(launcher.files) == 'loading'",
+            "text": "Looking on this device and on connected storage …"
+          },
+          {
+            "type": "text", "id": "files.none", "style": "$type.body", "color": "$color.dim", "maxLines": 3,
+            "visibleWhen": "count(launcher.files) == 0",
+            "text": "No theme files were found. Put one on a USB stick or into the folder Download."
+          },
+          {
+            "type": "repeat", "id": "files.list", "source": "launcher.files", "as": "file",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "files.row", "component": "row",
+              "props": {
+                "title": "{{ file.name }}", "detail": "{{ file.folder }}", "icon": "assets/icons/theme.svg",
+                "tap": { "do": "command", "key": "launcher.import.file", "value": "{{ file.path }}" }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

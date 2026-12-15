@@ -291,6 +291,25 @@ class Evaluator(val formats: Formats = Formats()) {
                 }
             }
 
+            Fn.CONTAINS -> {
+                eval(args[0], scope, sp)
+                eval(args[1], scope, sp + 1)
+                val part = stack[sp + 1]
+                if (!out.isPresent) return
+                if (!part.isPresent) {
+                    out.setNone(part.status)
+                    return
+                }
+                if (out.kind != Kind.TEXT || part.kind != Kind.TEXT) {
+                    out.setNone(Status.ERROR)
+                    return
+                }
+                val status = if (part.status > out.status) part.status else out.status
+                out.setBoolean(part.text.isEmpty() || CaseMap.lower(out.text).contains(CaseMap.lower(part.text)), status)
+            }
+
+            // Replaced by a data key when the scene is built.
+            Fn.APP -> out.setNone(Status.ERROR)
             else -> numeric(e, scope, sp)
         }
     }

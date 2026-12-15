@@ -1,0 +1,6 @@
+{
+  "format": 1, "kind": "theme", "id": "me.ri3d.opendashboard.system", "name": "OpenDashboard", "version": "0.1.0",
+  "description": "The launcher's own pages. Built in; a theme lends its colours but cannot change them.",
+  "authors": [{"name": "OpenDashboard contributors"}], "license": "Apache-2.0", "engine": ">=1.0", "requires": [],
+  "screens": ["ultrawide", "wide", "tall"]
+}

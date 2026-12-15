@@ -1,0 +1,9 @@
+{
+  "type": "frame", "id": "shell", "fill": "$color.ground",
+  "children": [
+    {
+      "type": "pageHost", "id": "page", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+      "transition": { "kind": "rise", "motion": "$motion.calm", "distance": 20 }
+    }
+  ]
+}

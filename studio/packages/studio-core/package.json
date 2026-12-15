@@ -1,0 +1,11 @@
+{
+  "name": "@opendashboard/studio-core",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "opendashboard-engine": "file:../../../engine/build/dist/js/productionLibrary"
+  }
+}

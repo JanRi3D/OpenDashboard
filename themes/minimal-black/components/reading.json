@@ -1,0 +1,41 @@
+{
+  "kind": "module", "name": "Reading", "category": "vehicle",
+  "description": "A large value with a unit, an optional bar and a caption.",
+  "size": { "min": [120, 130], "default": [210, 136], "resize": "horizontal" },
+  "params": {
+    "value": { "type": "text", "label": "Value", "default": "{{ format(vehicle.speed, 'speed') }}" },
+    "unit": { "type": "text", "label": "Unit", "default": "{{ unit(vehicle.speed) }}" },
+    "caption": { "type": "text", "label": "Caption", "default": "Speed" },
+    "level": { "type": "expression", "label": "Bar, 0 to 1", "optional": true },
+    "warn": { "type": "condition", "label": "Warn when", "optional": true },
+    "colour": { "type": "color", "label": "Colour", "default": "$color.ink" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "column", "gap": 8 },
+    "children": [
+      {
+        "type": "frame", "id": "line", "layout": { "type": "row", "gap": 8, "align": "baseline" },
+        "children": [
+          {
+            "type": "text", "id": "value", "style": "$type.reading", "color": "{{ props.colour }}", "fallback": "—",
+            "rules": [{"if": "props.warn", "set": {"color": "$color.warn"}}], "text": "{{ props.value }}"
+          },
+          {
+            "type": "text", "id": "unit", "style": "$type.body", "color": "$color.dim", "fallback": "",
+            "text": "{{ props.unit }}"
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "caption", "style": "$type.caption", "color": "$color.dim",
+        "text": "{{ props.caption }}"
+      },
+      {
+        "type": "progress", "id": "bar", "box": { "height": 3 }, "radius": 1.5,
+        "visibleWhen": "(props.level ?? -1) >= 0", "track": "$color.edge", "fill": "{{ props.colour }}",
+        "value": "{{ props.level ?? 0 }}", "rules": [{"if": "props.warn", "set": {"fill": "$color.warn"}}],
+        "transitions": { "value": "$motion.level" }
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "id": "units", "name": "Units and language",
+  "root": {
+    "type": "frame", "id": "units.root",
+    "children": [
+      {
+        "type": "frame", "id": "units.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "units.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "units.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "Units and language"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "units.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "frame", "id": "units.grid", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "units.clock", "component": "row",
+                "props": {
+                  "title": "24-hour clock", "icon": "assets/icons/units.svg", "kind": "switch",
+                  "on": "launcher.clock24", "tap": { "do": "command", "key": "launcher.toggle", "value": "clock24" }
+                }
+              },
+              {
+                "type": "use", "id": "units.miles", "component": "row",
+                "props": {
+                  "title": "Miles", "icon": "assets/icons/units.svg", "kind": "switch", "on": "launcher.miles",
+                  "tap": { "do": "command", "key": "launcher.toggle", "value": "miles" }
+                }
+              },
+              {
+                "type": "use", "id": "units.fahrenheit", "component": "row",
+                "props": {
+                  "title": "Fahrenheit", "icon": "assets/icons/units.svg", "kind": "switch",
+                  "on": "launcher.fahrenheit",
+                  "tap": { "do": "command", "key": "launcher.toggle", "value": "fahrenheit" }
+                }
+              }
+            ]
+          },
+          {"type": "text", "id": "units.language", "style": "$type.label", "color": "$color.dim", "text": "Language"},
+          {
+            "type": "frame", "id": "units.languages", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "units.auto", "component": "row",
+                "props": {
+                  "title": "As in Android", "icon": "assets/icons/settings.svg", "kind": "choice",
+                  "on": "launcher.language == 'auto'",
+                  "tap": { "do": "command", "key": "launcher.language", "value": "auto" }
+                }
+              },
+              {
+                "type": "use", "id": "units.en", "component": "row",
+                "props": {
+                  "title": "English", "icon": "assets/icons/info.svg", "kind": "choice",
+                  "on": "launcher.language == 'en'",
+                  "tap": { "do": "command", "key": "launcher.language", "value": "en" }
+                }
+              },
+              {
+                "type": "use", "id": "units.de", "component": "row",
+                "props": {
+                  "title": "Deutsch", "icon": "assets/icons/info.svg", "kind": "choice",
+                  "on": "launcher.language == 'de'",
+                  "tap": { "do": "command", "key": "launcher.language", "value": "de" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

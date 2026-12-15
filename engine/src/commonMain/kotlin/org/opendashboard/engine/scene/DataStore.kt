@@ -44,6 +44,12 @@ class DataStore {
         return slot
     }
 
+    /** The slot first: a new key can replace [cells] by a larger array. */
+    private fun cell(key: String): Cell {
+        val slot = slotOf(key)
+        return cells[slot]!!
+    }
+
     internal fun read(slot: Int, into: Cell) = into.set(cells[slot]!!)
 
     internal fun quantity(slot: Int): Int = quantities[slot]
@@ -59,14 +65,14 @@ class DataStore {
     }
 
     fun setText(key: String, value: String, status: Int = Status.OK) {
-        val c = cells[slotOf(key)]!!
+        val c = cell(key)
         if (c.kind == Kind.TEXT && c.status == status && c.text == value) return
         c.setText(value, status)
         version++
     }
 
     fun setBoolean(key: String, value: Boolean, status: Int = Status.OK) {
-        val c = cells[slotOf(key)]!!
+        val c = cell(key)
         if (c.kind == Kind.BOOL && c.status == status && c.boolean == value) return
         c.setBoolean(value, status)
         version++
@@ -74,20 +80,43 @@ class DataStore {
 
     /** A moment as local wall-clock time, in milliseconds since 1 January 1970, 00:00. */
     fun setInstant(key: String, localMillis: Double, status: Int = Status.OK) {
-        val c = cells[slotOf(key)]!!
+        val c = cell(key)
         if (c.kind == Kind.INSTANT && c.status == status && c.number == localMillis) return
         c.setInstant(localMillis, status)
         version++
     }
 
     fun setList(key: String, value: ListValue, status: Int = Status.OK) {
-        cells[slotOf(key)]!!.setList(value, status)
+        cell(key).setList(value, status)
         version++
     }
 
+    /** A picture the host holds, for example the cover of the music that is playing. */
+    fun setImage(key: String, value: ImageValue, status: Int = Status.OK) {
+        val c = cell(key)
+        if (c.kind == Kind.OPAQUE && c.ref === value && c.status == status) return
+        c.setOpaque(value, status)
+        version++
+    }
+
+    /** One item with named fields, for example the app in a place of the theme. */
+    fun setRecord(key: String, value: RecordValue, status: Int = Status.OK) {
+        cell(key).setRecord(value, status)
+        version++
+    }
+
+    /** The key's current kind of value, one of [Kind]. */
+    fun kindOf(key: String): Int = cell(key).kind
+
+    /** The key's current status, one of [Status]. */
+    fun statusOf(key: String): Int = cell(key).status
+
+    /** Writes the current value into [into], for hosts and tests. */
+    fun read(key: String, into: Cell) = read(slotOf(key), into)
+
     /** The key has no value, for the reason [status] gives: loading, unavailable, unsupported, denied, error. */
     fun setMissing(key: String, status: Int) {
-        val c = cells[slotOf(key)]!!
+        val c = cell(key)
         if (c.kind == Kind.NONE && c.status == status) return
         c.setNone(if (status <= Status.STALE) Status.UNAVAILABLE else status)
         version++
@@ -103,14 +132,25 @@ class ItemList(private val items: List<RecordValue>) : ListValue {
     }
 }
 
-/** One item with named fields. A field holds a text, a number or a boolean. */
+/**
+ * A picture that does not come from the theme: an app's icon, an album cover. The host gives it a number of its
+ * choice and finds the picture again by it when the display list is drawn. Sizes are in pixels.
+ */
+class ImageValue(val id: Int, val width: Int, val height: Int)
+
+/** One item with named fields. A field holds a text, a number, a boolean, an [ImageValue] or a list. */
 class Item(private val fields: Map<String, Any>) : RecordValue {
+    /** The field's plain value, for hosts. */
+    operator fun get(field: String): Any? = fields[field]
+
     override fun read(field: String, into: Cell) {
         when (val v = fields[field]) {
             is String -> into.setText(v)
             is Double -> into.setNumber(v)
             is Int -> into.setNumber(v.toDouble())
             is Boolean -> into.setBoolean(v)
+            is ImageValue -> into.setOpaque(v)
+            is ListValue -> into.setList(v)
             else -> into.setNone(Status.UNSUPPORTED)
         }
     }

@@ -1,0 +1,45 @@
+{
+  "id": "module", "name": "Module",
+  "root": {
+    "type": "frame", "id": "module.root",
+    "children": [
+      {
+        "type": "frame", "id": "module.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "module.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "module.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "{{ launcher.target }}"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "module.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "repeat", "id": "module.list", "source": "launcher.modules", "as": "module",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "module.row", "component": "row",
+              "props": {
+                "title": "{{ module.label }}", "detail": "{{ module.about }}", "icon": "assets/icons/places.svg",
+                "kind": "choice", "on": "module.active",
+                "tap": { "do": "command", "key": "launcher.slot.set", "value": "{{ module.name }}" }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

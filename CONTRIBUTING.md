@@ -18,8 +18,13 @@ The project is at the very beginning. Until the first public alpha (milestone M1
 ## Building and testing
 
 ```
+./gradlew :engine:jvmTest :engine:jsNodeTest
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./gradlew :engine:jsNodeProductionLibraryDistribution
+cd studio && npm ci && npm test && npm run build && npm run e2e
 ```
+
+After an intended change to what the engine draws, `./gradlew :engine:jvmTest -Pod.update` writes the reference frames anew. The difference belongs into the review.
 
 Lint errors fail the build. Do not add a lint baseline to hide them.
 

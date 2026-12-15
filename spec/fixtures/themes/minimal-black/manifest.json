@@ -9,6 +9,6 @@
   "license": "Apache-2.0",
   "engine": ">=1.0",
   "requires": [],
-  "uses": { "data": ["system", "vehicle"], "actions": ["navigation", "control"] },
+  "uses": { "data": ["system", "vehicle"], "actions": ["navigation", "launch", "control"] },
   "screens": ["ultrawide", "wide"]
 }

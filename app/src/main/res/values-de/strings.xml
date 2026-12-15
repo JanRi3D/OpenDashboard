@@ -1,0 +1,5 @@
+<resources>
+    <string name="rescue">OpenDashboard-Rettung</string>
+    <string name="open_theme">Als OpenDashboard-Theme öffnen</string>
+    <string name="media_access">OpenDashboard: anzeigen, was läuft</string>
+</resources>

@@ -1,0 +1,64 @@
+{
+  "kind": "module", "name": "Music player", "category": "media",
+  "description": "Cover, title and controls of whatever is playing.",
+  "size": { "min": [420, 160], "default": [800, 168] },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "row", "gap": 28, "align": "center" },
+    "children": [
+      {
+        "type": "frame", "id": "cover", "box": { "width": 168, "height": 168 }, "fill": "$color.surface",
+        "radius": 20, "on": { "tap": [{"do": "nav.open", "page": "media"}] },
+        "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+        "children": [
+          {
+            "type": "icon", "id": "note", "icon": "assets/icons/music.svg", "size": 56, "color": "$color.dim",
+            "box": { "centerX": 0, "centerY": 0 }
+          },
+          {
+            "type": "image", "id": "art", "src": "{{ media.albumArt }}", "fit": "cover", "radius": 20,
+            "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "side", "box": { "grow": 1 },
+        "layout": { "type": "column", "gap": 8, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "title", "color": "$color.ink", "style": "$type.title",
+            "text": "{{ media.title ?? ((media.state ?? 'stopped') == 'playing' ? 'Music is playing' : 'Nothing is playing') }}"
+          },
+          {
+            "type": "text", "id": "artist", "style": "$type.body", "color": "$color.dim", "fallback": "",
+            "text": "{{ media.artist ?? (status(media.title) == 'denied' ? 'Allow access in the settings to see the title' : '') }}"
+          },
+          {
+            "type": "progress", "id": "bar", "box": { "height": 4 }, "radius": 2, "track": "$color.edge",
+            "fill": "$color.accent", "value": "{{ media.progress ?? 0 }}", "visibleWhen": "available(media.progress)"
+          },
+          {
+            "type": "frame", "id": "controls", "layout": { "type": "row", "gap": 16, "align": "center" },
+            "box": { "width": "hug", "height": 64 },
+            "children": [
+              {
+                "type": "use", "id": "previous", "component": "button",
+                "props": { "icon": "assets/icons/previous.svg", "size": 60, "tap": {"do": "media.previous"} }
+              },
+              {
+                "type": "use", "id": "play", "component": "button",
+                "props": {
+                  "icon": "{{ (media.state ?? 'stopped') == 'playing' ? 'assets/icons/pause.svg' : 'assets/icons/play.svg' }}",
+                  "size": 60, "filled": true, "tap": { "do": "media.playPause" }
+                }
+              },
+              {
+                "type": "use", "id": "next", "component": "button",
+                "props": { "icon": "assets/icons/next.svg", "size": 60, "tap": {"do": "media.next"} }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -29,7 +29,7 @@ class TestTheme(root: String) {
             "palettes":{"p":{"scheme":"dark"}},
             "fonts":[{"family":"Outfit","weight":400,"src":"assets/Outfit.ttf"}],
             "screens":[{"id":"only","when":"aspect > 0","reference":[1000,500]}],
-            "state":{"open":{"type":"boolean"},"tab":{"type":"choice","values":["a","b"],"default":"a"},"n":{"type":"number","default":2}},
+            "state":{"open":{"type":"boolean"},"tab":{"type":"choice","values":["a","b"],"default":"a"},"n":{"type":"number","default":2},"search":{"type":"text"}},
             "pages":$pages}""",
         )
     }

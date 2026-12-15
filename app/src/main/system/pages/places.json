@@ -1,0 +1,74 @@
+{
+  "id": "places", "name": "Home screen",
+  "root": {
+    "type": "frame", "id": "places.root",
+    "children": [
+      {
+        "type": "frame", "id": "places.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "places.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          { "type": "text", "id": "places.title", "color": "$color.ink", "style": "$type.page", "box": {"grow": 1}, "text": "Home screen" }
+        ]
+      },
+      {
+        "type": "scroll", "id": "places.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "places.modules", "style": "$type.label", "color": "$color.dim",
+            "visibleWhen": "count(launcher.slots) > 0", "text": "Modules"
+          },
+          {
+            "type": "repeat", "id": "places.slots", "source": "launcher.slots", "as": "place",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "places.slot", "component": "row",
+              "props": {
+                "title": "{{ place.label }}", "detail": "{{ place.content }}", "icon": "assets/icons/places.svg",
+                "tap": { "do": "command", "key": "launcher.slot.edit", "value": "{{ place.id }}" }
+              }
+            }
+          },
+          {
+            "type": "text", "id": "places.apps", "style": "$type.label", "color": "$color.dim",
+            "visibleWhen": "count(launcher.places) > 0", "text": "Apps"
+          },
+          {
+            "type": "repeat", "id": "places.list", "source": "launcher.places", "as": "place",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "places.place", "component": "row",
+              "props": {
+                "title": "{{ place.label }}", "detail": "{{ place.app }}", "icon": "{{ place.icon }}", "tint": false,
+                "empty": "!place.filled",
+                "tap": { "do": "command", "key": "launcher.place.edit", "value": "{{ place.id }}" }
+              }
+            }
+          },
+          {
+            "type": "frame", "id": "places.reset", "layout": { "type": "row", "gap": 16, "align": "center" },
+            "children": [
+              {
+                "type": "use", "id": "places.resetButton", "component": "button",
+                "props": { "label": "Everything as designed", "tap": {"do": "command", "key": "launcher.resetTheme"} }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

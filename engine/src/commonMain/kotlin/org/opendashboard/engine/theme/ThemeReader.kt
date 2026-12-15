@@ -8,10 +8,15 @@ import org.opendashboard.engine.layout.FontError
 import org.opendashboard.engine.layout.FontFile
 import org.opendashboard.engine.layout.TextStyle
 import org.opendashboard.engine.model.Diagnostics
+import org.opendashboard.engine.model.JsonArray
+import org.opendashboard.engine.model.JsonNumber
 import org.opendashboard.engine.model.JsonObject
 import org.opendashboard.engine.model.JsonReader
 import org.opendashboard.engine.model.JsonValue
+import org.opendashboard.engine.model.JsonString
 import org.opendashboard.engine.model.SourceFile
+import org.opendashboard.engine.pack.ImageInfo
+import org.opendashboard.engine.vector.SvgReader
 import kotlin.math.floor
 
 /**
@@ -41,10 +46,10 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
         private val SCHEMES = arrayOf("dark", "light")
         private val DIGITS = arrayOf("proportional", "tabular")
         private val CASES = arrayOf("none", "upper", "lower")
-        private val STATE_TYPES = arrayOf("choice", "boolean", "number")
-        private val PARAM_TYPES = arrayOf("text", "number", "color", "expression", "condition")
+        private val STATE_TYPES = arrayOf("choice", "boolean", "number", "text")
+        private val PARAM_TYPES = arrayOf("text", "number", "color", "expression", "condition", "icon", "choice", "action")
         private val PARAM_KEYS = setOf(
-            "type", "label", "default", "optional", "bindable", "translatable", "result", "description",
+            "type", "label", "default", "optional", "bindable", "translatable", "result", "description", "values",
         )
         private val COMPONENT_KEYS = setOf(
             "format", "kind", "id", "name", "version", "category", "description", "preview", "size", "params", "root",
@@ -55,6 +60,63 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
             if (path.isEmpty() || path.length > 240 || path[0] == '/' || path.contains('\\') || path.contains(':')) return false
             for (part in path.split('/')) if (part.isEmpty() || part == "." || part == "..") return false
             return true
+        }
+
+        /** A motion: `{ "duration": 200, "easing": "ease" }`. */
+        internal fun readMotion(src: Src, v: JsonValue?, what: String): Motion? {
+            val o = src.obj(v, what) ?: return null
+            src.unknown(o, setOf("duration", "easing"), what)
+            val duration = src.number(src.need(o, "duration", what), "'duration'")
+            if (duration.isNaN()) return null
+            if (!(duration >= 0.0 && duration <= Motion.MAX_DURATION)) {
+                src.error("value.range", "'duration' is in milliseconds, from 0 to ${Motion.MAX_DURATION.toInt()}", o["duration"])
+                return null
+            }
+            var p = Motion.EASINGS["ease"]!!
+            when (val e = o["easing"]) {
+                null -> {}
+                is JsonString -> {
+                    val named = Motion.EASINGS[e.value]
+                    if (named == null) {
+                        src.error("value.choice", "'easing' must be one of ${Motion.EASINGS.keys.joinToString(", ")} or four numbers, but is '${e.value}'", e)
+                        return null
+                    }
+                    p = named
+                }
+
+                is JsonArray -> {
+                    val numbers = e.items.mapNotNull { (it as? JsonNumber)?.value }
+                    if (e.size != 4 || numbers.size != 4 || numbers[0] < 0.0 || numbers[0] > 1.0 || numbers[2] < 0.0 || numbers[2] > 1.0 ||
+                        numbers[1] < -5.0 || numbers[1] > 5.0 || numbers[3] < -5.0 || numbers[3] > 5.0
+                    ) {
+                        src.error("value.type", "'easing' takes four numbers x1, y1, x2, y2, with x1 and x2 from 0 to 1", e)
+                        return null
+                    }
+                    p = numbers.toDoubleArray()
+                }
+
+                else -> {
+                    src.wrongKind(e, "'easing'", "a name or four numbers")
+                    return null
+                }
+            }
+            return Motion(duration, p[0], p[1], p[2], p[3])
+        }
+
+        /** A shadow: `{ "x": 0, "y": 8, "blur": 24, "color": "#00000080" }`. */
+        internal fun readShadow(src: Src, v: JsonValue?, what: String): ShadowDef? {
+            val o = src.obj(v, what) ?: return null
+            src.unknown(o, setOf("x", "y", "blur", "color"), what)
+            val x = if (o.has("x")) src.number(o["x"], "'x'") else 0.0
+            val y = if (o.has("y")) src.number(o["y"], "'y'") else 0.0
+            val blur = if (o.has("blur")) src.number(o["blur"], "'blur'") else 0.0
+            val color = src.need(o, "color", what) ?: return null
+            if (x.isNaN() || y.isNaN() || blur.isNaN()) return null
+            if (blur < 0.0 || blur > 200.0 || x < -1000.0 || x > 1000.0 || y < -1000.0 || y > 1000.0) {
+                src.error("value.range", "A shadow's 'blur' is from 0 to 200, its 'x' and 'y' from -1000 to 1000", o)
+                return null
+            }
+            return ShadowDef(x, y, blur, color)
         }
 
         /** Reads a text style, as a `type` token or written directly on a text node. */
@@ -107,6 +169,8 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
         readPalettes(src, root, theme)
         readOptions(src, root["options"], theme)
         readFonts(src, root["fonts"], theme)
+        readAssets(theme)
+        readStrings(theme)
         readScreens(src, root, theme)
         readState(src, root["state"], theme)
         readComponents(theme)
@@ -160,6 +224,19 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
         val version = src.text(src.need(m, "version", "The manifest"), "'version'")
         if (version != null) {
             if (isVersion(version)) theme.version = version else src.error("manifest.version", "'version' must have three numbers, as in '1.0.0'", m["version"])
+        }
+        theme.description = src.text(m["description"], "'description'") ?: ""
+        theme.license = src.text(m["license"], "'license'") ?: ""
+        src.list(m["authors"], "'authors'")?.let { list ->
+            for (item in list.items) {
+                val name = if (item is JsonString) item.value else src.text(src.obj(item, "An author")?.get("name"), "'name'")
+                if (name != null) theme.authorList.add(name)
+            }
+        }
+        val uses = src.obj(m["uses"], "'uses'")
+        if (uses != null) {
+            src.unknown(uses, setOf("data", "actions"), "'uses'")
+            src.list(uses["actions"], "'actions'")?.let { list -> theme.declaredActions = list.items.mapNotNull { src.text(it, "An action class") } }
         }
         val requires = src.list(m["requires"], "'requires'")
         if (requires != null) {
@@ -236,8 +313,19 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
                     }
                 }
 
-                // Shadows and motion are read by parts of the engine that do not exist yet.
-                "shadow", "motion" -> src.obj(tokens.valueAt(i), what)
+                "shadow", "motion" -> {
+                    val members = src.obj(tokens.valueAt(i), what) ?: continue
+                    for (k in 0 until members.size) {
+                        val name = members.nameAt(k)
+                        if (!tokenName(src, name, members.keyOffsetAt(k))) continue
+                        val ok = if (group == "motion") {
+                            readMotion(src, members.valueAt(k), "The motion '$name'")?.also { theme.motions[name] = it } != null
+                        } else {
+                            readShadow(src, members.valueAt(k), "The shadow '$name'")?.also { theme.shadows[name] = it } != null
+                        }
+                        if (!ok) theme.faultyTokens.add("$group.$name")
+                    }
+                }
                 else -> src.warningAt("property.unknown", "There is no token group '$group'; it is ignored", tokens.keyOffsetAt(i))
             }
         }
@@ -289,7 +377,7 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
                 if (colors != null) {
                     for (k in 0 until colors.size) addColor(src, theme, patch, colors.nameAt(k), colors.valueAt(k), colors.keyOffsetAt(k))
                 }
-                theme.paletteList.add(Palette(id, scheme <= 0, patch.build()))
+                theme.paletteList.add(Palette(id, src.text(o["label"], "'label'") ?: id, scheme <= 0, patch.build()))
             }
         }
         val modes = src.obj(root["modes"], "'modes'") ?: return
@@ -432,6 +520,38 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
         }
     }
 
+    private fun readAssets(theme: Theme) {
+        for (path in files.textPaths("assets/")) {
+            if (!path.endsWith(".svg")) continue
+            SvgReader(SourceFile(path, files.text(path)!!), d) { theme.addPath(it) }.read()?.let { theme.iconMap[path] = it }
+                ?: theme.faultyTokens.add("file.$path")
+        }
+        for (path in files.binaryPaths("assets/")) {
+            if (!(path.endsWith(".png") || path.endsWith(".jpg") || path.endsWith(".jpeg"))) continue
+            val info = ImageInfo.read(files.bytes(path)!!)
+            if (info == null) {
+                d.error("image.invalid", "'$path' is not a PNG or JPEG image", null)
+                theme.faultyTokens.add("file.$path")
+                continue
+            }
+            theme.imageIndex[path] = theme.imageList.size
+            theme.imageList.add(ImageEntry(path, info))
+        }
+    }
+
+    /** `strings/de.json` holds the German text for each text of the theme: `{ "Outside": "Außen" }`. */
+    private fun readStrings(theme: Theme) {
+        for (path in files.textPaths("strings/")) {
+            if (!path.endsWith(".json")) continue
+            val language = path.substring("strings/".length, path.length - ".json".length)
+            val doc = document(path, null, null) ?: continue
+            val src = Src(doc.file, d)
+            val table = HashMap<String, String>()
+            for (i in 0 until doc.root.size) src.text(doc.root.valueAt(i), "A translation")?.let { table[doc.root.nameAt(i)] = it }
+            theme.stringTables[language] = table
+        }
+    }
+
     private fun readScreens(src: Src, root: JsonObject, theme: Theme) {
         val screens = src.list(src.need(root, "screens", "theme.json"), "'screens'") ?: return
         for (item in screens.items) {
@@ -515,6 +635,7 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
                 }
 
                 1 -> theme.stateList.add(StateDef(name, Kind.BOOL, emptyList(), "", if (src.bool(o["default"], "'default'", false)) 1.0 else 0.0))
+                3 -> theme.stateList.add(StateDef(name, Kind.TEXT, emptyList(), src.text(o["default"], "'default'") ?: "", 0.0, free = true))
                 2 -> {
                     val default = if (o.has("default")) src.number(o["default"], "'default'") else 0.0
                     if (!default.isNaN()) theme.stateList.add(StateDef(name, Kind.NUMBER, emptyList(), "", default))
@@ -551,11 +672,24 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
                         src.error("param.type", "$pw has the type '$typeName'. This version knows ${PARAM_TYPES.joinToString(", ")}", typeValue)
                         continue
                     }
-                    params[param] = ParamDef(param, type, o["default"], src.bool(o["optional"], "'optional'", false))
+                    val values = ArrayList<String>()
+                    if (type == ParamDef.CHOICE) {
+                        src.list(src.need(o, "values", pw), "'values'")?.let { list -> for (item in list.items) src.text(item, "A value of $pw")?.let { values.add(it) } }
+                    }
+                    val label = src.text(o["label"], "'label'") ?: param
+                    params[param] = ParamDef(param, type, o["default"], src.bool(o["optional"], "'optional'", false), label, values)
                 }
             }
             val root = src.need(doc.root, "root", what)
-            theme.componentMap[name] = ComponentDef(name, doc, params, root)
+            val label = src.text(doc.root["name"], "'name'") ?: name
+            val kind = src.text(doc.root["kind"], "'kind'")
+            if (kind != null && kind != "module" && kind != "component") {
+                src.error("value.choice", "'kind' must be 'module' or 'component', but is '$kind'", doc.root["kind"])
+            }
+            theme.componentMap[name] = ComponentDef(
+                name, doc, params, root, label,
+                src.text(doc.root["category"], "'category'") ?: "", src.text(doc.root["description"], "'description'") ?: "", kind == "module",
+            )
         }
     }
 
@@ -591,7 +725,9 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
                         pageDocument(src, variants.valueAt(k))?.let { perScreen[screen] = it }
                     }
                 }
-                theme.pageList.add(PageRef(id, pageDocument(src, src.need(o, "src", "The page '$id'")), perScreen))
+                val document = pageDocument(src, src.need(o, "src", "The page '$id'"))
+                val name = src.text(o["name"], "'name'") ?: (document?.root?.get("name") as? JsonString)?.value ?: id
+                theme.pageList.add(PageRef(id, document, perScreen, name))
             }
             if (theme.pageList.isEmpty() && pages.size == 0) src.error("theme.noPages", "The theme lists no page", pages)
         }

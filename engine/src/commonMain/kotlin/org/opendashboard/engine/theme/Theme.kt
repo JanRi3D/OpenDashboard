@@ -11,6 +11,9 @@ import org.opendashboard.engine.layout.FontFile
 import org.opendashboard.engine.model.JsonObject
 import org.opendashboard.engine.model.JsonValue
 import org.opendashboard.engine.model.SourceFile
+import org.opendashboard.engine.pack.ImageInfo
+import org.opendashboard.engine.vector.PathData
+import org.opendashboard.engine.vector.VectorIcon
 
 /** A text style token (`$type.display`) or a style written directly on a text node. */
 class StyleDef(
@@ -34,7 +37,7 @@ class TokenPatch internal constructor(
     internal val numberValues: DoubleArray,
 )
 
-class Palette internal constructor(val id: String, val dark: Boolean, internal val patch: TokenPatch)
+class Palette internal constructor(val id: String, val label: String, val dark: Boolean, internal val patch: TokenPatch)
 
 class Choice internal constructor(
     val id: String,
@@ -66,7 +69,12 @@ class StateDef internal constructor(
     val defaultText: String,
     /** The default of a number; 1 or 0 for a boolean. */
     val defaultNumber: Double,
+    /** A text anybody may type, for an input field. [values] is empty then. */
+    val free: Boolean = false,
 )
+
+/** A picture of the package. Painters decode it; the engine only knows its size. */
+class ImageEntry internal constructor(val path: String, val info: ImageInfo)
 
 /** One parsed JSON file of the package. */
 class Document internal constructor(val file: SourceFile, val root: JsonObject)
@@ -76,15 +84,31 @@ class PageRef internal constructor(
     internal val document: Document?,
     /** Other source files for single screen classes, where the arrangement differs completely. */
     internal val perScreen: Map<String, Document>,
+    val name: String,
 )
 
-class ParamDef internal constructor(val name: String, val type: Int, internal val default: JsonValue?, val optional: Boolean) {
+class ParamDef internal constructor(
+    val name: String,
+    val type: Int,
+    internal val default: JsonValue?,
+    val optional: Boolean,
+    val label: String,
+    /** The values a choice allows. */
+    val values: List<String>,
+) {
     companion object {
         const val TEXT = 0
         const val NUMBER = 1
         const val COLOR = 2
         const val EXPRESSION = 3
         const val CONDITION = 4
+
+        /** A path to an icon or image of the package, or a binding that gives one. */
+        const val ICON = 5
+        const val CHOICE = 6
+
+        /** One action or a list of them. */
+        const val ACTION = 7
     }
 }
 
@@ -94,7 +118,16 @@ class ComponentDef internal constructor(
     internal val document: Document,
     val params: Map<String, ParamDef>,
     internal val root: JsonValue?,
-)
+    /** What the component is called in lists for people. */
+    val label: String,
+    val category: String,
+    val description: String,
+    /** Offered in the module library and in the head unit's slot editor. */
+    val isModule: Boolean,
+) {
+    /** Every parameter has a value without anybody filling it in, so the module can go into a slot as it is. */
+    val standsAlone: Boolean get() = params.values.all { it.optional || it.default != null }
+}
 
 /** How a real screen is served by one of the theme's screen classes (theme format 6.3). */
 class ScreenMatch internal constructor(
@@ -122,6 +155,15 @@ class Theme internal constructor(val source: SourceFile) {
         internal set
     var version: String = ""
         internal set
+    var description: String = ""
+        internal set
+    var license: String = ""
+        internal set
+    internal val authorList = ArrayList<String>()
+
+    /** The action classes the manifest says the theme uses; null if it does not say. */
+    var declaredActions: List<String>? = null
+        internal set
 
     internal val colorNames = ArrayList<String>()
     internal val colorIndexByName = HashMap<String, Int>()
@@ -130,6 +172,17 @@ class Theme internal constructor(val source: SourceFile) {
     /** Number tokens by their full name: `size.control`, `space.m`, `radius.card`, `stroke.hair`. */
     internal val numbers = HashMap<String, Double>()
     internal val styles = HashMap<String, StyleDef>()
+    internal val motions = HashMap<String, Motion>()
+    internal val shadows = HashMap<String, ShadowDef>()
+
+    internal val iconMap = LinkedHashMap<String, VectorIcon>()
+    internal val imageList = ArrayList<ImageEntry>()
+    internal val imageIndex = HashMap<String, Int>()
+    private val pathList = ArrayList<PathData>()
+    internal val pathByText = HashMap<String, Int>()
+
+    /** Translations by language, from the theme's own texts to the texts shown instead. */
+    internal val stringTables = HashMap<String, Map<String, String>>()
 
     /**
      * Tokens whose own definition is faulty, by full name, and fonts that could not be read, as
@@ -158,6 +211,22 @@ class Theme internal constructor(val source: SourceFile) {
     val states: List<StateDef> get() = stateList
     val pages: List<PageRef> get() = pageList
     val colorTokens: List<String> get() = colorNames
+    val authors: List<String> get() = authorList
+    val icons: Collection<VectorIcon> get() = iconMap.values
+
+    /** The pictures of the package. A display list names them by their position here. */
+    val images: List<ImageEntry> get() = imageList
+
+    /** All outlines of the theme. A display list names them by their position here; new ones are only added at the end. */
+    val paths: List<PathData> get() = pathList
+    val components: Collection<ComponentDef> get() = componentMap.values
+    val languages: Set<String> get() = stringTables.keys
+    val styleNames: Set<String> get() = styles.keys
+
+    internal fun addPath(path: PathData): Int {
+        pathList.add(path)
+        return pathList.size - 1
+    }
 
     fun page(id: String): PageRef? = pageList.firstOrNull { it.id == id }
 
@@ -227,6 +296,7 @@ class Theme internal constructor(val source: SourceFile) {
 class TokenTable(private val theme: Theme) {
     val colors = IntArray(theme.baseColors.size)
     private val numbers = HashMap<String, Double>()
+    private var borrowed: Map<String, Int> = emptyMap()
 
     /** Whether the active palette is a dark one. */
     var dark: Boolean = true
@@ -267,8 +337,25 @@ class TokenTable(private val theme: Theme) {
             val patch = if (dark) choice?.whenDark else choice?.whenLight
             if (patch != null) apply(patch)
         }
+        for ((name, color) in borrowed) theme.colorIndexByName[name]?.let { colors[it] = color }
         version++
         if (numbers != before) numbersVersion++
+    }
+
+    /** The colour of the token [name], or null if there is none. */
+    fun color(name: String): Int? = theme.colorIndexByName[name]?.let { colors[it] }
+
+    /**
+     * Takes over the colours of another theme wherever both name a token alike. This is how the launcher's own
+     * screens follow the active theme.
+     */
+    fun borrow(from: Theme, table: TokenTable) {
+        val map = HashMap<String, Int>()
+        for (name in theme.colorNames) if (from.colorIndexByName.containsKey(name)) map[name] = table.color(name)!!
+        borrowed = map
+        for ((name, color) in map) colors[theme.colorIndexByName[name]!!] = color
+        dark = table.dark
+        version++
     }
 
     /** The value of a number token such as `size.control`, or NaN if there is none. */

@@ -24,5 +24,9 @@ A decision is changed by adding a new record that supersedes the old one, never 
 | [0016](0016-vehicle-data-after-mvp.md) | Real vehicle data after the MVP | Accepted | Q5 |
 | [0017](0017-mvp-acceptance.md) | How the MVP is accepted | Accepted; tolerance set in Phase 0 | Q8 |
 | [0018](0018-pair-kerning-from-format-version-1.md) | Pair kerning in the engine from format version 1 | Accepted | D9 |
+| [0019](0019-text-drawn-by-the-platform-for-now.md) | Characters are drawn by the platform, one at a time, for now | **Provisional**, waits for session B | D9 |
+| [0020](0020-launcher-runtime-without-service.md) | The launcher's runtime is one object in the process | **Provisional**, for review | |
+| [0021](0021-replaced-theme-stays-as-fallback.md) | An update replaces a theme; the version in use stays as the fallback | **Provisional**, for review | D10 |
+| [0022](0022-personal-choices-travel-apart.md) | Apps chosen in the Studio travel apart from the theme | **Provisional**, for review | D10 |
 
-Records 0001 to 0017 were agreed by the project owner on 15 December 2026. Record 0018 was agreed the same day, after the first Phase 0 measurements.
+Records 0001 to 0017 were agreed by the project owner on 15 December 2026. Record 0018 was agreed the same day, after the first Phase 0 measurements. Records 0019 to 0022 were written while building and have **not** been agreed yet; they say what the code does now and what speaks against it.

@@ -1,0 +1,46 @@
+{
+  "id": "demo", "name": "Demo",
+  "root": {
+    "type": "frame", "id": "demo.root",
+    "children": [
+      {
+        "type": "frame", "id": "demo.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "demo.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          { "type": "text", "id": "demo.title", "color": "$color.ink", "style": "$type.page", "box": {"grow": 1}, "text": "Demo" }
+        ]
+      },
+      {
+        "type": "scroll", "id": "demo.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "demo.about", "style": "$type.body", "color": "$color.dim", "maxLines": 3,
+            "text": "Shows invented values for the car and the music, to try out a theme. A badge on the screen says so as long as it is on."
+          },
+          {
+            "type": "repeat", "id": "demo.list", "source": "launcher.scenarios", "as": "scenario",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "demo.row", "component": "row",
+              "props": {
+                "title": "{{ scenario.label }}", "icon": "assets/icons/demo.svg", "kind": "choice",
+                "on": "scenario.id == launcher.demo",
+                "tap": { "do": "command", "key": "launcher.demo", "value": "{{ scenario.id }}" }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "kind": "module", "name": "Clock and date", "category": "time",
+  "description": "A large clock with the day and the date below it.",
+  "size": { "min": [300, 148], "default": [520, 250] },
+  "params": { "date": {"type": "condition", "label": "Show day and date", "default": true} },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "column", "gap": 6 },
+    "children": [
+      {
+        "type": "frame", "id": "line", "layout": { "type": "row", "gap": 14, "align": "baseline" },
+        "children": [
+          {
+            "type": "text", "id": "time", "style": "$type.display", "color": "$color.ink",
+            "text": "{{ format(system.time, 'time') }}"
+          },
+          {
+            "type": "text", "id": "period", "style": "$type.title", "color": "$color.dim", "fallback": "",
+            "text": "{{ format(system.time, 'period') }}"
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "day", "style": "$type.title", "color": "$color.ink", "visibleWhen": "props.date",
+        "text": "{{ format(system.time, 'weekday') }}"
+      },
+      {
+        "type": "text", "id": "date", "style": "$type.title", "color": "$color.dim", "visibleWhen": "props.date",
+        "text": "{{ format(system.time, 'day-month') }}"
+      }
+    ]
+  }
+}

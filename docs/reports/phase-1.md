@@ -1,4 +1,6 @@
-# Phase 1 progress
+# Phase 1 progress: the engine core
+
+> This report describes the engine as of commit `da39f22` and is kept as written. Most of what it calls missing has been built since: see the [alpha report](alpha.md).
 
 State: 15 December 2026. Plan: [roadmap, Phase 1](../blueprint/05-roadmap.md#phase-1--theme-format-v1-and-a-vertical-slice).
 
@@ -44,7 +46,7 @@ Nothing described here has run on Android or in a browser yet. Section 3 lists w
 
 ## 4. Decided while building
 
-- The rules listed at the end of each specification chapter under "Decided while building". They are not in the blueprint and are open to review. The ones with the widest effect: boxes never depend on data ([documents, section 3](../../spec/format/documents.md#3-values)), opacity is multiplied into colours ([display list, section 4](../../spec/format/display-list.md#4-decided-while-building)), and what happens when a box gives fewer than two values per axis ([layout, section 2](../../spec/format/layout.md#2-sizes)).
+- The rules listed at the end of each specification chapter under "Decided while building". They are not in the blueprint and are open to review. The ones with the widest effect: boxes never depend on data ([documents, section 3](../../spec/format/documents.md#3-values)), opacity is multiplied into colours ([display list, section 4](../../spec/format/display-list.md#5-decided-while-building)), and what happens when a box gives fewer than two values per axis ([layout, section 2](../../spec/format/layout.md#2-sizes)).
 - Fixed-width digits are centred in the width of the widest digit. In the example theme's large clock this is visible: "12:47" starts about 24 units to the right of the line below it, and the gaps around the 1 are wide. The colon stays in place in return. Whether the default theme should use fixed-width digits for its clock is a design question for its author.
 - The engine's package name is `org.opendashboard.engine`. The application id is still open ([decision record 0015](../adr/0015-application-identity.md)); the package name can follow it later at the cost of a rename.
 - `spikes/` stays until the head-unit sessions are done, although Phase 1 work has begun.

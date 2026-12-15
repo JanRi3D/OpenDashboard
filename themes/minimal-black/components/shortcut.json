@@ -1,0 +1,31 @@
+{
+  "name": "Shortcut", "params": { "place": {"type": "text", "label": "Place"} },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "column", "gap": 10, "align": "center" },
+    "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+    "on": {
+      "tap": [{"do": "app.launch", "slot": "{{ props.place }}"}],
+      "longPress": [{"do": "edit.open", "app": "{{ props.place }}"}]
+    },
+    "children": [
+      {
+        "type": "frame", "id": "disc", "box": { "width": "$size.control", "height": "$size.control" },
+        "fill": "$color.surface", "radius": 999,
+        "children": [
+          {
+            "type": "icon", "id": "app", "icon": "{{ app(props.place).icon }}", "size": 56,
+            "box": { "centerX": 0, "centerY": 0 }, "radius": 14, "visibleWhen": "app(props.place).assigned ?? false"
+          },
+          {
+            "type": "icon", "id": "empty", "icon": "assets/icons/plus.svg", "size": 30, "color": "$color.dim",
+            "box": { "centerX": 0, "centerY": 0 }, "visibleWhen": "!(app(props.place).assigned ?? false)"
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "label", "style": "$type.label", "color": "$color.dim", "fallback": "Choose app",
+        "align": "center", "box": { "maxWidth": 124 }, "text": "{{ app(props.place).label }}"
+      }
+    ]
+  }
+}

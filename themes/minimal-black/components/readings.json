@@ -1,0 +1,26 @@
+{
+  "kind": "module", "name": "Car at a glance", "category": "vehicle",
+  "description": "Speed, range and fuel, as far as the car tells them.",
+  "size": { "min": [300, 130], "default": [620, 136] },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "row", "gap": 64, "align": "start" },
+    "on": { "tap": [{"do": "nav.open", "page": "vehicle"}] }, "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+    "children": [
+      {
+        "type": "use", "id": "r.speed", "component": "reading", "visibleWhen": "available(vehicle.speed)",
+        "props": { "value": "{{ format(vehicle.speed, 'speed') }}", "unit": "{{ unit(vehicle.speed) }}", "caption": "Speed" }
+      },
+      {
+        "type": "use", "id": "r.range", "component": "reading", "visibleWhen": "available(vehicle.range)",
+        "props": {"value": "{{ format(vehicle.range, 'distance') }}", "unit": "{{ unit(vehicle.range) }}", "caption": "Range"}
+      },
+      {
+        "type": "use", "id": "r.fuel", "component": "reading", "visibleWhen": "available(vehicle.fuel.level)",
+        "props": {
+          "value": "{{ format(vehicle.fuel.level, 'percent') }}", "unit": "%", "caption": "Fuel",
+          "level": "vehicle.fuel.level", "warn": "vehicle.fuel.level <= 0.12"
+        }
+      }
+    ]
+  }
+}

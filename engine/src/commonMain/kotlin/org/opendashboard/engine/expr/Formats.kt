@@ -12,6 +12,8 @@ class FormatSettings(
     val speedUnit: Int = KMH,
     val distanceUnit: Int = KM,
     val temperatureUnit: Int = CELSIUS,
+    /** The language of names of days and months and of the theme's own translations: `en`, `de`. */
+    val language: String = "en",
 ) {
     companion object {
         const val KMH = 0
@@ -27,8 +29,8 @@ class FormatSettings(
  * The styles `format(value, 'style')` accepts, and what `unit(key)` answers.
  *
  * Date and time are computed here from a plain number, because old Android has no usable date library and the
- * Studio must show the same text as the car. Month and weekday names are English in this version; translated
- * names arrive with the string tables.
+ * Studio must show the same text as the car. Month and weekday names exist in English and German; any other
+ * language shows the English ones.
  */
 class Formats(var settings: FormatSettings = FormatSettings()) {
     private val decimal = Decimal()
@@ -45,7 +47,8 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
             return false
         }
         val v = value.number
-        return when (style) {
+        val start = sb.length
+        val done = when (style) {
             TIME -> time(sb, v)
             PERIOD -> {
                 if (!settings.clock24) sb.append(if (millisOfDay(v) < 12 * 3_600_000.0) "AM" else "PM")
@@ -67,6 +70,8 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
             FIXED_3 -> decimal.appendFixed(sb, v, 3)
             else -> false
         }
+        if (style >= FIXED_1) comma(sb, start)
+        return done
     }
 
     /** The unit a quantity is shown in under the current settings: "km/h", "°C". Empty when it has none. */
@@ -80,7 +85,27 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
     }
 
     /** How a number appears in a text when the theme chose no format. */
-    fun appendPlain(sb: StringBuilder, value: Double): Boolean = decimal.appendShort(sb, value)
+    fun appendPlain(sb: StringBuilder, value: Double): Boolean {
+        val start = sb.length
+        val done = decimal.appendShort(sb, value)
+        comma(sb, start)
+        return done
+    }
+
+    private val german: Boolean get() = settings.language == "de"
+
+    /** German writes 3,5 where English writes 3.5. */
+    private fun comma(sb: StringBuilder, start: Int) {
+        if (!german) return
+        for (i in start until sb.length) {
+            if (sb[i] == '.') {
+                val rest = sb.substring(i + 1)
+                sb.setLength(i)
+                sb.append(',').append(rest)
+                return
+            }
+        }
+    }
 
     private fun millisOfDay(localMillis: Double): Double = localMillis - floor(localMillis / DAY) * DAY
 
@@ -124,8 +149,8 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
         val days = floor(localMillis / DAY).toInt()
         if (weekday != 0) {
             // 1 January 1970 was a Thursday.
-            val name = WEEKDAYS[((days % 7) + 11) % 7]
-            if (weekday == 1) sb.append(name) else sb.append(name, 0, 3)
+            val name = (if (german) WEEKDAYS_DE else WEEKDAYS)[((days % 7) + 11) % 7]
+            if (weekday == 1) sb.append(name) else sb.append(name, 0, if (german) 2 else 3)
         }
         if (dayMonth) {
             // Days since 1970 to a calendar date, in whole-number arithmetic that fits 32 bits
@@ -138,7 +163,7 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
             val mp = (5 * dayOfYear + 2) / 153
             val day = dayOfYear - (153 * mp + 2) / 5 + 1
             val month = if (mp < 10) mp + 3 else mp - 9
-            sb.append(day).append(' ').append(MONTHS[month - 1])
+            sb.append(day).append(if (german) ". " else " ").append((if (german) MONTHS_DE else MONTHS)[month - 1])
             if (year) sb.append(' ').append(yearOfEra + era * 400 + (if (month <= 2) 1 else 0))
         }
         return true
@@ -184,6 +209,11 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
         private const val MAX_MILLIS = 253_402_300_800_000.0
 
         private val WEEKDAYS = arrayOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+        private val WEEKDAYS_DE = arrayOf("Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag")
+        private val MONTHS_DE = arrayOf(
+            "Januar", "Februar", "März", "April", "Mai", "Juni",
+            "Juli", "August", "September", "Oktober", "November", "Dezember",
+        )
         private val MONTHS = arrayOf(
             "January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December",

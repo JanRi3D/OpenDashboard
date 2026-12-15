@@ -1,0 +1,61 @@
+{
+  "tokens": {
+    "color": {
+      "ground": "#000000", "ink": "#FFFFFF", "dim": "#A0A0A0", "line": "#1F1F1F", "edge": "#2A2A2A",
+      "surface": "#0F0F0F", "accent": "#FFFFFF", "onAccent": "#000000", "warn": "#FFB224", "crit": "#FF6369",
+      "info": "#70B8FF"
+    },
+    "type": {
+      "page": { "font": "Outfit", "weight": 200, "size": 48, "lineHeight": 1.1 },
+      "title": { "font": "Outfit", "weight": 400, "size": 26, "lineHeight": 1.2 },
+      "body": { "font": "Outfit", "weight": 400, "size": 22, "lineHeight": 1.3 },
+      "caption": { "font": "Outfit", "weight": 400, "size": 19, "lineHeight": 1.3 },
+      "label": { "font": "Outfit", "weight": 500, "size": 18, "lineHeight": 1.25 }
+    },
+    "size": { "row": 92 }, "space": { "page": 56, "gap": 16 }, "radius": { "card": 20 },
+    "motion": {
+      "quick": { "duration": 140, "easing": "ease-out" }, "calm": { "duration": 260, "easing": "ease-out" },
+      "level": { "duration": 400, "easing": "ease-in-out" }
+    }
+  },
+  "palettes": {
+    "dark": { "scheme": "dark" },
+    "light": {
+      "scheme": "light",
+      "color": {
+        "ground": "#F3F1EC", "ink": "#111111", "dim": "#5F5C55", "line": "#DEDAD1", "edge": "#C9C4B8",
+        "surface": "#E9E6DF", "accent": "#111111", "onAccent": "#F3F1EC", "warn": "#9A5600", "crit": "#C2262E",
+        "info": "#1565B0"
+      }
+    }
+  },
+  "modes": { "day": "light", "night": "dark" },
+  "fonts": [
+    { "family": "Outfit", "weight": 200, "src": "assets/fonts/Outfit-ExtraLight.ttf" },
+    { "family": "Outfit", "weight": 400, "src": "assets/fonts/Outfit-Regular.ttf" },
+    { "family": "Outfit", "weight": 500, "src": "assets/fonts/Outfit-Medium.ttf" }
+  ],
+  "screens": [
+    { "id": "ultrawide", "when": "aspect >= 2.2", "reference": [1920, 720] },
+    { "id": "wide", "when": "aspect >= 1.2", "reference": [1280, 720] },
+    { "id": "tall", "when": "aspect > 0", "reference": [720, 1280] }
+  ],
+  "state": { "search": {"type": "text", "default": ""} }, "shell": "shell.json",
+  "pages": [
+    { "id": "menu", "src": "pages/menu.json" },
+    { "id": "apps", "src": "pages/apps.json" },
+    { "id": "app", "src": "pages/app.json" },
+    { "id": "picker", "src": "pages/picker.json" },
+    { "id": "places", "src": "pages/places.json" },
+    { "id": "module", "src": "pages/module.json" },
+    { "id": "appearance", "src": "pages/appearance.json" },
+    { "id": "themes", "src": "pages/themes.json" },
+    { "id": "theme", "src": "pages/theme.json" },
+    { "id": "files", "src": "pages/files.json" },
+    { "id": "import", "src": "pages/import.json" },
+    { "id": "units", "src": "pages/units.json" },
+    { "id": "demo", "src": "pages/demo.json" },
+    { "id": "diagnostics", "src": "pages/diagnostics.json" }
+  ],
+  "start": "menu"
+}

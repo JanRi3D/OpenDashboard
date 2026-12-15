@@ -1,0 +1,113 @@
+{
+  "tokens": {
+    "color": {
+      "ground": "#000000", "ink": "#FFFFFF", "dim": "#A0A0A0", "line": "#1F1F1F", "edge": "#2A2A2A",
+      "surface": "#0F0F0F", "accent": "#FFFFFF", "onAccent": "#000000", "warn": "#FFB224", "crit": "#FF6369",
+      "info": "#70B8FF"
+    },
+    "type": {
+      "display": { "font": "Outfit", "weight": 200, "size": 148, "lineHeight": 1.0, "tracking": -0.02 },
+      "reading": { "font": "Outfit", "weight": 200, "size": 72, "lineHeight": 1.0, "tracking": -0.02, "digits": "tabular" },
+      "headline": { "font": "Outfit", "weight": 200, "size": 64, "lineHeight": 1.1, "tracking": -0.01 },
+      "title": { "font": "Outfit", "weight": 400, "size": 36, "lineHeight": 1.2 },
+      "body": { "font": "Outfit", "weight": 400, "size": 24, "lineHeight": 1.25 },
+      "caption": { "font": "Outfit", "weight": 400, "size": 20, "lineHeight": 1.25 },
+      "label": { "font": "Outfit", "weight": 500, "size": 18, "lineHeight": 1.25 }
+    },
+    "size": { "control": 88, "icon": 30 }, "space": { "page": 56, "grid": 28 }, "radius": { "card": 24 },
+    "motion": {
+      "quick": { "duration": 140, "easing": "ease-out" }, "calm": { "duration": 260, "easing": "ease-out" },
+      "level": { "duration": 400, "easing": "ease-in-out" }
+    }
+  },
+  "palettes": {
+    "black": { "label": "Black", "scheme": "dark" },
+    "graphite": {
+      "label": "Graphite", "scheme": "dark",
+      "color": {
+        "ground": "#16171A", "ink": "#F2F2F2", "dim": "#9DA0A6", "line": "#26282C", "edge": "#34373C",
+        "surface": "#1F2125"
+      }
+    },
+    "midnight": {
+      "label": "Midnight", "scheme": "dark",
+      "color": {
+        "ground": "#070B16", "ink": "#EDF1FA", "dim": "#8E9AB5", "line": "#162036", "edge": "#24304B",
+        "surface": "#0F1728"
+      }
+    },
+    "dusk": {
+      "label": "Dusk", "scheme": "dark",
+      "color": {
+        "ground": "#140C10", "ink": "#F8EEEA", "dim": "#B09A9B", "line": "#2A1B21", "edge": "#3B2830",
+        "surface": "#20141A"
+      }
+    },
+    "paper": {
+      "label": "Paper", "scheme": "light",
+      "color": {
+        "ground": "#F3F1EC", "ink": "#111111", "dim": "#5F5C55", "line": "#DEDAD1", "edge": "#C9C4B8",
+        "surface": "#E9E6DF", "accent": "#111111", "onAccent": "#F3F1EC", "warn": "#9A5600", "crit": "#C2262E",
+        "info": "#1565B0"
+      }
+    },
+    "contrast": {
+      "label": "High contrast", "scheme": "dark",
+      "color": {
+        "dim": "#E0E0E0", "line": "#808080", "edge": "#B0B0B0", "surface": "#000000", "warn": "#FFD000",
+        "crit": "#FF8080", "info": "#9AD0FF"
+      }
+    }
+  },
+  "modes": { "day": "black", "night": "black" },
+  "options": [
+    {
+      "id": "accent", "label": "Accent", "default": "plain",
+      "choices": [
+        { "id": "plain", "label": "Plain" },
+        {
+          "id": "mint", "label": "Mint",
+          "set": {
+            "dark": { "color.accent": "#46D9A0", "color.onAccent": "#000000" },
+            "light": { "color.accent": "#0B7A5C", "color.onAccent": "#FFFFFF" }
+          }
+        },
+        {
+          "id": "amber", "label": "Amber",
+          "set": {
+            "dark": { "color.accent": "#FFB84D", "color.onAccent": "#000000" },
+            "light": { "color.accent": "#8A5200", "color.onAccent": "#FFFFFF" }
+          }
+        },
+        {
+          "id": "sky", "label": "Sky",
+          "set": {
+            "dark": { "color.accent": "#6CB8FF", "color.onAccent": "#000000" },
+            "light": { "color.accent": "#1263A8", "color.onAccent": "#FFFFFF" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "buttons", "label": "Buttons", "default": "normal",
+      "choices": [{"id": "normal", "label": "Normal"}, {"id": "large", "label": "Large", "set": {"size.control": 100}}]
+    }
+  ],
+  "fonts": [
+    { "family": "Outfit", "weight": 200, "src": "assets/fonts/Outfit-ExtraLight.ttf" },
+    { "family": "Outfit", "weight": 400, "src": "assets/fonts/Outfit-Regular.ttf" },
+    { "family": "Outfit", "weight": 500, "src": "assets/fonts/Outfit-Medium.ttf" }
+  ],
+  "screens": [
+    { "id": "ultrawide", "when": "aspect >= 2.2", "reference": [1920, 720] },
+    { "id": "wide", "when": "aspect >= 1.2", "reference": [1280, 720] },
+    { "id": "tall", "when": "aspect < 1.2", "reference": [720, 1280] }
+  ],
+  "state": {}, "shell": "shell.json",
+  "pages": [
+    { "id": "home", "src": "pages/home.json" },
+    { "id": "media", "src": "pages/media.json" },
+    { "id": "vehicle", "src": "pages/vehicle.json" }
+  ],
+  "start": "home"
+}

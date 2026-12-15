@@ -1,0 +1,18 @@
+{
+  "kind": "module", "name": "Weather", "category": "weather",
+  "description": "Temperature and conditions, when something on this device provides them.",
+  "size": { "min": [200, 100], "default": [320, 120] },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "column", "gap": 6 },
+    "children": [
+      {
+        "type": "text", "id": "temperature", "color": "$color.ink", "style": "$type.reading",
+        "text": "{{ format(weather.temperature, 'temperature') }}{{ unit(weather.temperature) }}"
+      },
+      {
+        "type": "text", "id": "condition", "style": "$type.body", "color": "$color.dim",
+        "fallback": "No weather data", "text": "{{ weather.condition }}"
+      }
+    ]
+  }
+}

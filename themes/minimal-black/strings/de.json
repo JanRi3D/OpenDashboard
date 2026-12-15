@@ -1,0 +1,11 @@
+{
+  "Home": "Start", "Music": "Musik", "Vehicle": "Fahrzeug", "Apps": "Apps", "Settings": "Optionen",
+  "Choose app": "App wählen", "Music is playing": "Musik läuft", "Nothing is playing": "Keine Wiedergabe",
+  "Allow access in the settings to see the title": "Zugriff in den Einstellungen erlauben, um Titel zu sehen",
+  "Speed": "Tempo", "Range": "Reichweite", "Fuel": "Tank", "Battery": "Batterie", "Engine": "Motor",
+  "Consumption": "Verbrauch", "Outside": "Außen", "Inside": "Innen", "Coolant": "Kühlmittel",
+  "12 V battery": "12-V-Batterie", "Odometer": "Kilometerstand", "No data from the car": "Keine Daten vom Auto",
+  "Nothing on this device provides it. Everything else works without.": "Auf diesem Gerät gibt es keine Quelle dafür. Alles andere funktioniert ohne sie.",
+  "No favourites yet. Press and hold an app in the list of apps.": "Noch keine Favoriten. In der App-Liste eine App gedrückt halten.",
+  "No weather data": "Keine Wetterdaten"
+}

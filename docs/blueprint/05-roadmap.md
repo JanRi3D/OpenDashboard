@@ -1,6 +1,6 @@
 # 05 — Development roadmap
 
-Status: **agreed on 15 December 2026.** Phase 0 is planned in detail in [06-phase-0-plan.md](06-phase-0-plan.md) and starts on the project owner's go-ahead.
+Status: **agreed on 15 December 2026.** Phase 0 is planned in detail in [06-phase-0-plan.md](06-phase-0-plan.md) and starts on the project owner's go-ahead. What has been built since, measured against this plan: [alpha report](../reports/alpha.md).
 
 ## 1. Shape of the plan
 

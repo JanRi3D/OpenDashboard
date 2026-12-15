@@ -1,0 +1,20 @@
+{
+  "kind": "module", "name": "Shortcuts", "category": "apps",
+  "description": "Six places for apps. Press and hold one to choose another app.",
+  "size": { "min": [280, 270], "default": [780, 124] },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "grid", "columns": 6, "gap": "$space.grid" },
+    "variants": {
+      "wide": { "layout": {"type": "grid", "columns": 3, "columnGap": "$space.grid", "rowGap": 20} },
+      "tall": { "layout": {"type": "grid", "columns": 3, "columnGap": "$space.grid", "rowGap": 20} }
+    },
+    "children": [
+      { "type": "use", "id": "app1", "component": "shortcut", "props": {"place": "home.1"} },
+      { "type": "use", "id": "app2", "component": "shortcut", "props": {"place": "home.2"} },
+      { "type": "use", "id": "app3", "component": "shortcut", "props": {"place": "home.3"} },
+      { "type": "use", "id": "app4", "component": "shortcut", "props": {"place": "home.4"} },
+      { "type": "use", "id": "app5", "component": "shortcut", "props": {"place": "home.5"} },
+      { "type": "use", "id": "app6", "component": "shortcut", "props": {"place": "home.6"} }
+    ]
+  }
+}

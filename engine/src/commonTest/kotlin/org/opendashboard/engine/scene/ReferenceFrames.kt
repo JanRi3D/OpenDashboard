@@ -53,8 +53,7 @@ object ReferenceFrames {
             var p = 0
             while (p < layer.size) {
                 val op = layer.ops[p]
-                val fixed = Ops.argumentCount(op)
-                val n = if (fixed >= 0) fixed else 5 + 3 * layer.ops[p + 5]
+                val n = Ops.argumentCount(layer.ops, p)
                 sb.append(op)
                 for (i in 1..n) sb.append(' ').append(layer.ops[p + i])
                 sb.append('\n')

@@ -7,7 +7,7 @@ A theme never contains code. Where a value depends on data, it contains an expre
 ## 1. Where expressions appear
 
 - **In texts**, between `{{` and `}}`: `"{{ format(vehicle.speed, 'speed') }} {{ unit(vehicle.speed) }}"`. A text may contain several.
-- **As conditions**, without braces: `visibleWhen`, the `if` of a rule.
+- **As conditions**, without braces: `visibleWhen`, the `if` of a rule, the `where` of a list.
 
 An expression has at most 512 characters and at most 32 levels of nesting.
 
@@ -33,7 +33,7 @@ Every value has a **status**. In order from best to worst: `ok`, `stale`, `loadi
 
 **Booleans**: `true`, `false`.
 
-**Names**: data keys such as `vehicle.speed`, component properties `props.label`, component state `state.open`, and the flags `pressed` and `disabled`. A name consists of segments joined by dots; a segment starts with a letter or underscore and continues with letters, digits and underscores.
+**Names**: data keys such as `vehicle.speed`, component properties `props.label`, state of the theme `state.open`, the item of a list `item.label`, and the flags `pressed` and `disabled`. A name consists of segments joined by dots; a segment starts with a letter or underscore and continues with letters, digits and underscores.
 
 **Operators**, from the loosest binding to the tightest:
 
@@ -76,6 +76,8 @@ Every value has a **status**. In order from best to worst: `ok`, `stale`, `loadi
 | `unit(name)` | The unit the user reads this value in: `km/h` or `mph`, `km` or `mi`, `°C` or `°F`, `%`, `rpm`. Empty for values without a unit |
 | `count(list)` | The number of items |
 | `first(list)` | The first item. An empty list gives "no value" with the status `unavailable` |
+| `contains(text, part)` | `true` if `part` occurs in `text`, without regard to capitals (section 7). An empty `part` is contained in everything |
+| `app('place')` | The app the user put into this place, as an item with `label`, `package` and `icon`: `app('home.1').label`. No value while the place is empty. The name is a fixed text, so that the launcher can list all places of a theme |
 
 `available`, `status` and `unit` ask about a name itself and therefore take a name, not a computed value.
 
@@ -98,7 +100,7 @@ Data arrives in fixed units, whatever the user prefers to read: speed in metres 
 | `duration` | number | `m:ss`, from one hour on `h:mm:ss`. Negative values and 100 hours or more are an error | 225 gives `3:45` |
 | `0`, `0.0`, `0.00`, `0.000` | number | The number with that many decimals | `0.0` of 3.14159 gives `3.1` |
 
-Rounding is always half away from zero. Numbers beyond ±2<sup>53</sup> are not written and give an error. Years from 1 to 9999 are valid. Month and weekday names are English in this version; translated names come with the string tables.
+Rounding is always half away from zero. Numbers beyond ±2<sup>53</sup> are not written and give an error. Years from 1 to 9999 are valid. Month and weekday names are English or German, following the launcher's language.
 
 The engine writes numbers and dates itself and uses no platform function for it, because the launcher on Android 4 and the Studio in a browser must produce the same characters.
 
@@ -119,6 +121,7 @@ Every expression is read once when the theme is loaded. A fault is reported with
 | `expr.unknownFunction` | A function that does not exist |
 | `expr.arguments` | Too few or too many arguments, or a computed value where a name is needed |
 | `expr.unknownStyle` | `format()` with a style that does not exist |
+| `expr.app` | `app()` without a fixed name |
 | `expr.kind` | A value of a kind that can never work there, for example a text given to `round()` |
 
 `expr.kind` is only reported where the fault is certain from the theme alone. What depends on live data is handled by rule 2 of section 4 while running.
@@ -132,7 +135,7 @@ These rules are not in the blueprint. They are stated above as if settled; they 
 3. A number in a text gets at most three decimals, without trailing zeros.
 4. The list of format styles in section 6 and the fixed units data arrives in.
 5. A time is local wall-clock time; the engine knows no time zones.
-6. English month and weekday names until string tables exist.
+6. Month and weekday names in English and German only.
 7. The engine's own case table and its extent.
 8. `+` does not join texts.
 9. One missing binding makes the whole text missing.

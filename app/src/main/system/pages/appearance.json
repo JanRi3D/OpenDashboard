@@ -1,0 +1,153 @@
+{
+  "id": "appearance", "name": "Appearance",
+  "root": {
+    "type": "frame", "id": "appearance.root",
+    "children": [
+      {
+        "type": "frame", "id": "appearance.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "appearance.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {"type": "text", "id": "appearance.title", "color": "$color.ink", "style": "$type.page", "box": {"grow": 1}, "text": "Appearance"}
+        ]
+      },
+      {
+        "type": "scroll", "id": "appearance.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "frame", "id": "look.modes", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "look.auto", "component": "row",
+                "props": {
+                  "title": "Change by itself", "icon": "assets/icons/units.svg", "kind": "choice",
+                  "on": "launcher.mode == 'auto'", "detail": "With the system, or at 7 and at 19 o'clock",
+                  "tap": { "do": "command", "key": "launcher.mode", "value": "auto" }
+                }
+              },
+              {
+                "type": "use", "id": "look.day", "component": "row",
+                "props": {
+                  "title": "Always day", "icon": "assets/icons/sun.svg", "kind": "choice",
+                  "on": "launcher.mode == 'day'", "tap": { "do": "command", "key": "launcher.mode", "value": "day" }
+                }
+              },
+              {
+                "type": "use", "id": "look.night", "component": "row",
+                "props": {
+                  "title": "Always night", "icon": "assets/icons/moon.svg", "kind": "choice",
+                  "on": "launcher.mode == 'night'",
+                  "tap": { "do": "command", "key": "launcher.mode", "value": "night" }
+                }
+              }
+            ]
+          },
+          {
+            "type": "text", "id": "look.dayTitle", "style": "$type.label", "color": "$color.dim",
+            "text": "Colours by day"
+          },
+          {
+            "type": "repeat", "id": "look.days", "source": "launcher.palettes.day", "as": "palette",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "look.dayRow", "component": "row",
+              "props": {
+                "title": "{{ palette.label }}", "icon": "assets/icons/sun.svg", "kind": "choice",
+                "on": "palette.active",
+                "tap": { "do": "command", "key": "launcher.palette.day", "value": "{{ palette.id }}" }
+              }
+            }
+          },
+          {
+            "type": "text", "id": "look.nightTitle", "style": "$type.label", "color": "$color.dim",
+            "text": "Colours by night"
+          },
+          {
+            "type": "repeat", "id": "look.nights", "source": "launcher.palettes.night", "as": "palette",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "look.nightRow", "component": "row",
+              "props": {
+                "title": "{{ palette.label }}", "icon": "assets/icons/moon.svg", "kind": "choice",
+                "on": "palette.active",
+                "tap": { "do": "command", "key": "launcher.palette.night", "value": "{{ palette.id }}" }
+              }
+            }
+          },
+          {
+            "type": "repeat", "id": "look.options", "source": "launcher.options", "as": "option",
+            "layout": { "type": "column", "gap": 18, "align": "stretch" },
+            "template": {
+              "type": "frame", "id": "look.option", "layout": { "type": "column", "gap": 18, "align": "stretch" },
+              "children": [
+                {
+                  "type": "text", "id": "look.optionTitle", "style": "$type.label", "color": "$color.dim",
+                  "text": "{{ option.label }}"
+                },
+                {
+                  "type": "repeat", "id": "look.choices", "source": "option.choices", "as": "choice",
+                  "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+                  "variants": {
+                    "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+                    "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+                  },
+                  "template": {
+                    "type": "use", "id": "look.choice", "component": "row",
+                    "props": {
+                      "title": "{{ choice.label }}", "icon": "assets/icons/look.svg", "kind": "choice",
+                      "on": "choice.active",
+                      "tap": { "do": "command", "key": "launcher.option", "value": "{{ choice.id }}" }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          { "type": "text", "id": "look.more", "style": "$type.label", "color": "$color.dim", "text": "Behaviour" },
+          {
+            "type": "frame", "id": "look.switches", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "look.full", "component": "row",
+                "props": {
+                  "title": "Full screen", "icon": "assets/icons/theme.svg", "kind": "switch",
+                  "on": "launcher.fullscreen", "detail": "Hides the bars of Android",
+                  "tap": { "do": "command", "key": "launcher.toggle", "value": "fullscreen" }
+                }
+              },
+              {
+                "type": "use", "id": "look.still", "component": "row",
+                "props": {
+                  "title": "Less movement", "icon": "assets/icons/launcher.svg", "kind": "switch",
+                  "on": "launcher.reduceMotion",
+                  "tap": { "do": "command", "key": "launcher.toggle", "value": "reduceMotion" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

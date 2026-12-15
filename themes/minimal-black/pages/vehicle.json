@@ -1,0 +1,141 @@
+{
+  "id": "vehicle", "name": "Vehicle",
+  "root": {
+    "type": "frame", "id": "vehicle.root", "padding": [36, "$space.page", 28, "$space.page"],
+    "children": [
+      {
+        "type": "text", "id": "vehicle.title", "color": "$color.ink", "style": "$type.headline", "box": { "left": 0, "top": 0 },
+        "text": "Vehicle"
+      },
+      {
+        "type": "frame", "id": "vehicle.none", "box": { "centerX": 0, "centerY": 0 },
+        "visibleWhen": "!available(vehicle.speed) && !available(vehicle.fuel.level) && !available(vehicle.battery.level) && !available(vehicle.range)",
+        "layout": { "type": "column", "gap": 12, "align": "center" },
+        "children": [
+          {
+            "type": "icon", "id": "vehicle.none.icon", "icon": "assets/icons/car.svg", "size": 72,
+            "color": "$color.dim"
+          },
+          { "type": "text", "id": "vehicle.none.title", "color": "$color.ink", "style": "$type.title", "text": "No data from the car" },
+          {
+            "type": "text", "id": "vehicle.none.text", "style": "$type.body", "color": "$color.dim",
+            "text": "Nothing on this device provides it. Everything else works without."
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "vehicle.scroll", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "layout": { "type": "column", "gap": 40, "align": "stretch" },
+        "children": [
+          {
+            "type": "repeat", "id": "vehicle.warnings", "source": "vehicle.warnings", "as": "warning",
+            "layout": { "type": "column", "gap": 12, "align": "stretch" },
+            "template": {
+              "type": "frame", "id": "warning.row", "layout": { "type": "row", "gap": 16, "align": "center" },
+              "padding": [18, 24], "fill": "$color.surface", "radius": "$radius.card",
+              "children": [
+                {
+                  "type": "shape", "id": "warning.dot", "shape": "ellipse", "box": { "width": 12, "height": 12 },
+                  "fill": "{{ warning.severity == 'crit' ? '$color.crit' : '$color.warn' }}"
+                },
+                { "type": "text", "id": "warning.text", "color": "$color.ink", "style": "$type.body", "text": "{{ warning.text }}" }
+              ]
+            }
+          },
+          {
+            "type": "frame", "id": "vehicle.grid",
+            "layout": { "type": "grid", "columns": 5, "columnGap": 48, "rowGap": 44 },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 4, "columnGap": 40, "rowGap": 40} },
+              "tall": { "layout": {"type": "grid", "columns": 2, "columnGap": 40, "rowGap": 40} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "vehicle.speed", "component": "reading",
+                "visibleWhen": "available(vehicle.speed)",
+                "props": {
+                  "value": "{{ format(vehicle.speed, 'speed') }}", "unit": "{{ unit(vehicle.speed) }}",
+                  "caption": "Speed"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.range", "component": "reading",
+                "visibleWhen": "available(vehicle.range)",
+                "props": {
+                  "value": "{{ format(vehicle.range, 'distance') }}", "unit": "{{ unit(vehicle.range) }}",
+                  "caption": "Range"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.fuel", "component": "reading",
+                "visibleWhen": "available(vehicle.fuel.level)",
+                "props": {
+                  "value": "{{ format(vehicle.fuel.level, 'percent') }}", "unit": "%", "caption": "Fuel",
+                  "level": "vehicle.fuel.level", "warn": "vehicle.fuel.level <= 0.12"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.charge", "component": "reading",
+                "visibleWhen": "available(vehicle.battery.level)",
+                "props": {
+                  "value": "{{ format(vehicle.battery.level, 'percent') }}", "unit": "%", "caption": "Battery",
+                  "level": "vehicle.battery.level", "warn": "vehicle.battery.level <= 0.12"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.rpm", "component": "reading", "visibleWhen": "available(vehicle.rpm)",
+                "props": { "value": "{{ format(vehicle.rpm, '0') }}", "unit": "rpm", "caption": "Engine" }
+              },
+              {
+                "type": "use", "id": "vehicle.consumption", "component": "reading",
+                "visibleWhen": "available(vehicle.consumption)",
+                "props": { "value": "{{ format(vehicle.consumption, '0.0') }}", "unit": "l/100 km", "caption": "Consumption" }
+              },
+              {
+                "type": "use", "id": "vehicle.outside", "component": "reading",
+                "visibleWhen": "available(vehicle.temperature.outside)",
+                "props": {
+                  "value": "{{ format(vehicle.temperature.outside, 'temperature') }}",
+                  "unit": "{{ unit(vehicle.temperature.outside) }}", "caption": "Outside"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.inside", "component": "reading",
+                "visibleWhen": "available(vehicle.temperature.inside)",
+                "props": {
+                  "value": "{{ format(vehicle.temperature.inside, 'temperature') }}",
+                  "unit": "{{ unit(vehicle.temperature.inside) }}", "caption": "Inside"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.coolant", "component": "reading",
+                "visibleWhen": "available(vehicle.temperature.coolant)",
+                "props": {
+                  "value": "{{ format(vehicle.temperature.coolant, 'temperature') }}",
+                  "unit": "{{ unit(vehicle.temperature.coolant) }}", "caption": "Coolant",
+                  "warn": "vehicle.temperature.coolant > 115"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.voltage", "component": "reading",
+                "visibleWhen": "available(vehicle.battery.voltage)",
+                "props": {
+                  "value": "{{ format(vehicle.battery.voltage, '0.0') }}", "unit": "V", "caption": "12 V battery",
+                  "warn": "vehicle.battery.voltage < 11.8"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.odometer", "component": "reading",
+                "visibleWhen": "available(vehicle.odometer)",
+                "props": {
+                  "value": "{{ format(vehicle.odometer, 'distance') }}", "unit": "{{ unit(vehicle.odometer) }}",
+                  "caption": "Odometer"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

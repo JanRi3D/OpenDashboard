@@ -1,0 +1,66 @@
+{
+  "name": "Dock",
+  "root": {
+    "type": "frame", "id": "root",
+    "children": [
+      {
+        "type": "shape", "id": "line", "shape": "line", "stroke": { "color": "$color.line", "width": 1 },
+        "box": { "left": 0, "right": 0, "top": 0, "height": 1 }
+      },
+      {
+        "type": "frame", "id": "pages", "box": { "left": 24, "centerY": 0, "width": "hug", "height": 92 },
+        "layout": { "type": "row", "gap": 8, "align": "center" },
+        "variants": { "tall": {"box": {"left": 8, "centerY": 0, "width": "hug", "height": 92}} },
+        "children": [
+          {
+            "type": "use", "id": "home", "component": "dock-button",
+            "props": {
+              "icon": "assets/icons/home.svg", "label": "Home", "active": "nav.page == 'home'",
+              "tap": { "do": "nav.home" }
+            }
+          },
+          {
+            "type": "use", "id": "music", "component": "dock-button",
+            "props": {
+              "icon": "assets/icons/music.svg", "label": "Music", "active": "nav.page == 'media'",
+              "tap": { "do": "nav.open", "page": "media" }
+            }
+          },
+          {
+            "type": "use", "id": "car", "component": "dock-button",
+            "visibleWhen": "available(vehicle.speed) || available(vehicle.fuel.level) || nav.page == 'vehicle'",
+            "props": {
+              "icon": "assets/icons/car.svg", "label": "Vehicle", "active": "nav.page == 'vehicle'",
+              "tap": { "do": "nav.open", "page": "vehicle" }
+            }
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "apps", "box": { "centerX": 0, "centerY": 0 },
+        "layout": { "type": "row", "gap": 24, "align": "center" }, "variants": { "tall": {"visibleWhen": "false"} },
+        "children": [
+          { "type": "use", "id": "app1", "component": "dock-app", "props": {"place": "dock.1"} },
+          { "type": "use", "id": "app2", "component": "dock-app", "props": {"place": "dock.2"} },
+          { "type": "use", "id": "app3", "component": "dock-app", "props": {"place": "dock.3"} },
+          { "type": "use", "id": "app4", "component": "dock-app", "props": {"place": "dock.4"} }
+        ]
+      },
+      {
+        "type": "frame", "id": "tools", "box": { "right": 24, "centerY": 0, "width": "hug", "height": 92 },
+        "layout": { "type": "row", "gap": 8, "align": "center" },
+        "variants": { "tall": {"box": {"right": 8, "centerY": 0, "width": "hug", "height": 92}} },
+        "children": [
+          {
+            "type": "use", "id": "all", "component": "dock-button",
+            "props": { "icon": "assets/icons/apps.svg", "label": "Apps", "tap": {"do": "apps.openDrawer"} }
+          },
+          {
+            "type": "use", "id": "settings", "component": "dock-button",
+            "props": {"icon": "assets/icons/settings.svg", "label": "Settings", "tap": {"do": "system.open", "target": "menu"}}
+          }
+        ]
+      }
+    ]
+  }
+}

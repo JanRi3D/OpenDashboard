@@ -1,0 +1,50 @@
+{
+  "id": "home", "name": "Home",
+  "root": {
+    "type": "frame", "id": "home.root", "padding": [36, "$space.page", 28, "$space.page"],
+    "children": [
+      {
+        "type": "slot", "id": "home.topLeft", "name": "Top left",
+        "box": { "left": 0, "top": 0, "width": "hug", "height": "hug" },
+        "variants": { "tall": {"box": {"left": 0, "top": 60, "width": "hug", "height": "hug"}} },
+        "default": { "type": "use", "id": "home.clock", "component": "clock" }
+      },
+      {
+        "type": "use", "id": "home.status", "component": "status",
+        "box": { "right": 0, "top": 8, "width": "hug", "height": 40 }
+      },
+      {
+        "type": "use", "id": "home.warning", "component": "warning",
+        "box": { "centerX": 0, "top": 0, "width": "hug", "height": 64 }, "visibleWhen": "count(vehicle.warnings) > 0",
+        "variants": { "tall": {"box": {"left": 0, "top": 500, "width": "hug", "height": 64}} }
+      },
+      {
+        "type": "slot", "id": "home.topRight", "name": "Top right",
+        "box": { "right": 0, "top": 96, "width": "hug", "height": "hug" },
+        "variants": {
+          "wide": { "box": {"right": 0, "top": 76, "width": "hug", "height": "hug"} },
+          "tall": { "box": {"left": 0, "top": 344, "width": "hug", "height": "hug"} }
+        },
+        "default": { "type": "use", "id": "home.readings", "component": "readings" }
+      },
+      {
+        "type": "slot", "id": "home.bottomLeft", "name": "Bottom left",
+        "box": { "left": 0, "bottom": 0, "width": 800, "height": "hug" },
+        "variants": {
+          "wide": { "box": {"left": 0, "bottom": 0, "width": 600, "height": "hug"} },
+          "tall": { "box": {"left": 0, "right": 0, "bottom": 330, "height": "hug"} }
+        },
+        "default": { "type": "use", "id": "home.player", "component": "player" }
+      },
+      {
+        "type": "slot", "id": "home.bottomRight", "name": "Bottom right",
+        "box": { "right": 0, "bottom": 0, "width": 780, "height": "hug" },
+        "variants": {
+          "wide": { "box": {"right": 0, "bottom": 0, "width": 420, "height": "hug"} },
+          "tall": { "box": {"left": 0, "right": 0, "bottom": 0, "height": "hug"} }
+        },
+        "default": { "type": "use", "id": "home.shortcuts", "component": "shortcuts" }
+      }
+    ]
+  }
+}

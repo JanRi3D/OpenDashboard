@@ -1,0 +1,69 @@
+{
+  "name": "Row",
+  "params": {
+    "title": { "type": "text", "label": "Title" }, "detail": { "type": "text", "label": "Detail", "default": "" },
+    "icon": { "type": "icon", "label": "Icon", "optional": true },
+    "tint": { "type": "condition", "label": "The icon is a symbol", "default": true },
+    "empty": { "type": "condition", "label": "There is no picture yet", "default": false },
+    "kind": { "type": "choice", "label": "Kind", "values": ["link", "switch", "choice", "plain"], "default": "link" },
+    "on": { "type": "condition", "label": "Switched on or chosen", "default": false },
+    "tap": { "type": "action", "label": "On tap", "default": [] }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "minHeight": "$size.row" }, "padding": [14, 24],
+    "layout": { "type": "row", "gap": 20, "align": "center" }, "fill": "$color.surface", "radius": "$radius.card",
+    "on": { "tap": "{{ props.tap }}" }, "rules": [{"if": "pressed", "set": {"fill": "$color.edge"}}],
+    "children": [
+      {
+        "type": "icon", "id": "symbol", "icon": "{{ props.icon }}", "size": 30, "color": "$color.ink",
+        "visibleWhen": "props.tint"
+      },
+      {
+        "type": "icon", "id": "picture", "icon": "{{ props.icon }}", "size": 48, "radius": 12,
+        "visibleWhen": "!props.tint && !props.empty"
+      },
+      {
+        "type": "frame", "id": "empty", "box": { "width": 48, "height": 48 }, "radius": 24, "fill": "$color.edge",
+        "visibleWhen": "props.empty",
+        "children": [
+          {
+            "type": "icon", "id": "plus", "icon": "assets/icons/plus.svg", "size": 24, "color": "$color.dim",
+            "box": { "centerX": 0, "centerY": 0 }
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "texts", "box": { "grow": 1 },
+        "layout": { "type": "column", "gap": 2, "align": "stretch" },
+        "children": [
+          { "type": "text", "id": "title", "color": "$color.ink", "style": "$type.title", "text": "{{ props.title }}" },
+          {
+            "type": "text", "id": "detail", "style": "$type.caption", "color": "$color.dim",
+            "visibleWhen": "props.detail != ''", "maxLines": 2, "text": "{{ props.detail }}"
+          }
+        ]
+      },
+      {
+        "type": "icon", "id": "more", "icon": "assets/icons/chevron.svg", "size": 24, "color": "$color.dim",
+        "visibleWhen": "props.kind == 'link'"
+      },
+      {
+        "type": "icon", "id": "chosen", "icon": "assets/icons/check.svg", "size": 28, "color": "$color.ink",
+        "visibleWhen": "props.kind == 'choice' && props.on"
+      },
+      {
+        "type": "frame", "id": "switch", "box": { "width": 64, "height": 38 }, "radius": 19, "fill": "$color.edge",
+        "visibleWhen": "props.kind == 'switch'", "rules": [{"if": "props.on", "set": {"fill": "$color.accent"}}],
+        "transitions": { "fill": "$motion.quick" },
+        "children": [
+          {
+            "type": "shape", "id": "knob", "shape": "ellipse",
+            "box": { "left": 5, "centerY": 0, "width": 28, "height": 28 }, "fill": "$color.dim",
+            "rules": [{"if": "props.on", "set": {"fill": "$color.onAccent", "translate": [26, 0]}}],
+            "transitions": { "translate": "$motion.quick", "fill": "$motion.quick" }
+          }
+        ]
+      }
+    ]
+  }
+}

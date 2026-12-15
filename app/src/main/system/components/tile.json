@@ -1,0 +1,21 @@
+{
+  "name": "App",
+  "params": {
+    "icon": { "type": "icon", "label": "Icon" }, "label": { "type": "text", "label": "Label" },
+    "tap": { "type": "action", "label": "On tap" },
+    "hold": { "type": "action", "label": "On long press", "default": [] }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "height": 138 },
+    "layout": { "type": "column", "gap": 10, "align": "center", "justify": "center" },
+    "on": { "tap": "{{ props.tap }}", "longPress": "{{ props.hold }}" },
+    "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+    "children": [
+      { "type": "icon", "id": "icon", "icon": "{{ props.icon }}", "size": 84, "radius": 20 },
+      {
+        "type": "text", "id": "label", "style": "$type.label", "color": "$color.ink", "align": "center",
+        "box": { "maxWidth": 148 }, "text": "{{ props.label }}"
+      }
+    ]
+  }
+}

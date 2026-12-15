@@ -25,3 +25,4 @@ dependencyResolutionManagement {
 rootProject.name = "OpenDashboard"
 include(":app")
 include(":engine")
+include(":tools:odtheme-cli")

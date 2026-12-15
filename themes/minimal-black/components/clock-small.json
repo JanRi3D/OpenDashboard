@@ -1,0 +1,14 @@
+{
+  "kind": "module", "name": "Small clock", "category": "time", "description": "Time and date in one line.",
+  "size": { "min": [200, 60], "default": [520, 72] },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "row", "gap": 20, "align": "baseline" },
+    "children": [
+      { "type": "text", "id": "time", "color": "$color.ink", "style": "$type.reading", "text": "{{ format(system.time, 'time') }}" },
+      {
+        "type": "text", "id": "date", "style": "$type.title", "color": "$color.dim",
+        "text": "{{ format(system.time, 'weekday-short') }}, {{ format(system.time, 'day-month') }}"
+      }
+    ]
+  }
+}

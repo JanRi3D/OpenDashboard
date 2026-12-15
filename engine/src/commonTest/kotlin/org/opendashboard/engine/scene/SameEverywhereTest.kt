@@ -128,7 +128,67 @@ class SameEverywhereTest {
         assertEquals("$EXPECTED_SIZE $EXPECTED_PRINT", "$operations $print")
     }
 
+    /** One page with everything a painter has to know, in motion. The random themes know rectangles, texts and levels only. */
+    private val everything = """{"type":"frame","id":"root","fill":{"gradient":"linear","from":[0.1,0],"to":[0.7,1.1],"stops":[{"color":"#102030"},{"at":0.35,"color":"#40506080"},{"color":"#000000"}]},"children":[
+        {"type":"shape","id":"ball","shape":"ellipse","box":{"left":20,"top":20,"width":"17.3%","height":91.7},"shadow":{"x":3,"y":7.7,"blur":13,"color":"#00000099"},
+         "fill":{"gradient":"radial","center":[0.3,0.4],"radius":[0.7,0.6],"stops":[{"color":"#FFEEDD"},{"color":"{{ n.x > 0.5 ? '#AA3311' : '${'$'}color.warn' }}"}]},
+         "stroke":{"color":"#FFFFFF66","width":3.3},"rotate":"{{ n.x * 123.4 }}","scale":"{{ 0.6 + n.x }}","translate":["{{ n.x * 77.7 }}","{{ 0 - n.x }}"],"pivot":[0.25,0.8],
+         "transitions":{"rotate":{"duration":333,"easing":"ease-in-out"},"scale":{"duration":410,"easing":[0.3,1.4,0.6,1]},"translate":{"duration":280},"fill":{"duration":300}}},
+        {"type":"gauge","id":"gauge","value":"{{ n.x }}","track":"#333333","fill":"#33CC99","thickness":11.1,"cap":"round","box":{"left":240,"top":10,"width":130,"height":130},"transitions":{"value":{"duration":700,"easing":"ease-out"}}},
+        {"type":"shape","id":"arc","shape":"arc","start":-33.3,"end":211.1,"stroke":{"color":"#FFFFFF","width":2.5,"cap":"square"},"box":{"left":400,"top":10,"width":90,"height":60}},
+        {"type":"shape","id":"line","shape":"line","stroke":{"color":"#FFFFFF","width":1.5},"box":{"left":400,"top":90,"width":90,"height":31}},
+        {"type":"shape","id":"wave","shape":"path","path":"M0 5c3-9 7 9 10 0s3.3-4 5-1.7A4 3 25 0 1 19 9t-3 2q-5 4-9 1L1 11z","pathSize":[20,14],"fill":"#8899AA","stroke":{"color":"#FFFFFF","width":1.2,"join":"round"},"box":{"left":520,"top":12,"width":133,"height":77}},
+        {"type":"progress","id":"up","value":"{{ n.x }}","track":"#222222","fill":"#DDDDDD","direction":"up","radius":5,"box":{"left":680,"top":10,"width":12,"height":120}},
+        {"type":"image","id":"art","src":"{{ media.albumArt }}","fit":"cover","radius":[4,8,12,16],"opacity":"{{ 1 - n.x / 3 }}","box":{"left":720,"top":10,"width":120,"height":97.3}},
+        {"type":"image","id":"round","src":"assets/tick.svg","color":"${'$'}color.warn","box":{"left":860,"top":10,"width":66.6,"height":50}},
+        {"type":"shape","id":"ring","shape":"ellipse","stroke":{"color":"#FFFFFF","width":4},"box":{"left":860,"top":80,"width":60,"height":60}},
+        {"type":"scroll","id":"list","direction":"horizontal","layout":{"type":"row","gap":7.5},"radius":14,"stroke":{"color":"#FFFFFF","width":1},"box":{"left":20,"bottom":12,"width":700,"height":240},"children":[
+         {"type":"repeat","id":"apps","source":"apps.all","as":"app","where":"!contains(app.label, 'x')","layout":{"type":"row","gap":12,"align":"center"},
+          "enter":{"from":{"opacity":0,"scale":0.8,"translate":[0,40]},"motion":{"duration":450,"easing":"ease-out"},"stagger":70},
+          "template":{"type":"frame","id":"tile","layout":{"type":"column","gap":6,"align":"center"},"padding":[10,14],"fill":"#FFFFFF1A","radius":9,"children":[
+           {"type":"icon","id":"icon","icon":"{{ app.icon }}","size":64,"radius":12},{"type":"icon","id":"mark","icon":"assets/tick.svg","size":22.2,"color":"{{ app.on ? '#44FF88' : '#777777' }}"},
+           {"type":"text","id":"label","text":"{{ upper(app.label) }}","style":{"font":"Outfit","size":23.5,"tracking":0.03}}]}}]},
+        {"type":"text","id":"sum","text":"{{ format(n.x, '0.00') }} of {{ count(apps.all) }}","style":"${'$'}type.body","color":"#FFFFFFCC","box":{"right":10,"bottom":5},"visibleWhen":"n.x > 0.2"}
+    ]}"""
+
+    @Test
+    fun everyOperationInMotion() {
+        val t = TestTheme(everything)
+        t.files.putText(
+            "assets/tick.svg",
+            """<svg viewBox="0 0 24 20"><g transform="rotate(7 12 10) scale(.95)"><path d="M4 12l6 6L20 6" fill="none" stroke="#000" stroke-width="2"/><circle cx="18" cy="4" r="2.5"/></g></svg>""",
+        )
+        val names = listOf("Maps", "Music", "Fax", "Phone", "Radio")
+        t.data.setImage("media.albumArt", ImageValue(7, 400, 301))
+        t.data.setList("apps.all", ItemList(names.mapIndexed { i, n -> Item(mapOf("label" to n, "icon" to ImageValue(i + 10, 96, 96), "on" to (i % 2 == 0))) }))
+        t.data.setNumber("n.x", 0.1)
+        val s = t.scene()
+        val dice = Dice(4711)
+        val seen = HashSet<Int>()
+        var print = 17
+        var operations = 0
+        for (step in 0 until 400) {
+            if (step % 40 == 0) t.data.setNumber("n.x", dice.next(1000) / 999.0)
+            if (step % 90 == 30) s.scrollTo(s.find("list")!!, dice.next(400) * 0.77)
+            val frame = s.update(1000.0 + step * 16.7)
+            for (layer in frame.layers) {
+                var p = 0
+                while (p < layer.size) {
+                    seen.add(layer.ops[p])
+                    p += 1 + Ops.argumentCount(layer.ops, p)
+                }
+            }
+            print = print * 31 + frame.fingerprint()
+            operations += frame.flat().size
+        }
+        assertEquals((1..17).toList(), seen.sorted())
+        assertEquals("$MOTION_SIZE $MOTION_PRINT", "$operations $print")
+    }
+
     private companion object {
+        // 400 frames of a page in motion.
+        const val MOTION_SIZE = 197320
+        const val MOTION_PRINT = -987101191
         const val EXPECTED_SIZE = 111348
         const val EXPECTED_PRINT = -1299139393
     }

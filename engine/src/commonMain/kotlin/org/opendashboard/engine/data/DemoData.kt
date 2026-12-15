@@ -1,0 +1,97 @@
+package org.opendashboard.engine.data
+
+import org.opendashboard.engine.expr.Kind
+import org.opendashboard.engine.expr.Quantity
+import org.opendashboard.engine.expr.Status
+import org.opendashboard.engine.scene.DataStore
+import org.opendashboard.engine.scene.Item
+import org.opendashboard.engine.scene.ItemList
+import org.opendashboard.engine.vector.Trig
+import kotlin.math.floor
+
+/**
+ * Invented values, for designing a theme and for the launcher's demo mode. Whoever uses them has to say so on
+ * screen: the launcher draws its DEMO badge above the theme, the Studio names the scenario.
+ */
+object DemoData {
+    class Scenario internal constructor(
+        val id: String,
+        val label: String,
+        internal val speed: Double,
+        internal val swing: Double,
+        internal val fuel: Double,
+        internal val outside: Double,
+        internal val playing: Boolean,
+        internal val warnings: List<Pair<String, String>>,
+    )
+
+    val scenarios: List<Scenario> = listOf(
+        Scenario("city", "City", 34.0, 18.0, 0.62, 18.0, true, emptyList()),
+        Scenario("highway", "Highway", 124.0, 6.0, 0.48, 21.0, true, emptyList()),
+        Scenario("parked", "Parked", 0.0, 0.0, 0.62, 16.0, false, emptyList()),
+        Scenario("warning", "Warnings", 88.0, 9.0, 0.08, -2.0, true, listOf("Low fuel" to "warn", "Tyre pressure, rear left" to "crit")),
+    )
+
+    /**
+     * Writes the values of [scenario] at [seconds] since it started. With an unknown name, every key that is not
+     * about the device itself goes back to "unsupported", as on a head unit without any connection to the car.
+     */
+    fun write(store: DataStore, scenario: String?, seconds: Double) {
+        val s = scenarios.firstOrNull { it.id == scenario }
+        if (s == null) {
+            clear(store)
+            return
+        }
+        val wave = Trig.sin(seconds * 0.35) * 0.7 + Trig.sin(seconds * 0.9) * 0.3
+        val kmh = if (s.speed == 0.0) 0.0 else s.speed + s.swing * wave
+        store.setNumber("vehicle.speed", kmh / 3.6, Quantity.SPEED)
+        store.setNumber("vehicle.rpm", if (kmh == 0.0) 0.0 else 900.0 + kmh * 17.0 + 250.0 * wave, Quantity.ROTATION)
+        store.setNumber("vehicle.fuel.level", s.fuel, Quantity.FRACTION)
+        store.setNumber("vehicle.battery.level", 0.71, Quantity.FRACTION)
+        store.setNumber("vehicle.battery.voltage", if (kmh == 0.0) 12.5 else 14.2)
+        store.setNumber("vehicle.range", s.fuel * 720_000.0, Quantity.DISTANCE)
+        store.setNumber("vehicle.odometer", 84_213_000.0, Quantity.DISTANCE)
+        store.setNumber("vehicle.consumption", if (kmh == 0.0) 0.0 else 6.8 + wave * 0.6)
+        store.setNumber("vehicle.temperature.outside", s.outside, Quantity.TEMPERATURE)
+        store.setNumber("vehicle.temperature.inside", 21.0, Quantity.TEMPERATURE)
+        store.setNumber("vehicle.temperature.coolant", 90.0, Quantity.TEMPERATURE)
+        store.setText("vehicle.gear", if (kmh == 0.0) "P" else "D")
+        store.setBoolean("vehicle.doors.open", false)
+        store.setBoolean("vehicle.locked", kmh == 0.0)
+        store.setBoolean("vehicle.lights.low", s.id == "warning")
+        if (lastWarnings !== s) {
+            lastWarnings = s
+            warnings = ItemList(s.warnings.map { Item(mapOf("text" to it.first, "severity" to it.second)) })
+        }
+        store.setList("vehicle.warnings", warnings)
+        store.setNumber("weather.temperature", s.outside, Quantity.TEMPERATURE)
+        store.setText("weather.condition", if (s.outside < 3.0) "Snow" else "Partly cloudy")
+        val at = if (s.playing) seconds - TRACK * floor(seconds / TRACK) else 72.0
+        store.setText("media.state", if (s.playing) "playing" else "paused")
+        store.setText("media.title", "Night Drive")
+        store.setText("media.artist", "The Example Band")
+        store.setText("media.album", "Demo")
+        store.setText("media.app", "Music")
+        store.setNumber("media.position", at, Quantity.DURATION)
+        store.setNumber("media.duration", TRACK, Quantity.DURATION)
+        store.setNumber("media.progress", at / TRACK, Quantity.FRACTION)
+    }
+
+    private fun clear(store: DataStore) {
+        for (k in DataCatalog.keys) {
+            if ((k.group == "Vehicle" || k.group == "Weather" || k.group == "Media") && k.kind != Kind.NONE) store.setMissing(k.key, Status.UNSUPPORTED)
+        }
+    }
+
+    private var lastWarnings: Scenario? = null
+    private var warnings = ItemList(emptyList())
+
+    /** Names of apps for previews, where no real device is at hand. */
+    val apps: List<Pair<String, String>> = listOf(
+        "Maps" to "demo.maps", "Music" to "demo.music", "Phone" to "demo.phone", "Radio" to "demo.radio", "Podcasts" to "demo.podcasts",
+        "Browser" to "demo.browser", "Camera" to "demo.camera", "Files" to "demo.files", "Gallery" to "demo.gallery", "Messages" to "demo.messages",
+        "Weather" to "demo.weather", "Calendar" to "demo.calendar", "Clock" to "demo.clock", "Settings" to "demo.settings", "Video" to "demo.video",
+    )
+
+    private const val TRACK = 214.0
+}

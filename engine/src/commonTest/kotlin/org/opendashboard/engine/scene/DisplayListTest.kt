@@ -1,60 +1,11 @@
 package org.opendashboard.engine.scene
 
-import kotlin.math.floor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** The drawing operations, written out. Lengths below are in design units; the list holds 64 times as much. */
 class DisplayListTest {
-    /** Reads one layer's operations back into words. */
-    private class Reader(private val layer: Layer) {
-        private var p = 0
-
-        private fun int(): Int = layer.ops[p++]
-
-        private fun len(): String {
-            val v = int() / 64.0
-            return if (v == floor(v)) v.toInt().toString() else v.toString()
-        }
-
-        private fun lens(n: Int) = (0 until n).joinToString(" ") { len() }
-
-        private fun color() = "#" + (int().toLong() and 0xFFFFFFFFL).toString(16).uppercase().padStart(8, '0')
-
-        private fun glyphs(): String {
-            val sb = StringBuilder("glyphs f${int()} size ${len()} ${color()} y ${len()}")
-            val n = int()
-            repeat(n) {
-                int()
-                sb.append(' ').append(int().toChar()).append('@').append(len())
-            }
-            return sb.toString()
-        }
-
-        fun all(): List<String> {
-            val out = ArrayList<String>()
-            while (p < layer.size) {
-                out.add(
-                    when (val op = int()) {
-                        Ops.RECT -> "rect ${lens(4)} ${color()}"
-                        Ops.ROUND_RECT -> "round ${lens(4)} r ${lens(4)} ${color()}"
-                        Ops.ELLIPSE -> "ellipse ${lens(4)} ${color()}"
-                        Ops.STROKE_RECT -> "outline ${lens(4)} r ${lens(4)} w ${len()} ${color()}"
-                        Ops.STROKE_ELLIPSE -> "ring ${lens(4)} w ${len()} ${color()}"
-                        Ops.LINE -> "line ${lens(4)} w ${len()} ${color()}"
-                        Ops.CLIP -> "clip ${lens(4)} r ${lens(4)}"
-                        Ops.CLIP_END -> "end"
-                        Ops.GLYPHS -> glyphs()
-                        else -> error("unknown operation $op at ${p - 1}")
-                    },
-                )
-            }
-            assertEquals(layer.size, p)
-            return out
-        }
-    }
-
-    private fun ops(s: Scene, layer: String): List<String> = Reader(s.update().layers.first { it.id == layer }).all()
+    private fun ops(s: Scene, layer: String): List<String> = OpReader(s.update().layers.first { it.id == layer }).all()
 
     private fun page(child: String) = TestTheme("""{"type":"frame","id":"root","children":[$child]}""")
 

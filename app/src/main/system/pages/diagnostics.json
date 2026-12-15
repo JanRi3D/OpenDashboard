@@ -1,0 +1,76 @@
+{
+  "id": "diagnostics", "name": "Diagnostics",
+  "root": {
+    "type": "frame", "id": "diagnostics.root",
+    "children": [
+      {
+        "type": "frame", "id": "diagnostics.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "diagnostics.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "diagnostics.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "Diagnostics"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "diagnostics.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "frame", "id": "info.tools", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "info.snapshot", "component": "row",
+                "props": {
+                  "title": "Save a description of this device", "icon": "assets/icons/export.svg",
+                  "detail": "For the Studio: screen, apps and data of this device",
+                  "tap": { "do": "command", "key": "launcher.export.snapshot" }
+                }
+              },
+              {
+                "type": "use", "id": "info.report", "component": "row",
+                "props": {
+                  "title": "Save a report", "icon": "assets/icons/export.svg",
+                  "detail": "For a question to the project. Contains the names of your apps.",
+                  "tap": { "do": "command", "key": "launcher.export.report" }
+                }
+              },
+              {
+                "type": "use", "id": "info.rescue", "component": "row",
+                "props": {
+                  "title": "Rescue screen", "icon": "assets/icons/warning.svg",
+                  "tap": { "do": "command", "key": "launcher.rescue" }
+                }
+              }
+            ]
+          },
+          {
+            "type": "repeat", "id": "info.list", "source": "launcher.info", "as": "entry",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "info.row", "component": "row",
+              "props": {
+                "title": "{{ entry.label }}", "detail": "{{ entry.value }}", "icon": "assets/icons/info.svg",
+                "kind": "plain"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

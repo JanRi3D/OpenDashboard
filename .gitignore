@@ -18,6 +18,9 @@ local.properties
 .kotlin/
 node_modules/
 
+# Output of the tools
+tools/**/build/
+
 # Spike build output
 spikes/**/build/
 spikes/**/dist/
@@ -27,3 +30,7 @@ spikes/**/dist/
 
 # Per-platform captures of the text spike: about 7 MB, reproducible with spikes/engine-kmp/tools.
 spikes/**/results/text/*/*.png
+
+# Studio build output, and the theme packages its build makes from themes/
+studio/**/dist/
+studio/apps/studio/public/templates/

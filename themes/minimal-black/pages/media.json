@@ -1,0 +1,104 @@
+{
+  "id": "media", "name": "Music",
+  "root": {
+    "type": "frame", "id": "media.root", "padding": [36, "$space.page"],
+    "children": [
+      {
+        "type": "frame", "id": "media.content", "box": { "left": 0, "right": 0, "centerY": 0, "height": "hug" },
+        "layout": { "type": "row", "gap": 72, "align": "center" },
+        "variants": {
+          "tall": { "layout": {"type": "column", "gap": 48, "align": "stretch"} },
+          "wide": { "layout": {"type": "row", "gap": 48, "align": "center"} }
+        },
+        "children": [
+          {
+            "type": "frame", "id": "media.cover", "box": { "width": 420, "height": 420 }, "fill": "$color.surface",
+            "radius": "$radius.card",
+            "children": [
+              {
+                "type": "icon", "id": "media.cover.note", "icon": "assets/icons/music.svg", "size": 120,
+                "color": "$color.dim", "box": { "centerX": 0, "centerY": 0 }
+              },
+              {
+                "type": "image", "id": "media.cover.art", "src": "{{ media.albumArt }}", "fit": "cover",
+                "radius": "$radius.card", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }
+              }
+            ]
+          },
+          {
+            "type": "frame", "id": "media.side", "box": { "grow": 1 },
+            "layout": { "type": "column", "gap": 28, "align": "stretch" },
+            "children": [
+              {
+                "type": "text", "id": "media.app", "style": "$type.label", "color": "$color.dim", "fallback": "",
+                "text": "{{ media.app }}"
+              },
+              {
+                "type": "frame", "id": "media.names", "layout": { "type": "column", "gap": 8, "align": "stretch" },
+                "children": [
+                  {
+                    "type": "text", "id": "media.title", "color": "$color.ink", "style": "$type.headline", "maxLines": 2,
+                    "text": "{{ media.title ?? ((media.state ?? 'stopped') == 'playing' ? 'Music is playing' : 'Nothing is playing') }}"
+                  },
+                  {
+                    "type": "text", "id": "media.artist", "style": "$type.title", "color": "$color.dim",
+                    "fallback": "",
+                    "text": "{{ media.artist ?? (status(media.title) == 'denied' ? 'Allow access in the settings to see the title' : '') }}"
+                  },
+                  {
+                    "type": "text", "id": "media.album", "style": "$type.body", "color": "$color.dim", "fallback": "",
+                    "text": "{{ media.album }}"
+                  }
+                ]
+              },
+              {
+                "type": "frame", "id": "media.time", "visibleWhen": "available(media.progress)",
+                "layout": { "type": "column", "gap": 12, "align": "stretch" },
+                "children": [
+                  {
+                    "type": "progress", "id": "media.bar", "box": { "height": 6 }, "radius": 3,
+                    "track": "$color.edge", "fill": "$color.accent", "value": "{{ media.progress ?? 0 }}"
+                  },
+                  {
+                    "type": "frame", "id": "media.times",
+                    "layout": { "type": "row", "gap": 0, "align": "center", "justify": "between" },
+                    "children": [
+                      {
+                        "type": "text", "id": "media.position", "style": "$type.caption", "color": "$color.dim",
+                        "text": "{{ format(media.position, 'duration') }}"
+                      },
+                      {
+                        "type": "text", "id": "media.duration", "style": "$type.caption", "color": "$color.dim",
+                        "text": "{{ format(media.duration, 'duration') }}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "frame", "id": "media.controls", "layout": { "type": "row", "gap": 36, "align": "center" },
+                "children": [
+                  {
+                    "type": "use", "id": "media.previous", "component": "button",
+                    "props": { "icon": "assets/icons/previous.svg", "size": 88, "tap": {"do": "media.previous"} }
+                  },
+                  {
+                    "type": "use", "id": "media.play", "component": "button",
+                    "props": {
+                      "icon": "{{ (media.state ?? 'stopped') == 'playing' ? 'assets/icons/pause.svg' : 'assets/icons/play.svg' }}",
+                      "size": 112, "filled": true, "tap": { "do": "media.playPause" }
+                    }
+                  },
+                  {
+                    "type": "use", "id": "media.next", "component": "button",
+                    "props": { "icon": "assets/icons/next.svg", "size": 88, "tap": {"do": "media.next"} }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

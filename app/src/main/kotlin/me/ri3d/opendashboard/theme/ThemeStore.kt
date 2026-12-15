@@ -1,0 +1,152 @@
+package me.ri3d.opendashboard.theme
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import me.ri3d.opendashboard.platform.readUpTo
+import org.opendashboard.engine.data.DemoData
+import org.opendashboard.engine.expr.FormatSettings
+import org.opendashboard.engine.expr.Formats
+import org.opendashboard.engine.model.Diagnostics
+import org.opendashboard.engine.model.Severity
+import org.opendashboard.engine.pack.PersonalApp
+import org.opendashboard.engine.pack.PersonalPart
+import org.opendashboard.engine.pack.ThemePackage
+import org.opendashboard.engine.scene.DataStore
+import org.opendashboard.engine.scene.Scene
+import org.opendashboard.engine.scene.ThemeValidator
+import org.opendashboard.engine.theme.ThemeFiles
+import org.opendashboard.engine.theme.ThemeReader
+import java.io.File
+
+/** The outcome of looking at a package somebody wants to use. */
+class Checked(
+    val theme: LoadedTheme?,
+    val bytes: ByteArray,
+    /** Why it is refused, or what will not look as intended. In the words of the engine. */
+    val errors: List<String>,
+    val warnings: List<String>,
+    /** The longest time a page took for its first picture. */
+    val slowestPageMillis: Double,
+    /** Its start page with invented data, for the question whether to use it. */
+    val preview: Bitmap?,
+    /** The apps its author chose for places of the theme, if the package brings them along. */
+    val apps: List<PersonalApp>,
+)
+
+/** The themes on this device. Package files are kept exactly as they arrived and are never changed. */
+class ThemeStore(private val context: Context, private val hostPictures: (Int) -> Bitmap?, private val maxPictureSide: Int) {
+    private val folder = ThemeFolder(File(context.filesDir, "themes"))
+    private val fonts = File(context.cacheDir, "fonts")
+
+    fun builtIn(): LoadedTheme = load(null, asset("default.odtheme"))
+
+    /** The launcher's own screens. They are drawn by the same engine but cannot be replaced by a theme. */
+    fun system(): LoadedTheme = load(null, asset("system.odtheme"))
+
+    fun load(file: String?): LoadedTheme = if (file == null) builtIn() else load(file, folder.file(file).readBytes())
+
+    private fun asset(name: String): ByteArray = context.assets.open(name).use { it.readUpTo(ThemePackage.MAX_PACKAGE)!! }
+
+    private fun load(file: String?, bytes: ByteArray): LoadedTheme {
+        val d = Diagnostics(20)
+        val files = ThemePackage.open(bytes, d)
+        return files?.let { loaded(file, it, d) } ?: throw IllegalStateException("The theme cannot be used: " + d.items.firstOrNull())
+    }
+
+    private fun loaded(file: String?, files: ThemeFiles, d: Diagnostics): LoadedTheme? {
+        val theme = ThemeReader.read(files, d) ?: return null
+        val use = ThemeValidator.validate(theme, d)
+        if (d.hasErrors) return null
+        return LoadedTheme(file, theme, use, files, fonts, hostPictures, maxPictureSide)
+    }
+
+    /**
+     * Opens, validates and draws a package once, on every page, without showing it (architecture 3.4). Only what
+     * survives this can be activated.
+     */
+    fun check(bytes: ByteArray, width: Int, height: Int): Checked {
+        val d = Diagnostics(60)
+        var theme: LoadedTheme? = null
+        var apps = emptyList<PersonalApp>()
+        val trial = Trial()
+        try {
+            theme = ThemePackage.open(bytes, d)?.let {
+                apps = PersonalPart.apps(it, d)
+                loaded(null, it, d)
+            }
+            if (theme != null) {
+                if (!theme.use.reachesApps) d.error("theme.apps", "From its start page the list of all apps cannot be reached", null)
+                if (!theme.use.reachesSettings) d.error("theme.settings", "From its start page the launcher's settings cannot be reached", null)
+                trial.run(theme, width, height, d)
+            }
+        } catch (e: Exception) {
+            d.error("theme.trial", "The theme failed on this device: $e", null)
+        } catch (e: OutOfMemoryError) {
+            d.error("theme.memory", "The theme needs more memory than this device has", null)
+        } catch (e: StackOverflowError) {
+            d.error("theme.trial", "The theme is nested too deeply for this device", null)
+        }
+        return Checked(
+            theme.takeIf { !d.hasErrors }, bytes,
+            d.items.filter { it.severity == Severity.ERROR }.map { it.toString() },
+            d.items.filter { it.severity != Severity.ERROR }.map { it.toString() },
+            trial.slowest, trial.preview, apps,
+        )
+    }
+
+    private class Trial {
+        var slowest = 0.0
+        var preview: Bitmap? = null
+
+        fun run(loaded: LoadedTheme, width: Int, height: Int, d: Diagnostics) {
+            val match = loaded.theme.matchScreen(width.toDouble(), height.toDouble())
+            if (match == null) {
+                d.error("theme.screen", "The theme has no layout for this screen", null)
+                return
+            }
+            if (match.letterboxed) d.warning("theme.screen", "The theme was not made for a screen of this shape and gets bars around it", null)
+            val data = DataStore()
+            DemoData.write(data, "parked", 0.0)
+            data.setInstant("system.time", 1_700_000_000_000.0)
+            val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(picture)
+            loaded.painter.scale = match.scale.toFloat()
+            for (page in loaded.theme.pages) {
+                canvas.drawColor(Color.BLACK)
+                val start = System.nanoTime()
+                val scene = Scene.build(loaded.theme, page.id, match, data, loaded.state, loaded.tokens, Formats(FormatSettings()), d)
+                if (scene == null) {
+                    d.error("theme.trial", "The page '${page.id}' cannot be shown", null)
+                    continue
+                }
+                for (layer in scene.update().layers) loaded.painter.draw(canvas, layer.ops, layer.size)
+                slowest = maxOf(slowest, (System.nanoTime() - start) / 1e6)
+                if (page.id == loaded.theme.startPage) preview = Bitmap.createScaledBitmap(picture, PREVIEW_WIDTH, maxOf(1, PREVIEW_WIDTH * height / width), true)
+            }
+            picture.recycle()
+        }
+
+        private companion object {
+            const val PREVIEW_WIDTH = 960
+        }
+    }
+
+    /** Keeps a checked package and returns its file name. [inUse] is the theme on the screen. */
+    fun install(checked: Checked, inUse: String?): String {
+        val theme = checked.theme!!.theme
+        return folder.add(theme.id, theme.name, theme.version, checked.bytes, inUse)
+    }
+
+    fun list(builtIn: ThemeEntry, inUse: String?): List<ThemeEntry> = listOf(builtIn) + folder.list(inUse)
+
+    /** The package as it can be given to others: without the choices of the person it came from. */
+    fun toPassOn(file: String?): ByteArray = PersonalPart.without(bytes(file))
+
+    private fun bytes(file: String?): ByteArray = if (file == null) asset("default.odtheme") else folder.file(file).readBytes()
+
+    fun exists(file: String): Boolean = folder.exists(file)
+
+    fun delete(file: String, inUse: String?) = folder.delete(file, inUse)
+}

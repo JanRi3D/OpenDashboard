@@ -1,0 +1,23 @@
+{
+  "name": "Dock button",
+  "params": {
+    "icon": { "type": "icon", "label": "Icon" }, "label": { "type": "text", "label": "Label" },
+    "active": { "type": "condition", "label": "Highlighted when", "default": false },
+    "tap": { "type": "action", "label": "On tap" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "minWidth": 92, "height": 92 },
+    "layout": { "type": "column", "gap": 6, "align": "center", "justify": "center" },
+    "on": { "tap": "{{ props.tap }}" }, "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+    "children": [
+      {
+        "type": "icon", "id": "icon", "icon": "{{ props.icon }}", "size": "$size.icon", "color": "$color.dim",
+        "rules": [{"if": "props.active", "set": {"color": "$color.ink"}}], "transitions": { "color": "$motion.quick" }
+      },
+      {
+        "type": "text", "id": "label", "style": "$type.label", "color": "$color.dim",
+        "rules": [{"if": "props.active", "set": {"color": "$color.ink"}}], "text": "{{ props.label }}"
+      }
+    ]
+  }
+}

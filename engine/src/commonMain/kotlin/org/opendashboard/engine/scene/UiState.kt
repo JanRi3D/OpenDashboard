@@ -44,7 +44,12 @@ class UiState(private val theme: Theme) {
     /** Returns false, and changes nothing, if there is no such choice or [value] is not one of its values. */
     fun setText(name: String, value: String): Boolean {
         val c = cell(name, Kind.TEXT) ?: return false
-        if (value !in theme.states[theme.stateIndex(name)].values) return false
+        val def = theme.states[theme.stateIndex(name)]
+        if (def.free) {
+            if (value.length > MAX_TYPED) return false
+        } else if (value !in def.values) {
+            return false
+        }
         if (c.text != value) {
             c.setText(value)
             version++
@@ -78,7 +83,7 @@ class UiState(private val theme: Theme) {
         val s = theme.states[index]
         return when {
             s.kind == Kind.BOOL -> setBoolean(name, !cells[index].boolean)
-            s.kind == Kind.TEXT && value != null -> setText(name, if (cells[index].text == value) s.defaultText else value)
+            s.kind == Kind.TEXT && !s.free && value != null -> setText(name, if (cells[index].text == value) s.defaultText else value)
             else -> false
         }
     }
@@ -86,5 +91,9 @@ class UiState(private val theme: Theme) {
     private fun cell(name: String, kind: Int): Cell? {
         val index = theme.stateIndex(name)
         return if (index >= 0 && theme.states[index].kind == kind) cells[index] else null
+    }
+
+    private companion object {
+        const val MAX_TYPED = 500
     }
 }

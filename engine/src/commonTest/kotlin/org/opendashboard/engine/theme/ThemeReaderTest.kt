@@ -76,7 +76,7 @@ class ThemeReaderTest {
         expect("state.default", "theme.json", "\"default\": \"none\"", "\"default\": \"both\"")
         expect("file.missing", "theme.json", "pages/vehicle.json", "pages/car.json")
         expect("page.unknown", "theme.json", "\"start\": \"home\"", "\"start\": \"main\"")
-        expect("param.type", "components/shortcut.json", "\"type\": \"condition\"", "\"type\": \"action\"")
+        expect("param.type", "components/shortcut.json", "\"type\": \"condition\"", "\"type\": \"event\"")
         val broken = minimalBlack()
         broken.putBytes("assets/fonts/Outfit-Medium.ttf", ByteArray(100))
         assertEquals(listOf("font.invalid"), codes(broken))

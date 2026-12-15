@@ -1,0 +1,21 @@
+{
+  "name": "Dock app", "params": { "place": {"type": "text", "label": "Place"} },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 76, "height": 76 }, "fill": "$color.surface", "radius": 999,
+    "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+    "on": {
+      "tap": [{"do": "app.launch", "slot": "{{ props.place }}"}],
+      "longPress": [{"do": "edit.open", "app": "{{ props.place }}"}]
+    },
+    "children": [
+      {
+        "type": "icon", "id": "app", "icon": "{{ app(props.place).icon }}", "size": 52,
+        "box": { "centerX": 0, "centerY": 0 }, "radius": 13, "visibleWhen": "app(props.place).assigned ?? false"
+      },
+      {
+        "type": "icon", "id": "empty", "icon": "assets/icons/plus.svg", "size": 28, "color": "$color.dim",
+        "box": { "centerX": 0, "centerY": 0 }, "visibleWhen": "!(app(props.place).assigned ?? false)"
+      }
+    ]
+  }
+}
