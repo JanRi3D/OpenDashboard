@@ -1,0 +1,76 @@
+{
+  "format": 0,
+  "fonts": ["sans-200", "sans-300", "sans-400"],
+  "tokens": {
+    "color.bg": "#05070A",
+    "color.surface": "#14181F",
+    "color.line": "#2A313C",
+    "color.text": "#FFFFFF",
+    "color.muted": "#8A94A6",
+    "color.accent": "#4DA3FF",
+    "accent": "{color.accent}",
+    "space.s": 8,
+    "space.m": 16,
+    "space.l": 32,
+    "radius.card": 20
+  },
+  "root": {
+    "id": "home",
+    "fill": "{color.bg}",
+    "children": [
+      {
+        "id": "static", "layer": "static", "left": 0, "right": 0, "top": 0, "bottom": 0,
+        "children": [
+          {
+            "id": "card", "left": "{space.l}", "top": "{space.l}", "bottom": "{space.l}", "width": "36%",
+            "fill": "{color.surface}", "radius": "{radius.card}",
+            "arrange": "column", "padding": "{space.l}", "gap": "{space.m}", "align": "stretch",
+            "children": [
+              { "id": "cap-range", "type": "text", "text": "RANGE", "font": "sans-400", "size": 20, "tracking": 0.12, "color": "{color.muted}" },
+              { "id": "range-value", "type": "text", "text": "{vehicle.range|fixed:0} km", "font": "sans-200", "size": 88, "lineHeight": 1.0, "tracking": -0.02, "digits": "tabular", "color": "{color.text}" },
+              { "id": "rule", "type": "line", "height": 0, "stroke": "{color.line}", "strokeWidth": 2 },
+              { "id": "cap-fuel", "type": "text", "text": "FUEL", "font": "sans-400", "size": 20, "tracking": 0.12, "color": "{color.muted}" },
+              {
+                "id": "fuel-track", "height": 12, "fill": "{color.line}", "radius": 6,
+                "children": [
+                  { "id": "fuel-fill", "left": 0, "top": 0, "bottom": 0, "width": "62.5%", "fill": "{accent}", "radius": 6 }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "clock", "layer": "clock", "right": "{space.l}", "top": "{space.l}", "width": "hug", "height": "hug",
+        "arrange": "column", "align": "end",
+        "children": [
+          { "id": "time", "type": "text", "text": "{time.hhmm}", "font": "sans-200", "size": 128, "lineHeight": 1.0, "tracking": -0.02, "digits": "tabular", "color": "{color.text}" },
+          { "id": "title", "type": "text", "text": "{media.title}", "font": "sans-300", "size": 24, "color": "{color.muted}" }
+        ]
+      },
+      {
+        "id": "readings", "layer": "readings", "left": "40%", "right": "{space.l}", "bottom": "{space.l}", "height": 220,
+        "arrange": "row", "gap": "{space.m}", "align": "stretch",
+        "children": [
+          {
+            "id": "tile-speed", "grow": 1, "fill": "{color.surface}", "radius": "{radius.card}",
+            "arrange": "column", "padding": "{space.m}", "gap": "{space.s}",
+            "children": [
+              { "id": "speed-value", "type": "text", "text": "{vehicle.speed|fixed:0}", "font": "sans-200", "size": 88, "lineHeight": 1.0, "tracking": -0.02, "digits": "tabular", "color": "{color.text}" },
+              { "id": "speed-cap", "type": "text", "text": "KM/H", "font": "sans-400", "size": 20, "tracking": 0.12, "color": "{color.muted}" }
+            ]
+          },
+          {
+            "id": "tile-temp", "grow": 1, "fill": "{color.surface}", "radius": "{radius.card}",
+            "arrange": "column", "padding": "{space.m}", "gap": "{space.s}",
+            "children": [
+              { "id": "temp-value", "type": "text", "text": "{climate.temp|fixed:1}", "font": "sans-200", "size": 88, "lineHeight": 1.0, "tracking": -0.02, "digits": "tabular", "color": "{color.text}" },
+              { "id": "temp-cap", "type": "text", "text": "INSIDE", "font": "sans-400", "size": 20, "tracking": 0.12, "color": "{color.muted}" }
+            ]
+          },
+          { "id": "accent-line", "type": "line", "width": 0, "stroke": "{accent}", "strokeWidth": 4 }
+        ]
+      }
+    ]
+  }
+}

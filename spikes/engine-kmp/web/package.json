@@ -1,0 +1,19 @@
+{
+  "name": "od-spike-engine-web",
+  "private": true,
+  "type": "module",
+  "description": "Spike 0.2, browser side: wrapper, canvas painter and measurement page. Disposable.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "bench:node": "node dist/bench-node.mjs",
+    "bench:browsers": "node run-browsers.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "typescript": "^7.0.2"
+  }
+}

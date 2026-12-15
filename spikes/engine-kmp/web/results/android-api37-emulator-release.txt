@@ -1,0 +1,27 @@
+platform: Android 17 (API 37) Google sdk_gphone64_x86_64 vm=2.1.0 abi=x86_64 cores=6
+cold.F500.load: 5.598 ms
+cold.F500.firstFrame: 1.385 ms
+hash.F20: 80042ee0680d7d1fa90e8ca16efe87e91b187640e2c90ff38d6fb09aa8fd00a3
+hash.F500: 4f404e60493166fb5da9fde8ea768303d55bcb971f92a33cee874d388c88eff7
+hash.F2000: 265b671cf9d2382495c9d7937d088d90568530794be2254e13bcb38c94f81d8d
+info.F20: 20 nodes, 4 layers, 209 integers in the display list
+full.F20: median 0.002 ms, p95 0.004 ms, min 0.001 ms, max 0.585 ms
+info.F500: 500 nodes, 7 layers, 4486 integers in the display list
+full.F500: median 0.023 ms, p95 0.085 ms, min 0.021 ms, max 0.789 ms
+update.keys.F500: k0 keeps its width, k11 changes it
+update.sameWidth.F500: median 0.004 ms, p95 0.011 ms, min 0.002 ms, max 0.357 ms; per update 0.000 layouts, 1.000 layers emitted
+update.newWidth.F500: median 0.024 ms, p95 0.058 ms, min 0.023 ms, max 2.359 ms; per update 1.000 layouts, 7.000 layers emitted
+json.handwritten.F500: median 0.851 ms, p95 1.649 ms, min 0.435 ms, max 2.272 ms (80153 characters)
+load.F500: median 1.127 ms, p95 3.766 ms, min 0.724 ms, max 4.093 ms
+info.F2000: 2000 nodes, 9 layers, 18448 integers in the display list
+full.F2000: median 0.176 ms, p95 0.914 ms, min 0.131 ms, max 8.513 ms
+update.keys.F2000: k0 keeps its width, k10 changes it
+update.sameWidth.F2000: median 0.036 ms, p95 0.184 ms, min 0.032 ms, max 2.479 ms; per update 0.000 layouts, 4.000 layers emitted
+update.newWidth.F2000: median 0.154 ms, p95 0.413 ms, min 0.134 ms, max 3.130 ms; per update 1.000 layouts, 9.000 layers emitted
+json.handwritten.F2000: median 3.289 ms, p95 5.748 ms, min 1.926 ms, max 7.050 ms (327593 characters)
+load.F2000: median 5.248 ms, p95 8.542 ms, min 3.041 ms, max 8.780 ms
+arith.long: median 0.719 ms, p95 0.872 ms, min 0.713 ms, max 0.872 ms (result 59731034)
+arith.double: median 1.566 ms, p95 2.209 ms, min 1.447 ms, max 2.209 ms (result 59731034)
+sink: 4982407
+saved to: /data/user/0/org.opendashboard.spike.enginebench/files/engine-bench.txt, /storage/emulated/0/Android/data/org.opendashboard.spike.enginebench/files/engine-bench.txt
+DONE

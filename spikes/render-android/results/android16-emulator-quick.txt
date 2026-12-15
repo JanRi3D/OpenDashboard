@@ -1,0 +1,97 @@
+E1 start 1: process start to first frame 71 ms; Activity created to first frame 57 ms; device up for 3996 s
+==== OpenDashboard rendering test, run started 2026-12-15 12:11 ====
+device: Android 4.1.2 (API 16), unknown Android SDK built for x86, board unknown, hardware ranchu
+window: 1836 x 720 px, 60.0 refreshes per second; scene 1920 x 720 units at scale 0.95625; 60 texts, 101 rectangles and lines, 41 icons
+memory per app: 256 MB (large: 256 MB); runtime limit 256 MB
+graphics chip: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 2.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1); largest texture 8192 px
+drawing to the screen in this window: hardware; largest picture a View may draw: 8192 x 8192 px
+figures: "frame work" is the main thread's time for one frame, from just before Android draws the window until it is done.
+pictures of the scene (drawn in software) saved as render-scene-A.png, -S.png, -C.png
+---- window with hardware drawing ----
+layers: none; text: A, whole texts placed by Android
+  E2 clock changes, in a small layer of its own: frame work median 3.38 / 95th percentile 7.66 / slowest 7.66 ms; the layer's own drawing code median 0.06 / 95th percentile 0.07 / slowest 0.07 ms
+  E3 value changes, in a small layer of its own: frame work median 2.35 / 95th percentile 2.73 / slowest 2.73 ms; the layer's own drawing code median 0.04 / 95th percentile 0.06 / slowest 0.06 ms
+  E3 value changes, inside the large page layer: frame work median 7.57 / 95th percentile 8.99 / slowest 8.99 ms; the layer's own drawing code median 0.23 / 95th percentile 0.26 / slowest 0.26 ms
+layers: none; text: S, single characters at whole pixels
+  E2 clock changes, in a small layer of its own: frame work median 2.95 / 95th percentile 3.21 / slowest 3.21 ms; the layer's own drawing code median 0.07 / 95th percentile 0.07 / slowest 0.07 ms
+  E3 value changes, in a small layer of its own: frame work median 2.54 / 95th percentile 3.14 / slowest 3.14 ms; the layer's own drawing code median 0.03 / 95th percentile 0.07 / slowest 0.07 ms
+  E3 value changes, inside the large page layer: frame work median 20.28 / 95th percentile 23.08 / slowest 23.08 ms; the layer's own drawing code median 0.70 / 95th percentile 0.79 / slowest 0.79 ms
+layers: none; text: C, outlines built on every draw
+  E2 clock changes, in a small layer of its own: frame work median 4.42 / 95th percentile 4.66 / slowest 4.66 ms; the layer's own drawing code median 0.04 / 95th percentile 0.05 / slowest 0.05 ms
+  E3 value changes, in a small layer of its own: frame work median 3.34 / 95th percentile 4.03 / slowest 4.03 ms; the layer's own drawing code median 0.03 / 95th percentile 0.05 / slowest 0.05 ms
+  E3 value changes, inside the large page layer: frame work median 30.48 / 95th percentile 30.89 / slowest 30.89 ms; the layer's own drawing code median 0.93 / 95th percentile 0.98 / slowest 0.98 ms
+layers: none; text: C, outlines kept between draws
+  E2 clock changes, in a small layer of its own: frame work median 2.46 / 95th percentile 3.19 / slowest 3.19 ms; the layer's own drawing code median 0.04 / 95th percentile 0.05 / slowest 0.05 ms
+  E3 value changes, in a small layer of its own: frame work median 2.89 / 95th percentile 3.60 / slowest 3.60 ms; the layer's own drawing code median 0.03 / 95th percentile 0.05 / slowest 0.05 ms
+  E3 value changes, inside the large page layer: frame work median 12.63 / 95th percentile 18.62 / slowest 18.62 ms; the layer's own drawing code median 0.40 / 95th percentile 1.70 / slowest 1.70 ms
+layers: a hardware layer for every View; text: S, single characters at whole pixels
+  E2 clock changes, in a small layer of its own: frame work median 2.78 / 95th percentile 3.08 / slowest 3.08 ms; the layer's own drawing code median 0.02 / 95th percentile 0.03 / slowest 0.03 ms
+  E3 value changes, in a small layer of its own: frame work median 3.30 / 95th percentile 3.95 / slowest 3.95 ms; the layer's own drawing code median 0.03 / 95th percentile 0.05 / slowest 0.05 ms
+  E3 value changes, inside the large page layer: frame work median 11.19 / 95th percentile 19.29 / slowest 19.29 ms; the layer's own drawing code median 0.33 / 95th percentile 0.61 / slowest 0.61 ms
+layers: a hardware layer for every View; text: C, outlines kept between draws
+  E2 clock changes, in a small layer of its own: frame work median 3.38 / 95th percentile 4.20 / slowest 4.20 ms; the layer's own drawing code median 0.03 / 95th percentile 0.04 / slowest 0.04 ms
+  E3 value changes, in a small layer of its own: frame work median 3.32 / 95th percentile 4.68 / slowest 4.68 ms; the layer's own drawing code median 0.03 / 95th percentile 0.04 / slowest 0.04 ms
+  E3 value changes, inside the large page layer: frame work median 13.08 / 95th percentile 16.98 / slowest 16.98 ms; the layer's own drawing code median 0.31 / 95th percentile 0.37 / slowest 0.37 ms
+layers: a software layer (a picture Android keeps) for every View; text: S, single characters at whole pixels
+  E2 clock changes, in a small layer of its own: frame work median 2.83 / 95th percentile 3.39 / slowest 3.39 ms; the layer's own drawing code median 0.07 / 95th percentile 0.09 / slowest 0.09 ms
+  E3 value changes, in a small layer of its own: frame work median 2.51 / 95th percentile 3.58 / slowest 3.58 ms; the layer's own drawing code median 0.05 / 95th percentile 0.07 / slowest 0.07 ms
+  E3 value changes, inside the large page layer: frame work median 16.63 / 95th percentile 17.52 / slowest 17.52 ms; the layer's own drawing code median 0.82 / 95th percentile 2.16 / slowest 2.16 ms
+layers: a software layer (a picture Android keeps) for every View; text: C, outlines built on every draw
+  E2 clock changes, in a small layer of its own: frame work median 3.81 / 95th percentile 4.31 / slowest 4.31 ms; the layer's own drawing code median 0.16 / 95th percentile 0.19 / slowest 0.19 ms
+  E3 value changes, in a small layer of its own: frame work median 3.24 / 95th percentile 3.34 / slowest 3.34 ms; the layer's own drawing code median 0.11 / 95th percentile 0.12 / slowest 0.12 ms
+  E3 value changes, inside the large page layer: frame work median 13.55 / 95th percentile 15.90 / slowest 15.90 ms; the layer's own drawing code median 1.57 / 95th percentile 3.03 / slowest 3.03 ms
+layers: none; text: C, outlines kept between draws
+  E4 press feedback, 160 ms, one tile shrinks and fades: 19 frames, 1 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 33.33 / slowest 33.33 ms; frame work median 7.34 / 95th percentile 41.95 / slowest 41.95 ms
+  E5 page change, 300 ms, two full-screen layers move and fade: 35 frames, 1 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 16.67 / slowest 33.33 ms; frame work median 12.41 / 95th percentile 13.90 / slowest 31.96 ms
+layers: none; text: S, single characters at whole pixels
+  E4 press feedback, 160 ms, one tile shrinks and fades: 20 frames, 0 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 16.67 / slowest 16.67 ms; frame work median 5.22 / 95th percentile 8.90 / slowest 15.30 ms
+  E5 page change, 300 ms, two full-screen layers move and fade: 36 frames, 0 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 16.67 / slowest 16.67 ms; frame work median 15.92 / 95th percentile 23.14 / slowest 26.51 ms
+layers: hardware layers always; text: C, outlines kept between draws
+  E4 press feedback, 160 ms, one tile shrinks and fades: 20 frames, 0 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 16.67 / slowest 16.67 ms; frame work median 5.32 / 95th percentile 8.02 / slowest 9.60 ms
+  E5 page change, 300 ms, two full-screen layers move and fade: 36 frames, 0 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 16.67 / slowest 16.67 ms; frame work median 8.16 / 95th percentile 10.82 / slowest 11.68 ms
+layers: hardware layers only while moving; text: C, outlines kept between draws
+  E4 press feedback, 160 ms, one tile shrinks and fades: 20 frames, 0 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 16.67 / slowest 16.67 ms; frame work median 4.96 / 95th percentile 8.43 / slowest 15.25 ms
+  E5 page change, 300 ms, two full-screen layers move and fade: 36 frames, 0 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 16.67 / slowest 16.67 ms; frame work median 14.69 / 95th percentile 17.97 / slowest 28.24 ms
+E7 memory with extra hardware layers, each 421 x 164 px (the size of the clock)
+  0 extra layers: total 19364 kB (runtime heap 14152, native 2670, other 2542); objects in use 10950 kB; native allocations 8707 kB
+  5 extra layers: total 19348 kB (runtime heap 14136, native 2670, other 2542); objects in use 10941 kB; native allocations 8420 kB
+  20 extra layers: total 19348 kB (runtime heap 14136, native 2670, other 2542); objects in use 10966 kB; native allocations 8528 kB
+  50 extra layers: total 19384 kB (runtime heap 14136, native 2706, other 2542); objects in use 11016 kB; native allocations 8756 kB
+E6 nothing changes for 3 s: the app used 0 ms of processor time (0.00 % of one core); frames drawn meanwhile: 0
+---- window with hardware drawing switched off ----
+drawing to the screen in this window: software
+layers: none; text: A, whole texts placed by Android
+  E2 clock changes, in a small layer of its own: frame work median 19.30 / 95th percentile 26.54 / slowest 26.54 ms; the layer's own drawing code median 0.07 / 95th percentile 0.08 / slowest 0.08 ms
+  E3 value changes, in a small layer of its own: frame work median 18.36 / 95th percentile 20.26 / slowest 20.26 ms; the layer's own drawing code median 0.03 / 95th percentile 0.07 / slowest 0.07 ms
+  E3 value changes, inside the large page layer: frame work median 20.19 / 95th percentile 21.22 / slowest 21.22 ms; the layer's own drawing code median 0.59 / 95th percentile 0.72 / slowest 0.72 ms
+layers: none; text: S, single characters at whole pixels
+  E2 clock changes, in a small layer of its own: frame work median 19.55 / 95th percentile 27.08 / slowest 27.08 ms; the layer's own drawing code median 0.06 / 95th percentile 0.09 / slowest 0.09 ms
+  E3 value changes, in a small layer of its own: frame work median 19.81 / 95th percentile 20.68 / slowest 20.68 ms; the layer's own drawing code median 0.02 / 95th percentile 0.08 / slowest 0.08 ms
+  E3 value changes, inside the large page layer: frame work median 19.91 / 95th percentile 20.52 / slowest 20.52 ms; the layer's own drawing code median 0.79 / 95th percentile 1.00 / slowest 1.00 ms
+layers: none; text: C, outlines built on every draw
+  E2 clock changes, in a small layer of its own: frame work median 19.04 / 95th percentile 21.02 / slowest 21.02 ms; the layer's own drawing code median 0.09 / 95th percentile 0.10 / slowest 0.10 ms
+  E3 value changes, in a small layer of its own: frame work median 19.46 / 95th percentile 21.39 / slowest 21.39 ms; the layer's own drawing code median 0.05 / 95th percentile 0.06 / slowest 0.06 ms
+  E3 value changes, inside the large page layer: frame work median 20.94 / 95th percentile 23.29 / slowest 23.29 ms; the layer's own drawing code median 1.51 / 95th percentile 1.57 / slowest 1.57 ms
+layers: a software layer (a picture Android keeps) for every View; text: S, single characters at whole pixels
+  E2 clock changes, in a small layer of its own: frame work median 18.86 / 95th percentile 21.23 / slowest 21.23 ms; the layer's own drawing code median 0.05 / 95th percentile 0.06 / slowest 0.06 ms
+  E3 value changes, in a small layer of its own: frame work median 18.04 / 95th percentile 20.10 / slowest 20.10 ms; the layer's own drawing code median 0.03 / 95th percentile 0.03 / slowest 0.03 ms
+  E3 value changes, inside the large page layer: frame work median 21.79 / 95th percentile 22.54 / slowest 22.54 ms; the layer's own drawing code median 0.73 / 95th percentile 0.88 / slowest 0.88 ms
+layers: a software layer (a picture Android keeps) for every View; text: C, outlines built on every draw
+  E2 clock changes, in a small layer of its own: frame work median 17.89 / 95th percentile 21.04 / slowest 21.04 ms; the layer's own drawing code median 0.10 / 95th percentile 0.11 / slowest 0.11 ms
+  E3 value changes, in a small layer of its own: frame work median 19.10 / 95th percentile 20.69 / slowest 20.69 ms; the layer's own drawing code median 0.07 / 95th percentile 0.17 / slowest 0.17 ms
+  E3 value changes, inside the large page layer: frame work median 22.61 / 95th percentile 24.19 / slowest 24.19 ms; the layer's own drawing code median 1.55 / 95th percentile 1.66 / slowest 1.66 ms
+layers: none; text: C, outlines built on every draw
+  E4 press feedback, 160 ms, one tile shrinks and fades: 18 frames, 2 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 33.33 / slowest 33.33 ms; frame work median 20.56 / 95th percentile 29.38 / slowest 29.38 ms
+  E5 page change, 300 ms, two full-screen layers move and fade: 22 frames, 14 of them late (more than one and a half refreshes apart); time between frames median 33.33 / 95th percentile 33.33 / slowest 33.33 ms; frame work median 27.83 / 95th percentile 31.61 / slowest 33.11 ms
+layers: software layers always; text: C, outlines built on every draw
+  E4 press feedback, 160 ms, one tile shrinks and fades: 18 frames, 3 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 33.33 / slowest 33.33 ms; frame work median 19.99 / 95th percentile 25.76 / slowest 25.76 ms
+  E5 page change, 300 ms, two full-screen layers move and fade: 28 frames, 9 of them late (more than one and a half refreshes apart); time between frames median 16.67 / 95th percentile 33.33 / slowest 33.33 ms; frame work median 22.91 / 95th percentile 25.36 / slowest 25.57 ms
+E7 memory with extra software layers, each 421 x 164 px (the size of the clock)
+  0 extra layers: total 39782 kB (runtime heap 18809, native 2930, other 18043); objects in use 26643 kB; native allocations 8792 kB
+  5 extra layers: total 41194 kB (runtime heap 20221, native 2930, other 18043); objects in use 27995 kB; native allocations 8794 kB
+  20 extra layers: total 45330 kB (runtime heap 24357, native 2930, other 18043); objects in use 32055 kB; native allocations 8801 kB
+  50 extra layers: total 53606 kB (runtime heap 32633, native 2930, other 18043); objects in use 40173 kB; native allocations 8807 kB
+E1 cold starts: the app now closes and starts itself 2 times
+E1 start 2: process start to first frame 74 ms; Activity created to first frame 56 ms; device up for 4035 s
+E1 start 3: process start to first frame 84 ms; Activity created to first frame 73 ms; device up for 4037 s
+==== run finished ====

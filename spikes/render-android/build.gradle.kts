@@ -1,0 +1,47 @@
+// Spike 0.4: is drawing a display list through one View per layer fast enough on the head unit?
+// Disposable. No libraries. The scene is laid out in advance (see engine-kmp, SceneGen.kt), so the app measures drawing only.
+// See docs/blueprint/06-phase-0-plan.md.
+
+buildscript {
+    dependencies {
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+    }
+}
+
+plugins {
+    id("com.android.application") version "9.3.3"
+}
+
+android {
+    namespace = "org.opendashboard.spike.render"
+    compileSdk {
+        version = release(36) {
+            minorApiLevel = 1
+        }
+    }
+
+    defaultConfig {
+        applicationId = "org.opendashboard.spike.render"
+        minSdk = 16
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.4-1"
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+            }
+            // Signed with the debug key so that the shrunk build can be installed for measuring.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+    androidResources {
+        noCompress += listOf("ttf")
+    }
+}

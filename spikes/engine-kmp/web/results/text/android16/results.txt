@@ -1,0 +1,22 @@
+platform: Android 4.1.2 (API 16) unknown Android SDK built for x86 vm=1.6.0
+card identical to the JVM's: true
+clock jitter (minutes that differ): normal 1439, cell 0, tnum 0
+draw into a bitmap, candidate A, scale 1.5: median 0.416 ms, slowest 1.451 ms
+draw into a bitmap, candidate B, scale 1.5: median 0.401 ms, slowest 1.439 ms
+draw into a bitmap, candidate C, scale 1.5: median 1.036 ms, slowest 1.286 ms
+draw into a bitmap, candidate S, scale 1.5: median 0.402 ms, slowest 0.484 ms
+pictures saved to: /mnt/sdcard/Android/data/org.opendashboard.spike.textcard/files/textcard, /mnt/sdcard/OpenDashboard-probe/textcard
+metrics Outfit-ExtraLight at 1000 px: platform ascent 1000.000 descent 260.000 top 954.000 bottom 282.000 leading 0.000; file ascent 1000 descent 260
+metrics Outfit-Regular at 1000 px: platform ascent 1000.000 descent 260.000 top 988.000 bottom 338.000 leading 0.000; file ascent 1000 descent 260
+metrics Outfit-Medium at 1000 px: platform ascent 1000.000 descent 260.000 top 1005.000 bottom 366.000 leading 0.000; file ascent 1000 descent 260
+pen deviation in px (unhinted, fractional): clock-normal=0.062 caption-RANGE=0.016 caption-FUEL=0.000 body=0.328
+pen deviation in px (Paint as handed out): clock-normal=0.359 caption-RANGE=0.453 caption-FUEL=0.312 body=1.641
+engine on SourceSans3-Regular.otf: unitsPerEm=1000 ascent=1000 descent=326 lineGap=0 typo=1000/326/0 win=1000/326 useTypoMetrics=false glyphs=2478 trueTypeOutlines=false cffOutlines=true advanceA=544 digitCell=497
+CFF outlines: width of 'Hnnon' at 1000 px: this font should give 2835.000, Android gives 2834.922 (its default font: 2976.062); ink pixels at 100 px: 5144 => DRAWN with the file's glyphs
+vertical metrics of MetricsProbe.ttf at 1000 px: Android reports ascent 900.000 descent 200.000 leading 50.000 top 988.000 bottom 338.000; the engine reads unitsPerEm=1000 ascent=900 descent=200 lineGap=50 typo=800/300/100 win=1100/400 useTypoMetrics=false
+vertical metrics of MetricsProbeTypo.ttf at 1000 px: Android reports ascent 900.000 descent 200.000 leading 50.000 top 988.000 bottom 338.000; the engine reads unitsPerEm=1000 ascent=900 descent=200 lineGap=50 typo=800/300/100 win=1100/400 useTypoMetrics=true
+fallback chinese: the theme font lacks 6 of 6 characters; Android draws a text 256.000 px wide with 3215 ink pixels at 40 px
+fallback arabic: the theme font lacks 16 of 16 characters; Android draws a text 312.000 px wide with 2374 ink pixels at 40 px
+Tap this text to look at the card on screen; each further tap shows the next variant.
+DONE
+shown: candidate=C scale=1.5 shift=false plain=false layer=software hardwareCanvas=false

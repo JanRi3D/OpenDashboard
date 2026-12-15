@@ -13,3 +13,17 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Kotlin and Node build state
+.kotlin/
+node_modules/
+
+# Spike build output
+spikes/**/build/
+spikes/**/dist/
+
+# Raw dumps from real devices: may contain serial numbers, network addresses and app lists
+/device-dumps/
+
+# Per-platform captures of the text spike: about 7 MB, reproducible with spikes/engine-kmp/tools.
+spikes/**/results/text/*/*.png

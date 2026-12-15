@@ -1,0 +1,71 @@
+platform: Node.js v26.14.0 x64
+timer.resolution: 0.0001
+hash.F20: 80042ee0680d7d1fa90e8ca16efe87e91b187640e2c90ff38d6fb09aa8fd00a3
+hash.F500: 4f404e60493166fb5da9fde8ea768303d55bcb971f92a33cee874d388c88eff7
+hash.F2000: 265b671cf9d2382495c9d7937d088d90568530794be2254e13bcb38c94f81d8d
+info.F20: 20 nodes, 4 layers, 209 integers in the display list
+full.F20.median: 0.0046
+full.F20.worstBatch: 0.0069
+full.F20.p95: 0.01
+info.F500: 500 nodes, 7 layers, 4486 integers in the display list
+full.F500.median: 0.0409
+full.F500.worstBatch: 0.055
+full.F500.p95: 0.0729
+update.keys.F500: k0 keeps its width, k11 changes it
+update.sameWidth.F500.median: 0.0056
+update.sameWidth.F500.worstBatch: 0.0064
+update.sameWidth.F500.p95: 0.0053
+update.sameWidth.F500.layouts: 0
+update.sameWidth.F500.layers: 1
+update.newWidth.F500.median: 0.0472
+update.newWidth.F500.worstBatch: 0.051
+update.newWidth.F500.p95: 0.0657
+update.newWidth.F500.layouts: 1
+update.newWidth.F500.layers: 7
+json.handwritten.F500.median: 0.6574
+json.handwritten.F500.worstBatch: 0.6574
+json.handwritten.F500.p95: 0.7799
+json.native.F500.median: 0.1873
+json.native.F500.worstBatch: 0.1873
+json.native.F500.p95: 0.2962
+load.F500.median: 1.0451
+load.F500.worstBatch: 1.0451
+load.F500.p95: 1.3396
+info.F2000: 2000 nodes, 9 layers, 18448 integers in the display list
+full.F2000.median: 0.2714
+full.F2000.worstBatch: 0.2805
+full.F2000.p95: 0.3382
+update.keys.F2000: k0 keeps its width, k10 changes it
+update.sameWidth.F2000.median: 0.0676
+update.sameWidth.F2000.worstBatch: 0.0731
+update.sameWidth.F2000.p95: 0.088
+update.sameWidth.F2000.layouts: 0
+update.sameWidth.F2000.layers: 4
+update.newWidth.F2000.median: 0.2831
+update.newWidth.F2000.worstBatch: 0.3058
+update.newWidth.F2000.p95: 0.3525
+update.newWidth.F2000.layouts: 1
+update.newWidth.F2000.layers: 9
+json.handwritten.F2000.median: 2.6686
+json.handwritten.F2000.worstBatch: 2.6686
+json.handwritten.F2000.p95: 3.107
+json.native.F2000.median: 0.7698
+json.native.F2000.worstBatch: 0.7698
+json.native.F2000.p95: 0.9262
+load.F2000.median: 4.0035
+load.F2000.worstBatch: 4.0035
+load.F2000.p95: 4.5924
+boundary.typedArray.median: 0.0205
+boundary.typedArray.worstBatch: 0.0205
+boundary.typedArray.p95: 0.0181
+boundary.json.median: 0.5978
+boundary.json.worstBatch: 0.5978
+boundary.json.p95: 0.8419
+arith.long.median: 60.199
+arith.long.worstBatch: 60.199
+arith.long.p95: 62.1748
+arith.double.median: 1.8016
+arith.double.worstBatch: 1.8016
+arith.double.p95: 1.9237
+arith.sameResult: yes
+sink: 6092280

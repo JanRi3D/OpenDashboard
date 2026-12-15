@@ -1,0 +1,73 @@
+{
+  "letterSpacingInCanvas": true,
+  "fontKerningInCanvas": true,
+  "metrics.Outfit-ExtraLight": {
+    "platformAscent": 1000,
+    "platformDescent": 260,
+    "fileAscent": 1000,
+    "fileDescent": 260
+  },
+  "metrics.Outfit-Regular": {
+    "platformAscent": 1000,
+    "platformDescent": 260,
+    "fileAscent": 1000,
+    "fileDescent": 260
+  },
+  "metrics.Outfit-Medium": {
+    "platformAscent": 1000,
+    "platformDescent": 260,
+    "fileAscent": 1000,
+    "fileDescent": 260
+  },
+  "penDeviation": {
+    "clock-normal": 7.057,
+    "caption-RANGE": 0.862,
+    "caption-FUEL": 0.029,
+    "body": 3.848
+  },
+  "cardIdenticalToJvm": true,
+  "clockJitter": {
+    "normal": 1439,
+    "cell": 0,
+    "tnum": 0
+  },
+  "drawMsAtScale150": {
+    "A": 0.24,
+    "B": 0.1,
+    "C": 0.25,
+    "S": 0.18
+  },
+  "sourceSans3": {
+    "engine": "unitsPerEm=1000 ascent=1000 descent=326 lineGap=0 typo=1000/326/0 win=1000/326 useTypoMetrics=false glyphs=2478 trueTypeOutlines=false cffOutlines=true advanceA=544 digitCell=497",
+    "platformAscent": 1000,
+    "platformDescent": 326,
+    "widthOfHnnon": 2835,
+    "widthFromTheFile": 2835
+  },
+  "verticalMetricsProbe": {
+    "MetricsProbe": {
+      "platformAscent": 1100,
+      "platformDescent": 400
+    },
+    "MetricsProbeTypo": {
+      "platformAscent": 800,
+      "platformDescent": 300
+    }
+  },
+  "fallback": {
+    "chinese": {
+      "missingInThemeFont": 6,
+      "characters": 6,
+      "widthPx": 256.64,
+      "inkPixels": 2346
+    },
+    "arabic": {
+      "missingInThemeFont": 16,
+      "characters": 16,
+      "widthPx": 308.91,
+      "inkPixels": 2263
+    }
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+  "version": "27.2"
+}

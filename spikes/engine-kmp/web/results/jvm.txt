@@ -1,0 +1,25 @@
+platform: JVM 21.0.7 amd64
+cold.F500.load: 18.682 ms
+cold.F500.firstFrame: 4.580 ms
+hash.F20: 80042ee0680d7d1fa90e8ca16efe87e91b187640e2c90ff38d6fb09aa8fd00a3
+hash.F500: 4f404e60493166fb5da9fde8ea768303d55bcb971f92a33cee874d388c88eff7
+hash.F2000: 265b671cf9d2382495c9d7937d088d90568530794be2254e13bcb38c94f81d8d
+info.F20: 20 nodes, 4 layers, 209 integers in the display list
+full.F20: median 0.002 ms, p95 0.004 ms, min 0.002 ms, max 0.025 ms
+info.F500: 500 nodes, 7 layers, 4486 integers in the display list
+full.F500: median 0.015 ms, p95 0.028 ms, min 0.014 ms, max 0.113 ms
+update.keys.F500: k0 keeps its width, k11 changes it
+update.sameWidth.F500: median 0.002 ms, p95 0.004 ms, min 0.002 ms, max 2.116 ms; per update 0.000 layouts, 1.000 layers emitted
+update.newWidth.F500: median 0.015 ms, p95 0.018 ms, min 0.014 ms, max 0.267 ms; per update 1.000 layouts, 7.000 layers emitted
+json.handwritten.F500: median 0.350 ms, p95 0.436 ms, min 0.297 ms, max 0.671 ms (80153 characters)
+load.F500: median 0.388 ms, p95 0.848 ms, min 0.344 ms, max 2.085 ms
+info.F2000: 2000 nodes, 9 layers, 18448 integers in the display list
+full.F2000: median 0.099 ms, p95 0.120 ms, min 0.085 ms, max 0.263 ms
+update.keys.F2000: k0 keeps its width, k10 changes it
+update.sameWidth.F2000: median 0.021 ms, p95 0.029 ms, min 0.019 ms, max 0.422 ms; per update 0.000 layouts, 4.000 layers emitted
+update.newWidth.F2000: median 0.105 ms, p95 0.144 ms, min 0.094 ms, max 0.555 ms; per update 1.000 layouts, 9.000 layers emitted
+json.handwritten.F2000: median 1.414 ms, p95 1.669 ms, min 1.393 ms, max 1.718 ms (327593 characters)
+load.F2000: median 1.596 ms, p95 2.020 ms, min 1.321 ms, max 3.471 ms
+arith.long: median 0.511 ms, p95 0.553 ms, min 0.510 ms, max 0.553 ms (result 59731034)
+arith.double: median 1.268 ms, p95 1.292 ms, min 1.266 ms, max 1.292 ms (result 59731034)
+sink: 4982407

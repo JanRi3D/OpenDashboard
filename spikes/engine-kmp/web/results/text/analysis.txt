@@ -1,0 +1,277 @@
+Spike 0.3: glyph positions on the text test card
+Platforms: android16 bitmap, android16 screen, android37 bitmap, android37 screen, chrome, firefox, webkit
+"bitmap" = drawn into a bitmap by Android (software); "screen" = drawn to the screen through Android's
+normal hardware path, on these emulators over a software graphics chip, not a real one.
+Position = shift of best fit against the outline. Budget between platforms: 0.5 px.
+
+1. Position error against the intended position, per platform (device pixels)
+   columns: glyphs measured | mean dx, dy | worst |dx|, |dy|
+   candidate B (engine positions, platform draws the characters), scale 0.8
+     android16 bitmap                        61 | +0.022 -0.488 | 0.203 0.797
+     android16 screen                        61 | +0.093 -0.186 | 0.505 0.426
+     android37 bitmap                        61 | +0.019 -0.193 | 0.131 0.469
+     android37 screen                        61 | +0.019 -0.193 | 0.131 0.469
+     chrome                                  61 | +0.063 -0.219 | 0.230 0.500
+     firefox                                 61 | +0.005 -0.171 | 0.242 0.677
+     webkit                                  61 | +0.017 -0.192 | 0.139 0.444
+     -- for the record, not part of the budget --
+     android16 bitmap, Paint untouched       61 | +0.084 -0.192 | 0.525 0.464
+     android37 bitmap, Paint untouched       61 | +0.084 -0.191 | 0.525 0.462
+   candidate B (engine positions, platform draws the characters), scale 1.0
+     android16 bitmap                        61 | +0.028 -0.007 | 0.158 0.101
+     android16 screen                        61 | -0.026 -0.001 | 0.475 0.067
+     android37 bitmap                        61 | +0.030 -0.007 | 0.158 0.101
+     android37 screen                        61 | +0.030 -0.007 | 0.158 0.101
+     chrome                                  61 | +0.062 -0.001 | 0.283 0.128
+     firefox                                 61 | +0.021 -0.012 | 0.193 0.179
+     webkit                                  61 | +0.019 -0.006 | 0.177 0.071
+     -- for the record, not part of the budget --
+     android16 bitmap, Paint untouched       61 | -0.035 -0.009 | 0.497 0.101
+     android16 screen, Paint untouched       61 | -0.026 -0.001 | 0.475 0.067
+     android16 screen, software layer        61 | +0.036 -0.006 | 0.164 0.101
+     android37 bitmap, Paint untouched       61 | -0.035 -0.009 | 0.499 0.101
+     android37 screen, Paint untouched       61 | -0.035 -0.009 | 0.499 0.101
+     android37 screen, software layer        61 | +0.030 -0.007 | 0.158 0.101
+   candidate B (engine positions, platform draws the characters), scale 1.5
+     android16 bitmap                        61 | +0.006 +0.001 | 0.200 0.078
+     android16 screen                        61 | +0.006 +0.005 | 0.560 0.029
+     android37 bitmap                        61 | +0.002 +0.001 | 0.199 0.078
+     android37 screen                        60 | +0.009 -0.002 | 0.199 0.100
+     chrome                                  61 | +0.029 +0.003 | 0.294 0.130
+     firefox                                 61 | -0.008 +0.000 | 0.290 0.181
+     webkit                                  61 | -0.003 +0.000 | 0.178 0.093
+     -- for the record, not part of the budget --
+     android16 bitmap, Paint untouched       61 | -0.002 +0.002 | 0.574 0.076
+     android16 screen, Paint untouched       61 | +0.006 +0.005 | 0.560 0.029
+     android16 screen, software layer        61 | +0.014 +0.002 | 0.191 0.082
+     android37 bitmap, Paint untouched       61 | -0.002 +0.002 | 0.574 0.076
+     android37 screen, Paint untouched       60 | +0.002 -0.002 | 0.574 0.100
+     android37 screen, software layer        60 | +0.003 +0.001 | 0.199 0.078
+   candidate S (as B, positions rounded to whole pixels), scale 0.8
+     android16 bitmap                        61 | -0.003 -0.001 | 0.061 0.087
+     android16 screen                        61 | +0.006 +0.007 | 0.085 0.035
+     android37 bitmap                        61 | -0.006 -0.001 | 0.040 0.087
+     android37 screen                        61 | -0.006 -0.001 | 0.040 0.087
+     chrome                                  61 | +0.006 -0.024 | 0.100 0.095
+     firefox                                 61 | -0.029 +0.020 | 0.199 0.299
+     webkit                                  61 | -0.001 -0.000 | 0.053 0.068
+   candidate S (as B, positions rounded to whole pixels), scale 1.0
+     android16 bitmap                        61 | -0.004 -0.009 | 0.062 0.101
+     android16 screen                        61 | +0.006 -0.001 | 0.056 0.068
+     android37 bitmap                        61 | -0.002 -0.009 | 0.056 0.101
+     android37 screen                        61 | -0.002 -0.009 | 0.056 0.101
+     chrome                                  61 | -0.013 -0.003 | 0.132 0.133
+     firefox                                 61 | -0.013 -0.014 | 0.148 0.183
+     webkit                                  61 | -0.011 -0.006 | 0.079 0.059
+   candidate S (as B, positions rounded to whole pixels), scale 1.5
+     android16 bitmap                        61 | +0.004 +0.002 | 0.095 0.075
+     android16 screen                        61 | +0.011 +0.005 | 0.086 0.028
+     android37 bitmap                        61 | -0.000 +0.002 | 0.029 0.076
+     android37 screen                        60 | +0.004 -0.002 | 0.105 0.103
+     chrome                                  61 | +0.004 +0.003 | 0.049 0.123
+     firefox                                 61 | -0.004 -0.000 | 0.142 0.175
+     webkit                                  61 | -0.006 -0.000 | 0.094 0.094
+   candidate C (engine positions and outlines, platform fills paths), scale 0.8
+     android16 bitmap                        74 | -0.002 -0.003 | 0.074 0.075
+     android16 screen                        74 | +0.006 -0.010 | 0.173 0.106
+     android37 bitmap                        74 | -0.005 +0.001 | 0.062 0.070
+     android37 screen                        74 | -0.237 -0.256 | 0.562 0.710   NO EDGE SMOOTHING
+     chrome                                  74 | +0.004 -0.004 | 0.116 0.097
+     firefox                                 74 | -0.002 +0.003 | 0.060 0.069
+     webkit                                  74 | -0.004 +0.001 | 0.062 0.070
+   candidate C (engine positions and outlines, platform fills paths), scale 1.0
+     android16 bitmap                        74 | -0.006 -0.005 | 0.108 0.076
+     android16 screen                        74 | -0.001 -0.002 | 0.123 0.074
+     android37 bitmap                        74 | -0.004 -0.008 | 0.072 0.068
+     android37 screen                        72 | -0.238 -0.221 | 0.621 0.696   NO EDGE SMOOTHING
+     chrome                                  74 | -0.003 -0.014 | 0.121 0.122
+     firefox                                 74 | -0.002 -0.007 | 0.070 0.070
+     webkit                                  74 | -0.004 -0.008 | 0.072 0.068
+   candidate C (engine positions and outlines, platform fills paths), scale 1.5
+     android16 bitmap                        74 | -0.005 +0.006 | 0.083 0.083
+     android16 screen                        74 | +0.006 -0.002 | 0.183 0.119
+     android37 bitmap                        74 | -0.004 +0.010 | 0.059 0.098
+     android37 screen                        62 | -0.219 -0.168 | 0.534 0.354   NO EDGE SMOOTHING
+     chrome                                  74 | -0.002 +0.004 | 0.103 0.094
+     firefox                                 74 | -0.002 +0.011 | 0.053 0.098
+     webkit                                  74 | -0.004 +0.010 | 0.059 0.098
+     -- for the record, not part of the budget --
+     android16 screen, software layer        74 | +0.003 +0.006 | 0.087 0.084
+     android37 screen, software layer        62 | -0.003 +0.012 | 0.055 0.098
+
+2. The budget: how far apart the same glyph sits on two platforms (device pixels)
+   per style: the largest difference in x and in y over all glyphs and all pairs of platforms, and the pair
+   candidate B (engine positions, platform draws the characters), all platforms
+     scale 0.8 clock     10 glyphs  x 0.578  y 1.303  OVER   x: '4' android16 screen / chrome; y: '7' android16 bitmap / firefox
+     scale 0.8 reading    8 glyphs  x 0.671  y 1.293  OVER   x: '7' firefox / android16 screen; y: '4' android16 bitmap / firefox
+     scale 0.8 caption    9 glyphs  x 0.507  y 0.094  OVER   x: 'G' webkit / android16 screen; y: 'L' firefox / android16 screen
+     scale 0.8 body      34 glyphs  x 0.532  y 0.157  OVER   x: 'g' webkit / android16 screen; y: 'i' firefox / android16 screen
+     scale 1.0 clock     10 glyphs  x 0.355  y 0.114  ok     x: '4' android16 screen / chrome; y: '1' android16 bitmap / chrome
+     scale 1.0 reading    8 glyphs  x 0.567  y 0.185  OVER   x: '1' android16 screen / firefox; y: '7' android16 screen / firefox
+     scale 1.0 caption    9 glyphs  x 0.642  y 0.121  OVER   x: 'N' android16 screen / chrome; y: 'N' webkit / chrome
+     scale 1.0 body      34 glyphs  x 0.545  y 0.110  OVER   x: 'i' android16 screen / chrome; y: 'i' firefox / android16 screen
+     scale 1.5 clock     10 glyphs  x 0.539  y 0.130  OVER   x: '1' android16 screen / chrome; y: '4' firefox / android16 screen
+     scale 1.5 reading    8 glyphs  x 0.528  y 0.152  OVER   x: '4' chrome / android16 screen; y: '7' android16 screen / firefox
+     scale 1.5 caption    9 glyphs  x 0.563  y 0.146  OVER   x: 'U' chrome / android16 screen; y: 'L' firefox / android16 screen
+     scale 1.5 body      34 glyphs  x 0.716  y 0.087  OVER   x: 'r' firefox / android16 screen; y: 'Z' firefox / chrome
+     => 1 of 12 rows within the budget
+   candidate S (as B, positions rounded to whole pixels), all platforms
+     scale 0.8 clock     10 glyphs  x 0.219  y 0.341  ok     x: '7' firefox / chrome; y: '7' chrome / firefox
+     scale 0.8 reading    8 glyphs  x 0.195  y 0.341  ok     x: '4' firefox / webkit; y: '4' webkit / firefox
+     scale 0.8 caption    9 glyphs  x 0.089  y 0.099  ok     x: 'L' firefox / chrome; y: 'L' firefox / android16 screen
+     scale 0.8 body      34 glyphs  x 0.104  y 0.163  ok     x: 'é' chrome / android16 screen; y: 'i' firefox / android16 screen
+     scale 1.0 clock     10 glyphs  x 0.179  y 0.114  ok     x: '1' webkit / chrome; y: '1' android16 bitmap / chrome
+     scale 1.0 reading    8 glyphs  x 0.155  y 0.189  ok     x: '1' firefox / android16 screen; y: '7' android16 screen / firefox
+     scale 1.0 caption    9 glyphs  x 0.101  y 0.090  ok     x: 'E' chrome / android16 screen; y: 'L' android37 bitmap / firefox
+     scale 1.0 body      34 glyphs  x 0.114  y 0.106  ok     x: 'i' firefox / android16 screen; y: 'i' firefox / android16 screen
+     scale 1.5 clock     10 glyphs  x 0.105  y 0.123  ok     x: '4' android37 bitmap / android37 screen; y: '4' firefox / android16 screen
+     scale 1.5 reading    8 glyphs  x 0.076  y 0.147  ok     x: '4' android16 screen / firefox; y: '7' android16 screen / firefox
+     scale 1.5 caption    9 glyphs  x 0.055  y 0.144  ok     x: 'U' android16 screen / firefox; y: 'L' firefox / android16 screen
+     scale 1.5 body      34 glyphs  x 0.154  y 0.087  ok     x: 'f' firefox / android16 screen; y: 'Z' firefox / chrome
+     => 12 of 12 rows within the budget
+   candidate C (engine positions and outlines, platform fills paths), all platforms
+     scale 0.8 clock     15 glyphs  x 0.441  y 0.684  OVER   x: '1' android37 screen / android16 screen; y: '1' android37 screen / android16 screen
+     scale 0.8 reading   16 glyphs  x 0.404  y 0.666  OVER   x: '7' android37 screen / android16 bitmap; y: '1' android37 screen / android16 screen
+     scale 0.8 caption    9 glyphs  x 0.452  y 0.603  OVER   x: 'L' android37 screen / firefox; y: 'L' android37 screen / chrome
+     scale 0.8 body      34 glyphs  x 0.617  y 0.452  OVER   x: ':' android37 screen / chrome; y: ',' android37 screen / chrome
+     scale 1.0 clock     15 glyphs  x 0.442  y 0.701  OVER   x: '1' android37 screen / chrome; y: '7' android37 screen / android16 bitmap
+     scale 1.0 reading   16 glyphs  x 0.461  y 0.414  ok     x: '4' android37 screen / android16 screen; y: '.' android37 screen / android16 bitmap
+     scale 1.0 caption    9 glyphs  x 0.618  y 0.226  OVER   x: 'F' android37 screen / firefox; y: 'G' android37 screen / android16 screen
+     scale 1.0 body      34 glyphs  x 0.592  y 0.572  OVER   x: 'r' android37 screen / android16 screen; y: 'g' android37 screen / android16 bitmap
+     scale 1.5 clock     15 glyphs  x 0.514  y 0.361  OVER   x: '1' android37 screen / android16 screen; y: ':' android37 screen / chrome
+     scale 1.5 reading   16 glyphs  x 0.396  y 0.365  ok     x: '1' android37 screen / android16 bitmap; y: '8' android37 screen / android37 bitmap
+     scale 1.5 caption    9 glyphs  x 0.439  y 0.218  ok     x: 'U' android37 screen / android16 screen; y: 'E' android37 screen / android16 screen
+     scale 1.5 body      34 glyphs  x 0.543  y 0.390  OVER   x: 'd' android37 screen / firefox; y: ':' android37 screen / firefox
+     => 3 of 12 rows within the budget
+   candidate C (engine positions and outlines, platform fills paths), without the platforms that drew no edge smoothing
+     scale 0.8 clock     15 glyphs  x 0.189  y 0.071  ok     x: '1' android16 bitmap / android16 screen; y: ':' android16 screen / android16 bitmap
+     scale 0.8 reading   16 glyphs  x 0.105  y 0.108  ok     x: '4' android16 screen / chrome; y: '7' firefox / android16 screen
+     scale 0.8 caption    9 glyphs  x 0.128  y 0.141  ok     x: 'E' android16 screen / android16 bitmap; y: 'L' android16 screen / chrome
+     scale 0.8 body      34 glyphs  x 0.115  y 0.117  ok     x: 'c' android16 screen / chrome; y: ',' android16 bitmap / chrome
+     scale 1.0 clock     15 glyphs  x 0.112  y 0.086  ok     x: '1' android16 screen / chrome; y: '2' android16 screen / chrome
+     scale 1.0 reading   16 glyphs  x 0.140  y 0.118  ok     x: '4' android16 bitmap / android16 screen; y: '1' android16 bitmap / android16 screen
+     scale 1.0 caption    9 glyphs  x 0.099  y 0.077  ok     x: 'L' android16 screen / chrome; y: 'U' chrome / android16 screen
+     scale 1.0 body      34 glyphs  x 0.131  y 0.153  ok     x: ',' chrome / android16 screen; y: 'ü' chrome / android16 screen
+     scale 1.5 clock     15 glyphs  x 0.185  y 0.097  ok     x: '1' android37 bitmap / android16 screen; y: '2' android16 screen / chrome
+     scale 1.5 reading   16 glyphs  x 0.077  y 0.063  ok     x: '8' chrome / android16 screen; y: '.' chrome / android37 bitmap
+     scale 1.5 caption    9 glyphs  x 0.111  y 0.038  ok     x: 'L' android16 screen / android16 bitmap; y: 'N' android37 bitmap / chrome
+     scale 1.5 body      34 glyphs  x 0.115  y 0.180  ok     x: 'ü' android37 bitmap / android16 screen; y: 'i' android16 screen / android37 bitmap
+     => 12 of 12 rows within the budget
+
+3. Would the measurement notice? One reading ("104") is drawn 1 px to the right in a second picture.
+   B android16 bitmap   the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   B android16 screen   the three shifted glyphs moved by 0.999 to 1.002 px; all others by at most 0.000 px
+   B android37 bitmap   the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   B android37 screen   the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   B chrome             the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   B firefox            the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   B webkit             the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   S android16 bitmap   the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   S android16 screen   the three shifted glyphs moved by 0.999 to 1.002 px; all others by at most 0.000 px
+   S android37 bitmap   the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   S android37 screen   the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   S chrome             the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   S firefox            the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   S webkit             the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   C android16 bitmap   the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   C android16 screen   the three shifted glyphs moved by 0.962 to 1.001 px; all others by at most 0.000 px
+   C android37 bitmap   the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   C android37 screen   the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   C chrome             the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   C firefox            the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+   C webkit             the three shifted glyphs moved by 1.000 to 1.000 px; all others by at most 0.000 px
+
+4. Candidate A (the platform places the text): where each text ends, per platform (device pixels at scale 1.0)
+   The engine cannot know these positions in advance; they are only measured here.
+   clock-normal       right end at 288: android37 bitmap, android37 screen, chrome, firefox, webkit; 305: android16 bitmap, android16 screen   => 17 px apart
+   clock-cell         right end at 688: android37 bitmap, android37 screen, chrome, firefox, webkit; 705: android16 bitmap, android16 screen   => 17 px apart
+   clock-tnum         right end at 1088: android37 bitmap, chrome, firefox, webkit; 1105: android16 bitmap, android16 screen   => 17 px apart
+   reading-cell-88    right end at 111: android37 bitmap, android37 screen, firefox, webkit; 112: chrome; 113: android16 bitmap, android16 screen   => 2 px apart
+   reading-tnum-88    right end at 711: android37 bitmap, android37 screen, firefox, webkit; 712: chrome; 713: android16 bitmap, android16 screen   => 2 px apart
+   reading-cell-104   right end at 343: android37 bitmap, android37 screen, chrome, firefox, webkit; 346: android16 bitmap, android16 screen   => 3 px apart
+   reading-tnum-104   right end at 943: android37 bitmap, android37 screen, chrome, firefox, webkit; 946: android16 bitmap, android16 screen   => 3 px apart
+   reading-cell-7.5   right end at 505: android37 bitmap, android37 screen, chrome, firefox, webkit; 515: android16 bitmap, android16 screen   => 10 px apart
+   reading-tnum-7.5   right end at 1105: android37 bitmap, chrome, firefox, webkit; 1115: android16 bitmap, android16 screen   => 10 px apart
+   caption-RANGE      right end at 87: android16 screen; 88: android16 bitmap; 96: android37 bitmap, android37 screen, firefox, webkit; 97: chrome   => 10 px apart
+   caption-FUEL       right end at 188: android16 bitmap, android16 screen; 195: android37 bitmap, android37 screen, firefox, webkit; 196: chrome   => 8 px apart
+   body               right end at 688: android37 bitmap, android37 screen, chrome, firefox, webkit; 692: android16 bitmap, android16 screen   => 4 px apart
+
+5. How different the pictures are, pixel by pixel (brightness 0-255), scale 1.0
+   share of text pixels differing by more than 16 / 64 / 128, the largest and the mean difference
+   B android16 bitmap  vs android16 screen   35.21%   8.64%   0.89%  max 160  mean 18.0
+   B android16 bitmap  vs android37 bitmap    0.17%   0.03%   0.00%  max  69  mean 0.3
+   B android16 bitmap  vs android37 screen    0.17%   0.03%   0.00%  max  69  mean 0.3
+   B android16 bitmap  vs chrome             33.10%   6.40%   0.15%  max 130  mean 16.6
+   B android16 bitmap  vs firefox            21.13%   0.05%   0.00%  max  94  mean 8.2
+   B android16 bitmap  vs webkit             24.34%   0.18%   0.00%  max 112  mean 9.4
+   B android16 screen  vs android37 bitmap   35.25%   8.59%   0.90%  max 160  mean 17.9
+   B android16 screen  vs android37 screen   35.27%   8.59%   0.90%  max 160  mean 17.9
+   B android16 screen  vs chrome             39.04%  15.92%   2.68%  max 190  mean 26.3
+   B android16 screen  vs firefox            34.82%  12.23%   1.21%  max 174  mean 21.5
+   B android16 screen  vs webkit             30.50%   7.04%   0.27%  max 188  mean 16.9
+   B android37 bitmap  vs android37 screen    0.00%   0.00%   0.00%  max   0  mean 0.0
+   B android37 bitmap  vs chrome             33.22%   6.42%   0.15%  max 130  mean 16.8
+   B android37 bitmap  vs firefox            21.32%   0.02%   0.00%  max  70  mean 8.2
+   B android37 bitmap  vs webkit             24.06%   0.14%   0.00%  max 112  mean 9.3
+   B android37 screen  vs chrome             33.24%   6.43%   0.15%  max 130  mean 16.8
+   B android37 screen  vs firefox            21.33%   0.02%   0.00%  max  70  mean 8.2
+   B android37 screen  vs webkit             24.08%   0.14%   0.00%  max 112  mean 9.3
+   B chrome            vs firefox            23.98%   6.09%   0.66%  max 131  mean 13.4
+   B chrome            vs webkit             38.95%  16.42%   0.68%  max 139  mean 24.3
+   B firefox           vs webkit             32.95%   0.00%   0.00%  max  54  mean 14.3
+   S android16 bitmap  vs android16 screen   28.59%   0.00%   0.00%  max  34  mean 9.1
+   S android16 bitmap  vs android37 bitmap    0.19%   0.01%   0.00%  max  68  mean 0.2
+   S android16 bitmap  vs android37 screen    0.19%   0.01%   0.00%  max  68  mean 0.2
+   S android16 bitmap  vs chrome             33.82%   5.36%   0.00%  max 100  mean 16.2
+   S android16 bitmap  vs firefox            22.01%   0.03%   0.00%  max  80  mean 8.3
+   S android16 bitmap  vs webkit             24.69%   0.16%   0.00%  max 112  mean 9.4
+   S android16 screen  vs android37 bitmap   28.41%   0.03%   0.00%  max  90  mean 8.9
+   S android16 screen  vs android37 screen   28.43%   0.03%   0.00%  max  90  mean 9.0
+   S android16 screen  vs chrome             39.50%  16.34%   0.00%  max 120  mean 23.9
+   S android16 screen  vs firefox            33.97%   4.37%   0.00%  max 107  mean 15.9
+   S android16 screen  vs webkit             11.00%   0.09%   0.00%  max  88  mean 5.3
+   S android37 bitmap  vs android37 screen    0.00%   0.00%   0.00%  max   0  mean 0.0
+   S android37 bitmap  vs chrome             33.98%   5.41%   0.00%  max  93  mean 16.3
+   S android37 bitmap  vs firefox            22.25%   0.00%   0.00%  max  63  mean 8.4
+   S android37 bitmap  vs webkit             24.38%   0.12%   0.00%  max 112  mean 9.2
+   S android37 screen  vs chrome             34.00%   5.41%   0.00%  max  93  mean 16.3
+   S android37 screen  vs firefox            22.27%   0.00%   0.00%  max  63  mean 8.4
+   S android37 screen  vs webkit             24.40%   0.12%   0.00%  max 112  mean 9.3
+   S chrome            vs firefox            22.49%   5.56%   0.16%  max 130  mean 12.4
+   S chrome            vs webkit             39.48%  15.90%   0.16%  max 130  mean 23.9
+   S firefox           vs webkit             34.28%   0.00%   0.00%  max  54  mean 14.8
+   C android16 bitmap  vs android16 screen   36.47%   1.99%   0.00%  max 146  mean 14.9
+   C android16 bitmap  vs android37 bitmap   10.22%   0.01%   0.00%  max  73  mean 4.5
+   C android16 bitmap  vs android37 screen   30.09%  19.40%   9.54%  max 255  mean 32.1
+   C android16 bitmap  vs chrome             13.09%   0.47%   0.00%  max 110  mean 5.7
+   C android16 bitmap  vs firefox            10.24%   0.01%   0.00%  max  73  mean 4.5
+   C android16 bitmap  vs webkit             10.22%   0.01%   0.00%  max  73  mean 4.5
+   C android16 screen  vs android37 bitmap   35.81%   1.55%   0.00%  max 116  mean 14.9
+   C android16 screen  vs android37 screen   49.03%  23.84%   9.31%  max 234  mean 38.7
+   C android16 screen  vs chrome             35.30%   2.62%   0.01%  max 146  mean 15.6
+   C android16 screen  vs firefox            35.75%   1.57%   0.00%  max 118  mean 14.9
+   C android16 screen  vs webkit             35.81%   1.55%   0.00%  max 116  mean 14.9
+   C android37 bitmap  vs android37 screen   32.18%  19.12%   9.73%  max 246  mean 31.8
+   C android37 bitmap  vs chrome             15.29%   0.42%   0.00%  max 115  mean 6.2
+   C android37 bitmap  vs firefox             0.04%   0.00%   0.00%  max  63  mean 0.2
+   C android37 bitmap  vs webkit              0.00%   0.00%   0.00%  max   0  mean 0.0
+   C android37 screen  vs chrome             32.51%  19.85%   8.14%  max 255  mean 32.8
+   C android37 screen  vs firefox            32.17%  19.18%   9.79%  max 246  mean 31.8
+   C android37 screen  vs webkit             32.18%  19.12%   9.73%  max 246  mean 31.8
+   C chrome            vs firefox            15.30%   0.43%   0.00%  max 116  mean 6.2
+   C chrome            vs webkit             15.29%   0.42%   0.00%  max 115  mean 6.2
+   C firefox           vs webkit              0.04%   0.00%   0.00%  max  63  mean 0.2
+
+6. How heavy the thin clock digits come out: brightness sum / true outline area (1.00 = exact)
+   B scale 0.8: android16 bitmap 1.03, android16 screen 1.00, android37 bitmap 1.03, android37 screen 1.03, chrome 1.09, firefox 1.05, webkit 1.00
+   B scale 1.0: android16 bitmap 1.03, android16 screen 1.00, android37 bitmap 1.03, android37 screen 1.03, chrome 1.07, firefox 1.04, webkit 1.00
+   B scale 1.5: android16 bitmap 1.02, android16 screen 1.00, android37 bitmap 1.01, android37 screen 1.04, chrome 1.01, firefox 1.03, webkit 1.00
+   S scale 0.8: android16 bitmap 1.03, android16 screen 1.00, android37 bitmap 1.03, android37 screen 1.03, chrome 1.09, firefox 1.05, webkit 1.00
+   S scale 1.0: android16 bitmap 1.03, android16 screen 1.00, android37 bitmap 1.03, android37 screen 1.03, chrome 1.07, firefox 1.04, webkit 1.00
+   S scale 1.5: android16 bitmap 1.01, android16 screen 1.00, android37 bitmap 1.01, android37 screen 1.04, chrome 1.01, firefox 1.02, webkit 1.00
+   C scale 0.8: android16 bitmap 0.99, android16 screen 0.99, android37 bitmap 0.99, android37 screen 1.00, chrome 0.99, firefox 0.99, webkit 0.99
+   C scale 1.0: android16 bitmap 0.99, android16 screen 0.99, android37 bitmap 0.99, android37 screen 0.98, chrome 0.99, firefox 0.99, webkit 0.99
+   C scale 1.5: android16 bitmap 0.99, android16 screen 0.99, android37 bitmap 0.99, android37 screen 1.01, chrome 0.99, firefox 0.99, webkit 0.99
+
+7. Coloured (LCD) edge smoothing found: android16 bitmap: no, android16 screen: no, android37 bitmap: no, android37 screen: no, chrome: no, firefox: no, webkit: no
+   No edge smoothing at all: candidate C on android37 screen

@@ -1,0 +1,3 @@
+engine + kotlinx.serialization JSON, minified: raw 217800, gzip 68159, brotli 56768
+F500: values 3984 / 3984; hand-written 0.624 ms, kotlinx 0.547 ms, JSON.parse 0.162 ms
+F2000: values 15696 / 15696; hand-written 2.582 ms, kotlinx 2.382 ms, JSON.parse 0.753 ms

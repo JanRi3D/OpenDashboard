@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenDashboard spike 0.3: text test card</title>
+<style>
+  body { margin: 0; background: #222; color: #ddd; font: 13px/1.4 ui-monospace, Consolas, monospace; }
+  canvas { display: block; }
+  pre { margin: 16px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<pre id="out">drawing…</pre>
+<script type="module">
+  const { start } = await import('./dist/text.js');
+  await start();
+</script>
+</body>
+</html>

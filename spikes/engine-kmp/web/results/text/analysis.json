@@ -1,0 +1,4226 @@
+{
+ "budgetPx": 0.5,
+ "perPlatform": [
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android16 bitmap",
+   "glyphs": 61,
+   "meanDx": 0.0222,
+   "meanDy": -0.4881,
+   "worstDx": 0.2029,
+   "worstDy": 0.7971,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android16 screen",
+   "glyphs": 61,
+   "meanDx": 0.0933,
+   "meanDy": -0.1861,
+   "worstDx": 0.5048,
+   "worstDy": 0.426,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android37 bitmap",
+   "glyphs": 61,
+   "meanDx": 0.0189,
+   "meanDy": -0.1934,
+   "worstDx": 0.1311,
+   "worstDy": 0.4686,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android37 screen",
+   "glyphs": 61,
+   "meanDx": 0.0189,
+   "meanDy": -0.1934,
+   "worstDx": 0.1311,
+   "worstDy": 0.4686,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "chrome",
+   "glyphs": 61,
+   "meanDx": 0.0632,
+   "meanDy": -0.2186,
+   "worstDx": 0.2303,
+   "worstDy": 0.4997,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "firefox",
+   "glyphs": 61,
+   "meanDx": 0.0049,
+   "meanDy": -0.1707,
+   "worstDx": 0.2422,
+   "worstDy": 0.6773,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "webkit",
+   "glyphs": 61,
+   "meanDx": 0.0171,
+   "meanDy": -0.1917,
+   "worstDx": 0.139,
+   "worstDy": 0.4436,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android16 bitmap, Paint untouched",
+   "glyphs": 61,
+   "meanDx": 0.0841,
+   "meanDy": -0.192,
+   "worstDx": 0.5248,
+   "worstDy": 0.4645,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android37 bitmap, Paint untouched",
+   "glyphs": 61,
+   "meanDx": 0.084,
+   "meanDy": -0.1914,
+   "worstDx": 0.5247,
+   "worstDy": 0.4623,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android16 bitmap",
+   "glyphs": 61,
+   "meanDx": 0.0285,
+   "meanDy": -0.0072,
+   "worstDx": 0.1577,
+   "worstDy": 0.1014,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android16 screen",
+   "glyphs": 61,
+   "meanDx": -0.0257,
+   "meanDy": -0.0008,
+   "worstDx": 0.4745,
+   "worstDy": 0.0674,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android37 bitmap",
+   "glyphs": 61,
+   "meanDx": 0.0304,
+   "meanDy": -0.0071,
+   "worstDx": 0.1577,
+   "worstDy": 0.1012,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android37 screen",
+   "glyphs": 61,
+   "meanDx": 0.0304,
+   "meanDy": -0.0071,
+   "worstDx": 0.1577,
+   "worstDy": 0.1012,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "chrome",
+   "glyphs": 61,
+   "meanDx": 0.0616,
+   "meanDy": -0.0014,
+   "worstDx": 0.2826,
+   "worstDy": 0.1284,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "firefox",
+   "glyphs": 61,
+   "meanDx": 0.0205,
+   "meanDy": -0.0119,
+   "worstDx": 0.1929,
+   "worstDy": 0.1787,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "webkit",
+   "glyphs": 61,
+   "meanDx": 0.0194,
+   "meanDy": -0.0058,
+   "worstDx": 0.1773,
+   "worstDy": 0.071,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android16 bitmap, Paint untouched",
+   "glyphs": 61,
+   "meanDx": -0.0348,
+   "meanDy": -0.0085,
+   "worstDx": 0.4975,
+   "worstDy": 0.1014,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android16 screen, Paint untouched",
+   "glyphs": 61,
+   "meanDx": -0.0257,
+   "meanDy": -0.0008,
+   "worstDx": 0.4745,
+   "worstDy": 0.0674,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android16 screen, software layer",
+   "glyphs": 61,
+   "meanDx": 0.0364,
+   "meanDy": -0.0061,
+   "worstDx": 0.164,
+   "worstDy": 0.1015,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android37 bitmap, Paint untouched",
+   "glyphs": 61,
+   "meanDx": -0.0346,
+   "meanDy": -0.0086,
+   "worstDx": 0.4986,
+   "worstDy": 0.1012,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android37 screen, Paint untouched",
+   "glyphs": 61,
+   "meanDx": -0.0346,
+   "meanDy": -0.0086,
+   "worstDx": 0.4986,
+   "worstDy": 0.1012,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android37 screen, software layer",
+   "glyphs": 61,
+   "meanDx": 0.0304,
+   "meanDy": -0.0071,
+   "worstDx": 0.1577,
+   "worstDy": 0.1012,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android16 bitmap",
+   "glyphs": 61,
+   "meanDx": 0.0065,
+   "meanDy": 0.0013,
+   "worstDx": 0.1997,
+   "worstDy": 0.0778,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android16 screen",
+   "glyphs": 61,
+   "meanDx": 0.0058,
+   "meanDy": 0.0047,
+   "worstDx": 0.5596,
+   "worstDy": 0.0288,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android37 bitmap",
+   "glyphs": 61,
+   "meanDx": 0.0018,
+   "meanDy": 0.0015,
+   "worstDx": 0.1995,
+   "worstDy": 0.0784,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android37 screen",
+   "glyphs": 60,
+   "meanDx": 0.0091,
+   "meanDy": -0.0017,
+   "worstDx": 0.1995,
+   "worstDy": 0.0999,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "chrome",
+   "glyphs": 61,
+   "meanDx": 0.0293,
+   "meanDy": 0.0031,
+   "worstDx": 0.2941,
+   "worstDy": 0.13,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "firefox",
+   "glyphs": 61,
+   "meanDx": -0.0083,
+   "meanDy": 0.0002,
+   "worstDx": 0.2897,
+   "worstDy": 0.181,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "webkit",
+   "glyphs": 61,
+   "meanDx": -0.0033,
+   "meanDy": 0.0002,
+   "worstDx": 0.1785,
+   "worstDy": 0.0935,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android16 bitmap, Paint untouched",
+   "glyphs": 61,
+   "meanDx": -0.0016,
+   "meanDy": 0.0015,
+   "worstDx": 0.5737,
+   "worstDy": 0.0755,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android16 screen, Paint untouched",
+   "glyphs": 61,
+   "meanDx": 0.0058,
+   "meanDy": 0.0047,
+   "worstDx": 0.5596,
+   "worstDy": 0.0288,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android16 screen, software layer",
+   "glyphs": 61,
+   "meanDx": 0.0141,
+   "meanDy": 0.0021,
+   "worstDx": 0.1907,
+   "worstDy": 0.0816,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android37 bitmap, Paint untouched",
+   "glyphs": 61,
+   "meanDx": -0.0015,
+   "meanDy": 0.0018,
+   "worstDx": 0.5738,
+   "worstDy": 0.0762,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android37 screen, Paint untouched",
+   "glyphs": 60,
+   "meanDx": 0.0024,
+   "meanDy": -0.0015,
+   "worstDx": 0.5738,
+   "worstDy": 0.0999,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android37 screen, software layer",
+   "glyphs": 60,
+   "meanDx": 0.0025,
+   "meanDy": 0.0008,
+   "worstDx": 0.1995,
+   "worstDy": 0.0784,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "android16 bitmap",
+   "glyphs": 61,
+   "meanDx": -0.0034,
+   "meanDy": -0.0011,
+   "worstDx": 0.0614,
+   "worstDy": 0.0873,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "android16 screen",
+   "glyphs": 61,
+   "meanDx": 0.0063,
+   "meanDy": 0.007,
+   "worstDx": 0.0847,
+   "worstDy": 0.035,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "android37 bitmap",
+   "glyphs": 61,
+   "meanDx": -0.0064,
+   "meanDy": -0.0009,
+   "worstDx": 0.0398,
+   "worstDy": 0.0872,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "android37 screen",
+   "glyphs": 61,
+   "meanDx": -0.0064,
+   "meanDy": -0.0009,
+   "worstDx": 0.0398,
+   "worstDy": 0.0872,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "chrome",
+   "glyphs": 61,
+   "meanDx": 0.0057,
+   "meanDy": -0.0243,
+   "worstDx": 0.1,
+   "worstDy": 0.0954,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "firefox",
+   "glyphs": 61,
+   "meanDx": -0.0291,
+   "meanDy": 0.0196,
+   "worstDx": 0.1987,
+   "worstDy": 0.2988,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "webkit",
+   "glyphs": 61,
+   "meanDx": -0.0008,
+   "meanDy": -0.0002,
+   "worstDx": 0.0526,
+   "worstDy": 0.0678,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "android16 bitmap",
+   "glyphs": 61,
+   "meanDx": -0.0039,
+   "meanDy": -0.0089,
+   "worstDx": 0.0616,
+   "worstDy": 0.1014,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "android16 screen",
+   "glyphs": 61,
+   "meanDx": 0.0056,
+   "meanDy": -0.0009,
+   "worstDx": 0.0555,
+   "worstDy": 0.0675,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "android37 bitmap",
+   "glyphs": 61,
+   "meanDx": -0.0022,
+   "meanDy": -0.0087,
+   "worstDx": 0.0556,
+   "worstDy": 0.1012,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "android37 screen",
+   "glyphs": 61,
+   "meanDx": -0.0022,
+   "meanDy": -0.0087,
+   "worstDx": 0.0556,
+   "worstDy": 0.1012,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "chrome",
+   "glyphs": 61,
+   "meanDx": -0.0131,
+   "meanDy": -0.0034,
+   "worstDx": 0.1322,
+   "worstDy": 0.1328,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "firefox",
+   "glyphs": 61,
+   "meanDx": -0.0134,
+   "meanDy": -0.0135,
+   "worstDx": 0.148,
+   "worstDy": 0.1825,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "webkit",
+   "glyphs": 61,
+   "meanDx": -0.0113,
+   "meanDy": -0.0064,
+   "worstDx": 0.0789,
+   "worstDy": 0.059,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "android16 bitmap",
+   "glyphs": 61,
+   "meanDx": 0.0042,
+   "meanDy": 0.0015,
+   "worstDx": 0.0955,
+   "worstDy": 0.0755,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "android16 screen",
+   "glyphs": 61,
+   "meanDx": 0.0112,
+   "meanDy": 0.0047,
+   "worstDx": 0.086,
+   "worstDy": 0.0284,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "android37 bitmap",
+   "glyphs": 61,
+   "meanDx": -0.0004,
+   "meanDy": 0.0017,
+   "worstDx": 0.0293,
+   "worstDy": 0.0761,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "android37 screen",
+   "glyphs": 60,
+   "meanDx": 0.0042,
+   "meanDy": -0.0018,
+   "worstDx": 0.1051,
+   "worstDy": 0.1031,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "chrome",
+   "glyphs": 61,
+   "meanDx": 0.0038,
+   "meanDy": 0.0029,
+   "worstDx": 0.0488,
+   "worstDy": 0.1229,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "firefox",
+   "glyphs": 61,
+   "meanDx": -0.0041,
+   "meanDy": -0.0004,
+   "worstDx": 0.1417,
+   "worstDy": 0.1753,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "webkit",
+   "glyphs": 61,
+   "meanDx": -0.0063,
+   "meanDy": -0.0003,
+   "worstDx": 0.0938,
+   "worstDy": 0.0938,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "android16 bitmap",
+   "glyphs": 74,
+   "meanDx": -0.0016,
+   "meanDy": -0.0028,
+   "worstDx": 0.0741,
+   "worstDy": 0.0753,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "android16 screen",
+   "glyphs": 74,
+   "meanDx": 0.0059,
+   "meanDy": -0.0098,
+   "worstDx": 0.1727,
+   "worstDy": 0.1055,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "android37 bitmap",
+   "glyphs": 74,
+   "meanDx": -0.0045,
+   "meanDy": 0.001,
+   "worstDx": 0.0616,
+   "worstDy": 0.0704,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "android37 screen",
+   "glyphs": 74,
+   "meanDx": -0.2374,
+   "meanDy": -0.256,
+   "worstDx": 0.5623,
+   "worstDy": 0.7105,
+   "edgeSmoothing": false
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "chrome",
+   "glyphs": 74,
+   "meanDx": 0.004,
+   "meanDy": -0.0037,
+   "worstDx": 0.1163,
+   "worstDy": 0.097,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "firefox",
+   "glyphs": 74,
+   "meanDx": -0.0025,
+   "meanDy": 0.0033,
+   "worstDx": 0.0602,
+   "worstDy": 0.0694,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "webkit",
+   "glyphs": 74,
+   "meanDx": -0.0045,
+   "meanDy": 0.0007,
+   "worstDx": 0.0616,
+   "worstDy": 0.0704,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "android16 bitmap",
+   "glyphs": 74,
+   "meanDx": -0.0064,
+   "meanDy": -0.0048,
+   "worstDx": 0.1076,
+   "worstDy": 0.0756,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "android16 screen",
+   "glyphs": 74,
+   "meanDx": -0.0009,
+   "meanDy": -0.0018,
+   "worstDx": 0.1231,
+   "worstDy": 0.0745,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "android37 bitmap",
+   "glyphs": 74,
+   "meanDx": -0.0038,
+   "meanDy": -0.0075,
+   "worstDx": 0.0716,
+   "worstDy": 0.0675,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "android37 screen",
+   "glyphs": 72,
+   "meanDx": -0.2384,
+   "meanDy": -0.2207,
+   "worstDx": 0.6212,
+   "worstDy": 0.696,
+   "edgeSmoothing": false
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "chrome",
+   "glyphs": 74,
+   "meanDx": -0.0035,
+   "meanDy": -0.014,
+   "worstDx": 0.1209,
+   "worstDy": 0.1221,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "firefox",
+   "glyphs": 74,
+   "meanDx": -0.0016,
+   "meanDy": -0.0073,
+   "worstDx": 0.0697,
+   "worstDy": 0.0699,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "webkit",
+   "glyphs": 74,
+   "meanDx": -0.0038,
+   "meanDy": -0.0075,
+   "worstDx": 0.0716,
+   "worstDy": 0.0675,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android16 bitmap",
+   "glyphs": 74,
+   "meanDx": -0.0047,
+   "meanDy": 0.0056,
+   "worstDx": 0.0829,
+   "worstDy": 0.0829,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android16 screen",
+   "glyphs": 74,
+   "meanDx": 0.0059,
+   "meanDy": -0.0023,
+   "worstDx": 0.1835,
+   "worstDy": 0.1185,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android37 bitmap",
+   "glyphs": 74,
+   "meanDx": -0.0044,
+   "meanDy": 0.0097,
+   "worstDx": 0.0591,
+   "worstDy": 0.0976,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android37 screen",
+   "glyphs": 62,
+   "meanDx": -0.2189,
+   "meanDy": -0.1678,
+   "worstDx": 0.5342,
+   "worstDy": 0.354,
+   "edgeSmoothing": false
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "chrome",
+   "glyphs": 74,
+   "meanDx": -0.0024,
+   "meanDy": 0.0044,
+   "worstDx": 0.1033,
+   "worstDy": 0.0942,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "firefox",
+   "glyphs": 74,
+   "meanDx": -0.002,
+   "meanDy": 0.0109,
+   "worstDx": 0.0532,
+   "worstDy": 0.0976,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "webkit",
+   "glyphs": 74,
+   "meanDx": -0.0044,
+   "meanDy": 0.0097,
+   "worstDx": 0.0591,
+   "worstDy": 0.0976,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android16 screen, software layer",
+   "glyphs": 74,
+   "meanDx": 0.003,
+   "meanDy": 0.0063,
+   "worstDx": 0.087,
+   "worstDy": 0.0842,
+   "edgeSmoothing": true
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android37 screen, software layer",
+   "glyphs": 62,
+   "meanDx": -0.0028,
+   "meanDy": 0.0122,
+   "worstDx": 0.0555,
+   "worstDy": 0.0976,
+   "edgeSmoothing": true
+  }
+ ],
+ "budget": [
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "clock",
+   "glyphs": 10,
+   "worstX": 0.5779,
+   "worstY": 1.3027,
+   "withinBudget": false,
+   "pairX": "'4' android16 screen / chrome",
+   "pairY": "'7' android16 bitmap / firefox"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "reading",
+   "glyphs": 8,
+   "worstX": 0.6713,
+   "worstY": 1.2926,
+   "withinBudget": false,
+   "pairX": "'7' firefox / android16 screen",
+   "pairY": "'4' android16 bitmap / firefox"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.5074,
+   "worstY": 0.0937,
+   "withinBudget": false,
+   "pairX": "'G' webkit / android16 screen",
+   "pairY": "'L' firefox / android16 screen"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.5318,
+   "worstY": 0.1566,
+   "withinBudget": false,
+   "pairX": "'g' webkit / android16 screen",
+   "pairY": "'i' firefox / android16 screen"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "clock",
+   "glyphs": 10,
+   "worstX": 0.3552,
+   "worstY": 0.1139,
+   "withinBudget": true,
+   "pairX": "'4' android16 screen / chrome",
+   "pairY": "'1' android16 bitmap / chrome"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "reading",
+   "glyphs": 8,
+   "worstX": 0.5673,
+   "worstY": 0.1852,
+   "withinBudget": false,
+   "pairX": "'1' android16 screen / firefox",
+   "pairY": "'7' android16 screen / firefox"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.6423,
+   "worstY": 0.1206,
+   "withinBudget": false,
+   "pairX": "'N' android16 screen / chrome",
+   "pairY": "'N' webkit / chrome"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.5446,
+   "worstY": 0.1101,
+   "withinBudget": false,
+   "pairX": "'i' android16 screen / chrome",
+   "pairY": "'i' firefox / android16 screen"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "clock",
+   "glyphs": 10,
+   "worstX": 0.5393,
+   "worstY": 0.1296,
+   "withinBudget": false,
+   "pairX": "'1' android16 screen / chrome",
+   "pairY": "'4' firefox / android16 screen"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "reading",
+   "glyphs": 8,
+   "worstX": 0.5282,
+   "worstY": 0.1523,
+   "withinBudget": false,
+   "pairX": "'4' chrome / android16 screen",
+   "pairY": "'7' android16 screen / firefox"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.5633,
+   "worstY": 0.1457,
+   "withinBudget": false,
+   "pairX": "'U' chrome / android16 screen",
+   "pairY": "'L' firefox / android16 screen"
+  },
+  {
+   "candidate": "B",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.7161,
+   "worstY": 0.087,
+   "withinBudget": false,
+   "pairX": "'r' firefox / android16 screen",
+   "pairY": "'Z' firefox / chrome"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "clock",
+   "glyphs": 10,
+   "worstX": 0.219,
+   "worstY": 0.3413,
+   "withinBudget": true,
+   "pairX": "'7' firefox / chrome",
+   "pairY": "'7' chrome / firefox"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "reading",
+   "glyphs": 8,
+   "worstX": 0.1953,
+   "worstY": 0.3414,
+   "withinBudget": true,
+   "pairX": "'4' firefox / webkit",
+   "pairY": "'4' webkit / firefox"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.0889,
+   "worstY": 0.0987,
+   "withinBudget": true,
+   "pairX": "'L' firefox / chrome",
+   "pairY": "'L' firefox / android16 screen"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.1042,
+   "worstY": 0.1625,
+   "withinBudget": true,
+   "pairX": "'\u00e9' chrome / android16 screen",
+   "pairY": "'i' firefox / android16 screen"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "clock",
+   "glyphs": 10,
+   "worstX": 0.1787,
+   "worstY": 0.1139,
+   "withinBudget": true,
+   "pairX": "'1' webkit / chrome",
+   "pairY": "'1' android16 bitmap / chrome"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "reading",
+   "glyphs": 8,
+   "worstX": 0.1551,
+   "worstY": 0.189,
+   "withinBudget": true,
+   "pairX": "'1' firefox / android16 screen",
+   "pairY": "'7' android16 screen / firefox"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.1011,
+   "worstY": 0.0902,
+   "withinBudget": true,
+   "pairX": "'E' chrome / android16 screen",
+   "pairY": "'L' android37 bitmap / firefox"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.1145,
+   "worstY": 0.1057,
+   "withinBudget": true,
+   "pairX": "'i' firefox / android16 screen",
+   "pairY": "'i' firefox / android16 screen"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "clock",
+   "glyphs": 10,
+   "worstX": 0.105,
+   "worstY": 0.1233,
+   "withinBudget": true,
+   "pairX": "'4' android37 bitmap / android37 screen",
+   "pairY": "'4' firefox / android16 screen"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "reading",
+   "glyphs": 8,
+   "worstX": 0.0757,
+   "worstY": 0.1469,
+   "withinBudget": true,
+   "pairX": "'4' android16 screen / firefox",
+   "pairY": "'7' android16 screen / firefox"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.0554,
+   "worstY": 0.1444,
+   "withinBudget": true,
+   "pairX": "'U' android16 screen / firefox",
+   "pairY": "'L' firefox / android16 screen"
+  },
+  {
+   "candidate": "S",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.1537,
+   "worstY": 0.087,
+   "withinBudget": true,
+   "pairX": "'f' firefox / android16 screen",
+   "pairY": "'Z' firefox / chrome"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "clock",
+   "glyphs": 15,
+   "worstX": 0.4413,
+   "worstY": 0.6836,
+   "withinBudget": false,
+   "pairX": "'1' android37 screen / android16 screen",
+   "pairY": "'1' android37 screen / android16 screen"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "reading",
+   "glyphs": 16,
+   "worstX": 0.4044,
+   "worstY": 0.666,
+   "withinBudget": false,
+   "pairX": "'7' android37 screen / android16 bitmap",
+   "pairY": "'1' android37 screen / android16 screen"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.4522,
+   "worstY": 0.6027,
+   "withinBudget": false,
+   "pairX": "'L' android37 screen / firefox",
+   "pairY": "'L' android37 screen / chrome"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 0.8,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.6166,
+   "worstY": 0.4525,
+   "withinBudget": false,
+   "pairX": "':' android37 screen / chrome",
+   "pairY": "',' android37 screen / chrome"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "clock",
+   "glyphs": 15,
+   "worstX": 0.4417,
+   "worstY": 0.7008,
+   "withinBudget": false,
+   "pairX": "'1' android37 screen / chrome",
+   "pairY": "'7' android37 screen / android16 bitmap"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "reading",
+   "glyphs": 16,
+   "worstX": 0.4607,
+   "worstY": 0.4136,
+   "withinBudget": true,
+   "pairX": "'4' android37 screen / android16 screen",
+   "pairY": "'.' android37 screen / android16 bitmap"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.6183,
+   "worstY": 0.2259,
+   "withinBudget": false,
+   "pairX": "'F' android37 screen / firefox",
+   "pairY": "'G' android37 screen / android16 screen"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 1.0,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.5924,
+   "worstY": 0.5718,
+   "withinBudget": false,
+   "pairX": "'r' android37 screen / android16 screen",
+   "pairY": "'g' android37 screen / android16 bitmap"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "clock",
+   "glyphs": 15,
+   "worstX": 0.5143,
+   "worstY": 0.3614,
+   "withinBudget": false,
+   "pairX": "'1' android37 screen / android16 screen",
+   "pairY": "':' android37 screen / chrome"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "reading",
+   "glyphs": 16,
+   "worstX": 0.3961,
+   "worstY": 0.3649,
+   "withinBudget": true,
+   "pairX": "'1' android37 screen / android16 bitmap",
+   "pairY": "'8' android37 screen / android37 bitmap"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.4392,
+   "worstY": 0.2179,
+   "withinBudget": true,
+   "pairX": "'U' android37 screen / android16 screen",
+   "pairY": "'E' android37 screen / android16 screen"
+  },
+  {
+   "candidate": "C",
+   "platforms": "all platforms",
+   "scale": 1.5,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.5432,
+   "worstY": 0.3903,
+   "withinBudget": false,
+   "pairX": "'d' android37 screen / firefox",
+   "pairY": "':' android37 screen / firefox"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 0.8,
+   "style": "clock",
+   "glyphs": 15,
+   "worstX": 0.1888,
+   "worstY": 0.0712,
+   "withinBudget": true,
+   "pairX": "'1' android16 bitmap / android16 screen",
+   "pairY": "':' android16 screen / android16 bitmap"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 0.8,
+   "style": "reading",
+   "glyphs": 16,
+   "worstX": 0.1048,
+   "worstY": 0.1082,
+   "withinBudget": true,
+   "pairX": "'4' android16 screen / chrome",
+   "pairY": "'7' firefox / android16 screen"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 0.8,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.1283,
+   "worstY": 0.1406,
+   "withinBudget": true,
+   "pairX": "'E' android16 screen / android16 bitmap",
+   "pairY": "'L' android16 screen / chrome"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 0.8,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.1155,
+   "worstY": 0.1171,
+   "withinBudget": true,
+   "pairX": "'c' android16 screen / chrome",
+   "pairY": "',' android16 bitmap / chrome"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 1.0,
+   "style": "clock",
+   "glyphs": 15,
+   "worstX": 0.1123,
+   "worstY": 0.0863,
+   "withinBudget": true,
+   "pairX": "'1' android16 screen / chrome",
+   "pairY": "'2' android16 screen / chrome"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 1.0,
+   "style": "reading",
+   "glyphs": 16,
+   "worstX": 0.1403,
+   "worstY": 0.1179,
+   "withinBudget": true,
+   "pairX": "'4' android16 bitmap / android16 screen",
+   "pairY": "'1' android16 bitmap / android16 screen"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 1.0,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.0988,
+   "worstY": 0.0773,
+   "withinBudget": true,
+   "pairX": "'L' android16 screen / chrome",
+   "pairY": "'U' chrome / android16 screen"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 1.0,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.1315,
+   "worstY": 0.1531,
+   "withinBudget": true,
+   "pairX": "',' chrome / android16 screen",
+   "pairY": "'\u00fc' chrome / android16 screen"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 1.5,
+   "style": "clock",
+   "glyphs": 15,
+   "worstX": 0.1851,
+   "worstY": 0.0969,
+   "withinBudget": true,
+   "pairX": "'1' android37 bitmap / android16 screen",
+   "pairY": "'2' android16 screen / chrome"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 1.5,
+   "style": "reading",
+   "glyphs": 16,
+   "worstX": 0.0767,
+   "worstY": 0.0626,
+   "withinBudget": true,
+   "pairX": "'8' chrome / android16 screen",
+   "pairY": "'.' chrome / android37 bitmap"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 1.5,
+   "style": "caption",
+   "glyphs": 9,
+   "worstX": 0.1112,
+   "worstY": 0.0377,
+   "withinBudget": true,
+   "pairX": "'L' android16 screen / android16 bitmap",
+   "pairY": "'N' android37 bitmap / chrome"
+  },
+  {
+   "candidate": "C",
+   "platforms": "without the platforms that drew no edge smoothing",
+   "scale": 1.5,
+   "style": "body",
+   "glyphs": 34,
+   "worstX": 0.1153,
+   "worstY": 0.18,
+   "withinBudget": true,
+   "pairX": "'\u00fc' android37 bitmap / android16 screen",
+   "pairY": "'i' android16 screen / android37 bitmap"
+  }
+ ],
+ "sensitivity": [
+  {
+   "candidate": "B",
+   "platform": "android16 bitmap",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "B",
+   "platform": "android16 screen",
+   "shiftedMin": 0.9994,
+   "shiftedMax": 1.0017,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "B",
+   "platform": "android37 bitmap",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "B",
+   "platform": "android37 screen",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "B",
+   "platform": "chrome",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "B",
+   "platform": "firefox",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "B",
+   "platform": "webkit",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0001,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "S",
+   "platform": "android16 bitmap",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "S",
+   "platform": "android16 screen",
+   "shiftedMin": 0.9995,
+   "shiftedMax": 1.0015,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "S",
+   "platform": "android37 bitmap",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "S",
+   "platform": "android37 screen",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "S",
+   "platform": "chrome",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "S",
+   "platform": "firefox",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "S",
+   "platform": "webkit",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0001,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "C",
+   "platform": "android16 bitmap",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "C",
+   "platform": "android16 screen",
+   "shiftedMin": 0.962,
+   "shiftedMax": 1.0013,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "C",
+   "platform": "android37 bitmap",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "C",
+   "platform": "android37 screen",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "C",
+   "platform": "chrome",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "C",
+   "platform": "firefox",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  },
+  {
+   "candidate": "C",
+   "platform": "webkit",
+   "shiftedMin": 1.0,
+   "shiftedMax": 1.0,
+   "othersMax": 0.0
+  }
+ ],
+ "candidateA": [
+  {
+   "sample": "clock-normal",
+   "rightEnds": {
+    "android16 bitmap": 305,
+    "android16 screen": 305,
+    "android37 bitmap": 288,
+    "android37 screen": 288,
+    "chrome": 288,
+    "firefox": 288,
+    "webkit": 288
+   },
+   "rightSpread": 17
+  },
+  {
+   "sample": "clock-cell",
+   "rightEnds": {
+    "android16 bitmap": 705,
+    "android16 screen": 705,
+    "android37 bitmap": 688,
+    "android37 screen": 688,
+    "chrome": 688,
+    "firefox": 688,
+    "webkit": 688
+   },
+   "rightSpread": 17
+  },
+  {
+   "sample": "clock-tnum",
+   "rightEnds": {
+    "android16 bitmap": 1105,
+    "android16 screen": 1105,
+    "android37 bitmap": 1088,
+    "chrome": 1088,
+    "firefox": 1088,
+    "webkit": 1088
+   },
+   "rightSpread": 17
+  },
+  {
+   "sample": "reading-cell-88",
+   "rightEnds": {
+    "android16 bitmap": 113,
+    "android16 screen": 113,
+    "android37 bitmap": 111,
+    "android37 screen": 111,
+    "chrome": 112,
+    "firefox": 111,
+    "webkit": 111
+   },
+   "rightSpread": 2
+  },
+  {
+   "sample": "reading-tnum-88",
+   "rightEnds": {
+    "android16 bitmap": 713,
+    "android16 screen": 713,
+    "android37 bitmap": 711,
+    "android37 screen": 711,
+    "chrome": 712,
+    "firefox": 711,
+    "webkit": 711
+   },
+   "rightSpread": 2
+  },
+  {
+   "sample": "reading-cell-104",
+   "rightEnds": {
+    "android16 bitmap": 346,
+    "android16 screen": 346,
+    "android37 bitmap": 343,
+    "android37 screen": 343,
+    "chrome": 343,
+    "firefox": 343,
+    "webkit": 343
+   },
+   "rightSpread": 3
+  },
+  {
+   "sample": "reading-tnum-104",
+   "rightEnds": {
+    "android16 bitmap": 946,
+    "android16 screen": 946,
+    "android37 bitmap": 943,
+    "android37 screen": 943,
+    "chrome": 943,
+    "firefox": 943,
+    "webkit": 943
+   },
+   "rightSpread": 3
+  },
+  {
+   "sample": "reading-cell-7.5",
+   "rightEnds": {
+    "android16 bitmap": 515,
+    "android16 screen": 515,
+    "android37 bitmap": 505,
+    "android37 screen": 505,
+    "chrome": 505,
+    "firefox": 505,
+    "webkit": 505
+   },
+   "rightSpread": 10
+  },
+  {
+   "sample": "reading-tnum-7.5",
+   "rightEnds": {
+    "android16 bitmap": 1115,
+    "android16 screen": 1115,
+    "android37 bitmap": 1105,
+    "chrome": 1105,
+    "firefox": 1105,
+    "webkit": 1105
+   },
+   "rightSpread": 10
+  },
+  {
+   "sample": "caption-RANGE",
+   "rightEnds": {
+    "android16 bitmap": 88,
+    "android16 screen": 87,
+    "android37 bitmap": 96,
+    "android37 screen": 96,
+    "chrome": 97,
+    "firefox": 96,
+    "webkit": 96
+   },
+   "rightSpread": 10
+  },
+  {
+   "sample": "caption-FUEL",
+   "rightEnds": {
+    "android16 bitmap": 188,
+    "android16 screen": 188,
+    "android37 bitmap": 195,
+    "android37 screen": 195,
+    "chrome": 196,
+    "firefox": 195,
+    "webkit": 195
+   },
+   "rightSpread": 8
+  },
+  {
+   "sample": "body",
+   "rightEnds": {
+    "android16 bitmap": 692,
+    "android16 screen": 692,
+    "android37 bitmap": 688,
+    "android37 screen": 688,
+    "chrome": 688,
+    "firefox": 688,
+    "webkit": 688
+   },
+   "rightSpread": 4
+  }
+ ],
+ "pixels": [
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "android16 screen",
+   "over16": 51.71,
+   "over64": 25.59,
+   "over128": 11.99,
+   "max": 255,
+   "mean": 45.45
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "android37 bitmap",
+   "over16": 28.38,
+   "over64": 19.44,
+   "over128": 10.38,
+   "max": 255,
+   "mean": 32.19
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "android37 screen",
+   "over16": 28.38,
+   "over64": 19.44,
+   "over128": 10.38,
+   "max": 255,
+   "mean": 32.19
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "chrome",
+   "over16": 49.83,
+   "over64": 22.91,
+   "over128": 9.97,
+   "max": 255,
+   "mean": 41.61
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "firefox",
+   "over16": 45.4,
+   "over64": 21.72,
+   "over128": 11.66,
+   "max": 255,
+   "mean": 41.41
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "webkit",
+   "over16": 45.3,
+   "over64": 18.39,
+   "over128": 10.43,
+   "max": 255,
+   "mean": 39.05
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "android37 bitmap",
+   "over16": 42.96,
+   "over64": 13.68,
+   "over128": 2.06,
+   "max": 207,
+   "mean": 24.25
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "android37 screen",
+   "over16": 42.96,
+   "over64": 13.68,
+   "over128": 2.06,
+   "max": 207,
+   "mean": 24.25
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "chrome",
+   "over16": 48.5,
+   "over64": 20.1,
+   "over128": 4.79,
+   "max": 192,
+   "mean": 32.44
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "firefox",
+   "over16": 45.79,
+   "over64": 18.26,
+   "over128": 2.97,
+   "max": 205,
+   "mean": 30.26
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "webkit",
+   "over16": 36.37,
+   "over64": 12.14,
+   "over128": 1.51,
+   "max": 180,
+   "mean": 23.24
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "android37 screen",
+   "over16": 0.0,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 0,
+   "mean": 0.0
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "chrome",
+   "over16": 39.52,
+   "over64": 7.39,
+   "over128": 0.0,
+   "max": 125,
+   "mean": 19.09
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "firefox",
+   "over16": 29.81,
+   "over64": 2.57,
+   "over128": 0.0,
+   "max": 118,
+   "mean": 12.64
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "webkit",
+   "over16": 31.44,
+   "over64": 0.27,
+   "over128": 0.0,
+   "max": 95,
+   "mean": 11.35
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android37 screen",
+   "b": "chrome",
+   "over16": 39.52,
+   "over64": 7.39,
+   "over128": 0.0,
+   "max": 125,
+   "mean": 19.09
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android37 screen",
+   "b": "firefox",
+   "over16": 29.81,
+   "over64": 2.57,
+   "over128": 0.0,
+   "max": 118,
+   "mean": 12.64
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "android37 screen",
+   "b": "webkit",
+   "over16": 31.44,
+   "over64": 0.27,
+   "over128": 0.0,
+   "max": 95,
+   "mean": 11.35
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "chrome",
+   "b": "firefox",
+   "over16": 33.1,
+   "over64": 9.7,
+   "over128": 0.44,
+   "max": 157,
+   "mean": 18.23
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "chrome",
+   "b": "webkit",
+   "over16": 46.95,
+   "over64": 19.85,
+   "over128": 0.33,
+   "max": 130,
+   "mean": 28.33
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "a": "firefox",
+   "b": "webkit",
+   "over16": 40.39,
+   "over64": 5.01,
+   "over128": 0.05,
+   "max": 161,
+   "mean": 20.34
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "android16 screen",
+   "over16": 35.21,
+   "over64": 8.64,
+   "over128": 0.89,
+   "max": 160,
+   "mean": 17.97
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "android37 bitmap",
+   "over16": 0.17,
+   "over64": 0.03,
+   "over128": 0.0,
+   "max": 69,
+   "mean": 0.26
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "android37 screen",
+   "over16": 0.17,
+   "over64": 0.03,
+   "over128": 0.0,
+   "max": 69,
+   "mean": 0.26
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "chrome",
+   "over16": 33.1,
+   "over64": 6.4,
+   "over128": 0.15,
+   "max": 130,
+   "mean": 16.65
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "firefox",
+   "over16": 21.13,
+   "over64": 0.05,
+   "over128": 0.0,
+   "max": 94,
+   "mean": 8.18
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "webkit",
+   "over16": 24.34,
+   "over64": 0.18,
+   "over128": 0.0,
+   "max": 112,
+   "mean": 9.44
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "android37 bitmap",
+   "over16": 35.25,
+   "over64": 8.59,
+   "over128": 0.9,
+   "max": 160,
+   "mean": 17.9
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "android37 screen",
+   "over16": 35.27,
+   "over64": 8.59,
+   "over128": 0.9,
+   "max": 160,
+   "mean": 17.92
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "chrome",
+   "over16": 39.04,
+   "over64": 15.92,
+   "over128": 2.68,
+   "max": 190,
+   "mean": 26.32
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "firefox",
+   "over16": 34.82,
+   "over64": 12.23,
+   "over128": 1.21,
+   "max": 174,
+   "mean": 21.52
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "webkit",
+   "over16": 30.5,
+   "over64": 7.04,
+   "over128": 0.27,
+   "max": 188,
+   "mean": 16.93
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "android37 screen",
+   "over16": 0.0,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 0,
+   "mean": 0.0
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "chrome",
+   "over16": 33.22,
+   "over64": 6.42,
+   "over128": 0.15,
+   "max": 130,
+   "mean": 16.75
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "firefox",
+   "over16": 21.32,
+   "over64": 0.02,
+   "over128": 0.0,
+   "max": 70,
+   "mean": 8.24
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "webkit",
+   "over16": 24.06,
+   "over64": 0.14,
+   "over128": 0.0,
+   "max": 112,
+   "mean": 9.26
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android37 screen",
+   "b": "chrome",
+   "over16": 33.24,
+   "over64": 6.43,
+   "over128": 0.15,
+   "max": 130,
+   "mean": 16.76
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android37 screen",
+   "b": "firefox",
+   "over16": 21.33,
+   "over64": 0.02,
+   "over128": 0.0,
+   "max": 70,
+   "mean": 8.25
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "android37 screen",
+   "b": "webkit",
+   "over16": 24.08,
+   "over64": 0.14,
+   "over128": 0.0,
+   "max": 112,
+   "mean": 9.27
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "chrome",
+   "b": "firefox",
+   "over16": 23.98,
+   "over64": 6.09,
+   "over128": 0.66,
+   "max": 131,
+   "mean": 13.45
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "chrome",
+   "b": "webkit",
+   "over16": 38.95,
+   "over64": 16.42,
+   "over128": 0.68,
+   "max": 139,
+   "mean": 24.31
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "a": "firefox",
+   "b": "webkit",
+   "over16": 32.95,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 54,
+   "mean": 14.35
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "android16 screen",
+   "over16": 25.49,
+   "over64": 8.08,
+   "over128": 1.0,
+   "max": 180,
+   "mean": 14.36
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "android37 bitmap",
+   "over16": 0.45,
+   "over64": 0.19,
+   "over128": 0.02,
+   "max": 134,
+   "mean": 0.41
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "android37 screen",
+   "over16": 5.59,
+   "over64": 0.95,
+   "over128": 0.06,
+   "max": 173,
+   "mean": 2.85
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "chrome",
+   "over16": 23.38,
+   "over64": 3.85,
+   "over128": 0.05,
+   "max": 170,
+   "mean": 11.23
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "firefox",
+   "over16": 16.32,
+   "over64": 0.2,
+   "over128": 0.03,
+   "max": 159,
+   "mean": 6.43
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "webkit",
+   "over16": 17.99,
+   "over64": 0.24,
+   "over128": 0.02,
+   "max": 146,
+   "mean": 6.91
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "android37 bitmap",
+   "over16": 25.51,
+   "over64": 8.17,
+   "over128": 0.81,
+   "max": 206,
+   "mean": 14.49
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "android37 screen",
+   "over16": 28.33,
+   "over64": 8.84,
+   "over128": 1.3,
+   "max": 216,
+   "mean": 15.93
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "chrome",
+   "over16": 29.48,
+   "over64": 10.84,
+   "over128": 1.89,
+   "max": 227,
+   "mean": 18.96
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "firefox",
+   "over16": 25.95,
+   "over64": 9.97,
+   "over128": 1.74,
+   "max": 217,
+   "mean": 16.95
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "webkit",
+   "over16": 22.44,
+   "over64": 7.62,
+   "over128": 0.8,
+   "max": 218,
+   "mean": 14.16
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "android37 screen",
+   "over16": 5.16,
+   "over64": 0.75,
+   "over128": 0.04,
+   "max": 173,
+   "mean": 2.48
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "chrome",
+   "over16": 23.38,
+   "over64": 3.89,
+   "over128": 0.0,
+   "max": 115,
+   "mean": 11.17
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "firefox",
+   "over16": 16.28,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 69,
+   "mean": 6.29
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "webkit",
+   "over16": 17.57,
+   "over64": 0.04,
+   "over128": 0.0,
+   "max": 102,
+   "mean": 6.6
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android37 screen",
+   "b": "chrome",
+   "over16": 26.48,
+   "over64": 3.67,
+   "over128": 0.0,
+   "max": 120,
+   "mean": 12.08
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android37 screen",
+   "b": "firefox",
+   "over16": 17.53,
+   "over64": 0.8,
+   "over128": 0.04,
+   "max": 174,
+   "mean": 7.4
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "android37 screen",
+   "b": "webkit",
+   "over16": 20.59,
+   "over64": 1.2,
+   "over128": 0.04,
+   "max": 183,
+   "mean": 8.56
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "chrome",
+   "b": "firefox",
+   "over16": 20.57,
+   "over64": 3.82,
+   "over128": 0.41,
+   "max": 136,
+   "mean": 10.58
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "chrome",
+   "b": "webkit",
+   "over16": 27.04,
+   "over64": 8.88,
+   "over128": 0.41,
+   "max": 136,
+   "mean": 15.2
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "a": "firefox",
+   "b": "webkit",
+   "over16": 22.69,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 54,
+   "mean": 9.94
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "android16 screen",
+   "over16": 32.72,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 34,
+   "mean": 10.38
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "android37 bitmap",
+   "over16": 0.76,
+   "over64": 0.04,
+   "over128": 0.0,
+   "max": 84,
+   "mean": 0.47
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "android37 screen",
+   "over16": 0.76,
+   "over64": 0.04,
+   "over128": 0.0,
+   "max": 84,
+   "mean": 0.47
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "chrome",
+   "over16": 38.85,
+   "over64": 7.94,
+   "over128": 0.0,
+   "max": 126,
+   "mean": 19.15
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "firefox",
+   "over16": 28.01,
+   "over64": 2.65,
+   "over128": 0.0,
+   "max": 118,
+   "mean": 12.62
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "webkit",
+   "over16": 32.18,
+   "over64": 0.3,
+   "over128": 0.0,
+   "max": 77,
+   "mean": 11.69
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "android37 bitmap",
+   "over16": 32.58,
+   "over64": 0.06,
+   "over128": 0.0,
+   "max": 114,
+   "mean": 10.33
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "android37 screen",
+   "over16": 32.58,
+   "over64": 0.06,
+   "over128": 0.0,
+   "max": 114,
+   "mean": 10.33
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "chrome",
+   "over16": 46.62,
+   "over64": 20.04,
+   "over128": 0.01,
+   "max": 139,
+   "mean": 27.53
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "firefox",
+   "over16": 40.91,
+   "over64": 7.87,
+   "over128": 0.03,
+   "max": 133,
+   "mean": 20.21
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "webkit",
+   "over16": 12.19,
+   "over64": 0.05,
+   "over128": 0.0,
+   "max": 84,
+   "mean": 6.06
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "android37 screen",
+   "over16": 0.0,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 0,
+   "mean": 0.0
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "chrome",
+   "over16": 39.01,
+   "over64": 7.99,
+   "over128": 0.0,
+   "max": 111,
+   "mean": 19.27
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "firefox",
+   "over16": 27.96,
+   "over64": 2.54,
+   "over128": 0.0,
+   "max": 118,
+   "mean": 12.6
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "webkit",
+   "over16": 31.72,
+   "over64": 0.24,
+   "over128": 0.0,
+   "max": 77,
+   "mean": 11.42
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android37 screen",
+   "b": "chrome",
+   "over16": 39.01,
+   "over64": 7.99,
+   "over128": 0.0,
+   "max": 111,
+   "mean": 19.27
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android37 screen",
+   "b": "firefox",
+   "over16": 27.96,
+   "over64": 2.54,
+   "over128": 0.0,
+   "max": 118,
+   "mean": 12.6
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "android37 screen",
+   "b": "webkit",
+   "over16": 31.72,
+   "over64": 0.24,
+   "over128": 0.0,
+   "max": 77,
+   "mean": 11.42
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "chrome",
+   "b": "firefox",
+   "over16": 31.6,
+   "over64": 11.02,
+   "over128": 0.2,
+   "max": 156,
+   "mean": 18.24
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "chrome",
+   "b": "webkit",
+   "over16": 47.88,
+   "over64": 20.33,
+   "over128": 0.0,
+   "max": 126,
+   "mean": 28.54
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "a": "firefox",
+   "b": "webkit",
+   "over16": 41.2,
+   "over64": 5.42,
+   "over128": 0.05,
+   "max": 161,
+   "mean": 20.41
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "android16 screen",
+   "over16": 28.59,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 34,
+   "mean": 9.06
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "android37 bitmap",
+   "over16": 0.19,
+   "over64": 0.01,
+   "over128": 0.0,
+   "max": 68,
+   "mean": 0.25
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "android37 screen",
+   "over16": 0.19,
+   "over64": 0.01,
+   "over128": 0.0,
+   "max": 68,
+   "mean": 0.25
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "chrome",
+   "over16": 33.82,
+   "over64": 5.36,
+   "over128": 0.0,
+   "max": 100,
+   "mean": 16.19
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "firefox",
+   "over16": 22.01,
+   "over64": 0.03,
+   "over128": 0.0,
+   "max": 80,
+   "mean": 8.3
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "webkit",
+   "over16": 24.69,
+   "over64": 0.16,
+   "over128": 0.0,
+   "max": 112,
+   "mean": 9.43
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "android37 bitmap",
+   "over16": 28.41,
+   "over64": 0.03,
+   "over128": 0.0,
+   "max": 90,
+   "mean": 8.95
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "android37 screen",
+   "over16": 28.43,
+   "over64": 0.03,
+   "over128": 0.0,
+   "max": 90,
+   "mean": 8.96
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "chrome",
+   "over16": 39.5,
+   "over64": 16.34,
+   "over128": 0.0,
+   "max": 120,
+   "mean": 23.86
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "firefox",
+   "over16": 33.97,
+   "over64": 4.37,
+   "over128": 0.0,
+   "max": 107,
+   "mean": 15.94
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "webkit",
+   "over16": 11.0,
+   "over64": 0.09,
+   "over128": 0.0,
+   "max": 88,
+   "mean": 5.28
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "android37 screen",
+   "over16": 0.0,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 0,
+   "mean": 0.0
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "chrome",
+   "over16": 33.98,
+   "over64": 5.41,
+   "over128": 0.0,
+   "max": 93,
+   "mean": 16.3
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "firefox",
+   "over16": 22.25,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 63,
+   "mean": 8.36
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "webkit",
+   "over16": 24.38,
+   "over64": 0.12,
+   "over128": 0.0,
+   "max": 112,
+   "mean": 9.25
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android37 screen",
+   "b": "chrome",
+   "over16": 34.0,
+   "over64": 5.41,
+   "over128": 0.0,
+   "max": 93,
+   "mean": 16.31
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android37 screen",
+   "b": "firefox",
+   "over16": 22.27,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 63,
+   "mean": 8.37
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "android37 screen",
+   "b": "webkit",
+   "over16": 24.4,
+   "over64": 0.12,
+   "over128": 0.0,
+   "max": 112,
+   "mean": 9.26
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "chrome",
+   "b": "firefox",
+   "over16": 22.49,
+   "over64": 5.56,
+   "over128": 0.16,
+   "max": 130,
+   "mean": 12.45
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "chrome",
+   "b": "webkit",
+   "over16": 39.48,
+   "over64": 15.9,
+   "over128": 0.16,
+   "max": 130,
+   "mean": 23.92
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "a": "firefox",
+   "b": "webkit",
+   "over16": 34.28,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 54,
+   "mean": 14.75
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "android16 screen",
+   "over16": 19.56,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 34,
+   "mean": 6.22
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "android37 bitmap",
+   "over16": 0.51,
+   "over64": 0.2,
+   "over128": 0.01,
+   "max": 129,
+   "mean": 0.41
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "android37 screen",
+   "over16": 5.3,
+   "over64": 1.35,
+   "over128": 0.05,
+   "max": 173,
+   "mean": 3.05
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "chrome",
+   "over16": 24.83,
+   "over64": 2.12,
+   "over128": 0.05,
+   "max": 153,
+   "mean": 10.69
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "firefox",
+   "over16": 15.92,
+   "over64": 0.19,
+   "over128": 0.01,
+   "max": 129,
+   "mean": 6.13
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "webkit",
+   "over16": 17.9,
+   "over64": 0.31,
+   "over128": 0.02,
+   "max": 132,
+   "mean": 6.91
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "android37 bitmap",
+   "over16": 19.56,
+   "over64": 0.2,
+   "over128": 0.0,
+   "max": 128,
+   "mean": 6.32
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "android37 screen",
+   "over16": 24.57,
+   "over64": 1.44,
+   "over128": 0.05,
+   "max": 173,
+   "mean": 8.69
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "chrome",
+   "over16": 26.16,
+   "over64": 7.27,
+   "over128": 0.07,
+   "max": 166,
+   "mean": 14.37
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "firefox",
+   "over16": 23.79,
+   "over64": 2.84,
+   "over128": 0.05,
+   "max": 154,
+   "mean": 10.96
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "webkit",
+   "over16": 8.72,
+   "over64": 0.27,
+   "over128": 0.0,
+   "max": 128,
+   "mean": 4.19
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "android37 screen",
+   "over16": 4.83,
+   "over64": 1.14,
+   "over128": 0.04,
+   "max": 173,
+   "mean": 2.68
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "chrome",
+   "over16": 24.78,
+   "over64": 2.18,
+   "over128": 0.0,
+   "max": 106,
+   "mean": 10.63
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "firefox",
+   "over16": 15.84,
+   "over64": 0.01,
+   "over128": 0.0,
+   "max": 67,
+   "mean": 5.97
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "webkit",
+   "over16": 17.51,
+   "over64": 0.1,
+   "over128": 0.0,
+   "max": 96,
+   "mean": 6.6
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android37 screen",
+   "b": "chrome",
+   "over16": 26.82,
+   "over64": 1.96,
+   "over128": 0.0,
+   "max": 120,
+   "mean": 11.34
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android37 screen",
+   "b": "firefox",
+   "over16": 17.48,
+   "over64": 1.2,
+   "over128": 0.04,
+   "max": 174,
+   "mean": 7.55
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "android37 screen",
+   "b": "webkit",
+   "over16": 20.06,
+   "over64": 1.47,
+   "over128": 0.04,
+   "max": 174,
+   "mean": 8.71
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "chrome",
+   "b": "firefox",
+   "over16": 19.92,
+   "over64": 2.32,
+   "over128": 0.01,
+   "max": 130,
+   "mean": 9.56
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "chrome",
+   "b": "webkit",
+   "over16": 27.69,
+   "over64": 8.06,
+   "over128": 0.01,
+   "max": 130,
+   "mean": 14.62
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "a": "firefox",
+   "b": "webkit",
+   "over16": 23.01,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 54,
+   "mean": 9.73
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "android16 screen",
+   "over16": 38.02,
+   "over64": 0.67,
+   "over128": 0.0,
+   "max": 109,
+   "mean": 15.86
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "android37 bitmap",
+   "over16": 10.71,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 63,
+   "mean": 4.99
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "android37 screen",
+   "over16": 38.51,
+   "over64": 24.7,
+   "over128": 11.45,
+   "max": 240,
+   "mean": 39.65
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "chrome",
+   "over16": 14.78,
+   "over64": 0.46,
+   "over128": 0.0,
+   "max": 119,
+   "mean": 6.31
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "firefox",
+   "over16": 10.96,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 63,
+   "mean": 5.02
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 bitmap",
+   "b": "webkit",
+   "over16": 10.71,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 63,
+   "mean": 5.0
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "android37 bitmap",
+   "over16": 37.59,
+   "over64": 0.39,
+   "over128": 0.0,
+   "max": 109,
+   "mean": 15.68
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "android37 screen",
+   "over16": 56.06,
+   "over64": 26.87,
+   "over128": 11.04,
+   "max": 244,
+   "mean": 45.53
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "chrome",
+   "over16": 37.95,
+   "over64": 1.24,
+   "over128": 0.0,
+   "max": 125,
+   "mean": 16.49
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "firefox",
+   "over16": 37.61,
+   "over64": 0.36,
+   "over128": 0.0,
+   "max": 109,
+   "mean": 15.69
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android16 screen",
+   "b": "webkit",
+   "over16": 37.6,
+   "over64": 0.38,
+   "over128": 0.0,
+   "max": 109,
+   "mean": 15.68
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "android37 screen",
+   "over16": 40.81,
+   "over64": 24.82,
+   "over128": 9.74,
+   "max": 246,
+   "mean": 39.3
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "chrome",
+   "over16": 17.65,
+   "over64": 0.43,
+   "over128": 0.0,
+   "max": 126,
+   "mean": 7.02
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "firefox",
+   "over16": 0.36,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 59,
+   "mean": 0.3
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android37 bitmap",
+   "b": "webkit",
+   "over16": 0.01,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 25,
+   "mean": 0.01
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android37 screen",
+   "b": "chrome",
+   "over16": 41.16,
+   "over64": 24.47,
+   "over128": 8.94,
+   "max": 255,
+   "mean": 40.89
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android37 screen",
+   "b": "firefox",
+   "over16": 40.84,
+   "over64": 24.86,
+   "over128": 9.83,
+   "max": 246,
+   "mean": 39.42
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "android37 screen",
+   "b": "webkit",
+   "over16": 40.8,
+   "over64": 24.82,
+   "over128": 9.74,
+   "max": 246,
+   "mean": 39.3
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "chrome",
+   "b": "firefox",
+   "over16": 17.74,
+   "over64": 0.42,
+   "over128": 0.0,
+   "max": 126,
+   "mean": 7.07
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "chrome",
+   "b": "webkit",
+   "over16": 17.67,
+   "over64": 0.43,
+   "over128": 0.0,
+   "max": 126,
+   "mean": 7.03
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "a": "firefox",
+   "b": "webkit",
+   "over16": 0.34,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 59,
+   "mean": 0.3
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "android16 screen",
+   "over16": 36.47,
+   "over64": 1.99,
+   "over128": 0.0,
+   "max": 146,
+   "mean": 14.92
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "android37 bitmap",
+   "over16": 10.22,
+   "over64": 0.01,
+   "over128": 0.0,
+   "max": 73,
+   "mean": 4.53
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "android37 screen",
+   "over16": 30.09,
+   "over64": 19.4,
+   "over128": 9.54,
+   "max": 255,
+   "mean": 32.15
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "chrome",
+   "over16": 13.09,
+   "over64": 0.47,
+   "over128": 0.0,
+   "max": 110,
+   "mean": 5.66
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "firefox",
+   "over16": 10.24,
+   "over64": 0.01,
+   "over128": 0.0,
+   "max": 73,
+   "mean": 4.54
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 bitmap",
+   "b": "webkit",
+   "over16": 10.22,
+   "over64": 0.01,
+   "over128": 0.0,
+   "max": 73,
+   "mean": 4.53
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "android37 bitmap",
+   "over16": 35.81,
+   "over64": 1.55,
+   "over128": 0.0,
+   "max": 116,
+   "mean": 14.92
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "android37 screen",
+   "over16": 49.03,
+   "over64": 23.84,
+   "over128": 9.31,
+   "max": 234,
+   "mean": 38.69
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "chrome",
+   "over16": 35.3,
+   "over64": 2.62,
+   "over128": 0.01,
+   "max": 146,
+   "mean": 15.59
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "firefox",
+   "over16": 35.75,
+   "over64": 1.57,
+   "over128": 0.0,
+   "max": 118,
+   "mean": 14.93
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android16 screen",
+   "b": "webkit",
+   "over16": 35.81,
+   "over64": 1.55,
+   "over128": 0.0,
+   "max": 116,
+   "mean": 14.92
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "android37 screen",
+   "over16": 32.18,
+   "over64": 19.12,
+   "over128": 9.73,
+   "max": 246,
+   "mean": 31.76
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "chrome",
+   "over16": 15.29,
+   "over64": 0.42,
+   "over128": 0.0,
+   "max": 115,
+   "mean": 6.17
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "firefox",
+   "over16": 0.04,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 63,
+   "mean": 0.19
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android37 bitmap",
+   "b": "webkit",
+   "over16": 0.0,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 0,
+   "mean": 0.0
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android37 screen",
+   "b": "chrome",
+   "over16": 32.51,
+   "over64": 19.85,
+   "over128": 8.14,
+   "max": 255,
+   "mean": 32.8
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android37 screen",
+   "b": "firefox",
+   "over16": 32.17,
+   "over64": 19.18,
+   "over128": 9.79,
+   "max": 246,
+   "mean": 31.81
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "android37 screen",
+   "b": "webkit",
+   "over16": 32.18,
+   "over64": 19.12,
+   "over128": 9.73,
+   "max": 246,
+   "mean": 31.76
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "chrome",
+   "b": "firefox",
+   "over16": 15.3,
+   "over64": 0.43,
+   "over128": 0.0,
+   "max": 116,
+   "mean": 6.17
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "chrome",
+   "b": "webkit",
+   "over16": 15.29,
+   "over64": 0.42,
+   "over128": 0.0,
+   "max": 115,
+   "mean": 6.17
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "a": "firefox",
+   "b": "webkit",
+   "over16": 0.04,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 63,
+   "mean": 0.19
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "android16 screen",
+   "over16": 24.38,
+   "over64": 0.94,
+   "over128": 0.0,
+   "max": 112,
+   "mean": 10.61
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "android37 bitmap",
+   "over16": 6.81,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 67,
+   "mean": 3.1
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "android37 screen",
+   "over16": 23.03,
+   "over64": 13.16,
+   "over128": 7.2,
+   "max": 255,
+   "mean": 23.01
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "chrome",
+   "over16": 8.92,
+   "over64": 0.19,
+   "over128": 0.0,
+   "max": 109,
+   "mean": 3.83
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "firefox",
+   "over16": 6.86,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 67,
+   "mean": 3.1
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 bitmap",
+   "b": "webkit",
+   "over16": 6.8,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 67,
+   "mean": 3.09
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "android37 bitmap",
+   "over16": 24.29,
+   "over64": 0.86,
+   "over128": 0.0,
+   "max": 116,
+   "mean": 10.51
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "android37 screen",
+   "over16": 39.03,
+   "over64": 18.5,
+   "over128": 6.04,
+   "max": 244,
+   "mean": 30.35
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "chrome",
+   "over16": 24.58,
+   "over64": 1.52,
+   "over128": 0.0,
+   "max": 128,
+   "mean": 11.13
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "firefox",
+   "over16": 24.26,
+   "over64": 0.85,
+   "over128": 0.0,
+   "max": 116,
+   "mean": 10.48
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android16 screen",
+   "b": "webkit",
+   "over16": 24.29,
+   "over64": 0.86,
+   "over128": 0.0,
+   "max": 116,
+   "mean": 10.51
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "android37 screen",
+   "over16": 25.08,
+   "over64": 13.67,
+   "over128": 6.87,
+   "max": 255,
+   "mean": 23.2
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "chrome",
+   "over16": 10.56,
+   "over64": 0.22,
+   "over128": 0.0,
+   "max": 109,
+   "mean": 4.26
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "firefox",
+   "over16": 0.15,
+   "over64": 0.02,
+   "over128": 0.0,
+   "max": 69,
+   "mean": 0.19
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android37 bitmap",
+   "b": "webkit",
+   "over16": 0.0,
+   "over64": 0.0,
+   "over128": 0.0,
+   "max": 9,
+   "mean": 0.0
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android37 screen",
+   "b": "chrome",
+   "over16": 24.59,
+   "over64": 13.51,
+   "over128": 5.88,
+   "max": 255,
+   "mean": 23.5
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android37 screen",
+   "b": "firefox",
+   "over16": 25.07,
+   "over64": 13.75,
+   "over128": 6.89,
+   "max": 255,
+   "mean": 23.26
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "android37 screen",
+   "b": "webkit",
+   "over16": 25.08,
+   "over64": 13.67,
+   "over128": 6.87,
+   "max": 255,
+   "mean": 23.2
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "chrome",
+   "b": "firefox",
+   "over16": 10.53,
+   "over64": 0.21,
+   "over128": 0.0,
+   "max": 109,
+   "mean": 4.25
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "chrome",
+   "b": "webkit",
+   "over16": 10.56,
+   "over64": 0.22,
+   "over128": 0.0,
+   "max": 109,
+   "mean": 4.26
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "a": "firefox",
+   "b": "webkit",
+   "over16": 0.15,
+   "over64": 0.02,
+   "over128": 0.0,
+   "max": 69,
+   "mean": 0.19
+  }
+ ],
+ "ink": [
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android16 bitmap",
+   "ratio": 1.03
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android16 screen",
+   "ratio": 0.999
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android37 bitmap",
+   "ratio": 1.029
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "android37 screen",
+   "ratio": 1.029
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "chrome",
+   "ratio": 1.092
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "firefox",
+   "ratio": 1.048
+  },
+  {
+   "candidate": "B",
+   "scale": 0.8,
+   "platform": "webkit",
+   "ratio": 0.999
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android16 bitmap",
+   "ratio": 1.026
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android16 screen",
+   "ratio": 1.0
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android37 bitmap",
+   "ratio": 1.025
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "android37 screen",
+   "ratio": 1.025
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "chrome",
+   "ratio": 1.073
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "firefox",
+   "ratio": 1.041
+  },
+  {
+   "candidate": "B",
+   "scale": 1.0,
+   "platform": "webkit",
+   "ratio": 0.999
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android16 bitmap",
+   "ratio": 1.015
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android16 screen",
+   "ratio": 0.999
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android37 bitmap",
+   "ratio": 1.015
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "android37 screen",
+   "ratio": 1.037
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "chrome",
+   "ratio": 1.005
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "firefox",
+   "ratio": 1.026
+  },
+  {
+   "candidate": "B",
+   "scale": 1.5,
+   "platform": "webkit",
+   "ratio": 1.003
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "android16 bitmap",
+   "ratio": 1.03
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "android16 screen",
+   "ratio": 0.999
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "android37 bitmap",
+   "ratio": 1.03
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "android37 screen",
+   "ratio": 1.03
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "chrome",
+   "ratio": 1.091
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "firefox",
+   "ratio": 1.05
+  },
+  {
+   "candidate": "S",
+   "scale": 0.8,
+   "platform": "webkit",
+   "ratio": 0.999
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "android16 bitmap",
+   "ratio": 1.026
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "android16 screen",
+   "ratio": 1.0
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "android37 bitmap",
+   "ratio": 1.026
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "android37 screen",
+   "ratio": 1.026
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "chrome",
+   "ratio": 1.074
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "firefox",
+   "ratio": 1.043
+  },
+  {
+   "candidate": "S",
+   "scale": 1.0,
+   "platform": "webkit",
+   "ratio": 0.999
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "android16 bitmap",
+   "ratio": 1.013
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "android16 screen",
+   "ratio": 0.999
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "android37 bitmap",
+   "ratio": 1.013
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "android37 screen",
+   "ratio": 1.038
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "chrome",
+   "ratio": 1.007
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "firefox",
+   "ratio": 1.022
+  },
+  {
+   "candidate": "S",
+   "scale": 1.5,
+   "platform": "webkit",
+   "ratio": 1.003
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "android16 bitmap",
+   "ratio": 0.99
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "android16 screen",
+   "ratio": 0.989
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "android37 bitmap",
+   "ratio": 0.993
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "android37 screen",
+   "ratio": 0.997
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "chrome",
+   "ratio": 0.99
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "firefox",
+   "ratio": 0.993
+  },
+  {
+   "candidate": "C",
+   "scale": 0.8,
+   "platform": "webkit",
+   "ratio": 0.993
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "android16 bitmap",
+   "ratio": 0.993
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "android16 screen",
+   "ratio": 0.992
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "android37 bitmap",
+   "ratio": 0.993
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "android37 screen",
+   "ratio": 0.985
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "chrome",
+   "ratio": 0.994
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "firefox",
+   "ratio": 0.993
+  },
+  {
+   "candidate": "C",
+   "scale": 1.0,
+   "platform": "webkit",
+   "ratio": 0.993
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android16 bitmap",
+   "ratio": 0.994
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android16 screen",
+   "ratio": 0.993
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android37 bitmap",
+   "ratio": 0.994
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "android37 screen",
+   "ratio": 1.007
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "chrome",
+   "ratio": 0.994
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "firefox",
+   "ratio": 0.994
+  },
+  {
+   "candidate": "C",
+   "scale": 1.5,
+   "platform": "webkit",
+   "ratio": 0.994
+  }
+ ],
+ "budgetMet": {
+  "B": false,
+  "S": true,
+  "C": false
+ },
+ "noEdgeSmoothing": [
+  "C on android37 screen"
+ ]
+}
