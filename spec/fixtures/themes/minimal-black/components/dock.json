@@ -1,0 +1,17 @@
+{
+  "name": "Dock",
+  "root": {
+    "type": "frame", "id": "root",
+    "layout": { "type": "row", "gap": 32, "align": "center", "justify": "between" },
+    "padding": [0, 56],
+    "stroke": { "color": "$color.line", "width": 1 },
+    "children": [
+      { "type": "text", "id": "outside", "style": "$type.body", "color": "$color.dim",
+        "text": "{{ format(vehicle.temperature.outside, 'temperature') }}{{ unit(vehicle.temperature.outside) }}" },
+      { "type": "text", "id": "home", "style": "$type.body", "text": "Home",
+        "on": { "tap": [{ "do": "nav.home" }] } },
+      { "type": "text", "id": "apps", "style": "$type.body", "text": "Apps",
+        "on": { "tap": [{ "do": "apps.openDrawer" }] } }
+    ]
+  }
+}

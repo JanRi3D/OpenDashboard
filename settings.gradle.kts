@@ -24,4 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "OpenDashboard"
 include(":app")
- 
+include(":engine")

@@ -4,7 +4,7 @@ State: 15 December 2026. Plan: [Phase 0 plan](../blueprint/06-phase-0-plan.md).
 
 **Everything that can be measured without the head unit is measured. Nothing has been measured on the head unit yet.** Both head-unit sessions are prepared: the apps are built, tested on emulators and described step by step. Until those sessions have happened, no budget that names the head unit can be called met, and emulator timings are not a substitute.
 
-Nothing described here is committed. One decision followed from these results on the same day: pair kerning is part of the engine from format version 1 ([record 0018](../adr/0018-pair-kerning-from-format-version-1.md)). The other decision records are unchanged; section 9 lists the changes I propose.
+The work described here was committed on 15 December 2026 on the branch `v2-rework`. On the same day the project owner asked to go on building before the head-unit sessions; what was started, and what was deliberately left alone, is in the [Phase 1 progress report](phase-1.md). One decision followed from these results on the same day: pair kerning is part of the engine from format version 1 ([record 0018](../adr/0018-pair-kerning-from-format-version-1.md)). The other decision records are unchanged; section 9 lists the changes I propose.
 
 ## 1. Budgets at a glance
 
@@ -29,7 +29,7 @@ Nothing described here is committed. One decision followed from these results on
 1. **Session A at the head unit.** Kit: `spikes/headunit-probe/dist/session-a/` with [guide](../../spikes/headunit-probe/SESSION-A.md). It decides the launcher's basic premise on this unit: whether the firmware accepts a third-party home app.
 2. **Session B at the head unit.** Kit: `spikes/render-android/dist/session-b/` with [guide](../../spikes/render-android/SESSION-B.md). It can follow A directly if you have the time; nothing in B depends on fixes from A.
 3. **A choice for text**, after you have seen the variants on the panel (section 5.7).
-4. Still open from the plan: the exact application id, whether a current Android device and an Apple device are at hand, and when to commit `docs/`, the repaired skeleton and `spikes/`.
+4. Still open from the plan: the exact application id, and whether a current Android device and an Apple device are at hand.
 
 ## 3. Spike 0.1: toolchain on old Android
 

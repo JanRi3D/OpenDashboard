@@ -1,0 +1,91 @@
+{
+  "id": "home",
+  "name": "Home",
+  "root": {
+    "type": "frame",
+    "id": "home.root",
+    "padding": [32, 56, 28, 56],
+    "children": [
+      {
+        "type": "slot", "id": "home.topLeft", "name": "Top left",
+        "box": { "left": 0, "top": 0, "width": "hug", "height": "hug" },
+        "default": {
+          "type": "frame", "id": "clock",
+          "layout": { "type": "column", "gap": 6 },
+          "children": [
+            { "type": "text", "id": "clock.time", "style": "$type.display", "color": "$color.ink",
+              "text": "{{ format(system.time, 'time') }}" },
+            { "type": "text", "id": "clock.day", "style": "$type.title", "color": "$color.dim",
+              "text": "{{ format(system.time, 'weekday') }}" },
+            { "type": "text", "id": "clock.date", "style": "$type.title", "color": "$color.dim",
+              "text": "{{ format(system.time, 'day-month') }}" }
+          ]
+        }
+      },
+      {
+        "type": "frame", "id": "warning", "name": "Warning pill",
+        "box": { "centerX": 0, "top": 4, "width": "hug", "height": 64 },
+        "visibleWhen": "count(vehicle.warnings) > 0",
+        "layout": { "type": "row", "gap": 14, "align": "center" },
+        "padding": [0, 28, 0, 24],
+        "fill": "$color.surface",
+        "stroke": { "color": "$color.edge", "width": 1 },
+        "radius": 32,
+        "on": { "tap": [{ "do": "nav.open", "page": "vehicle" }] },
+        "children": [
+          { "type": "shape", "id": "warning.dot", "shape": "ellipse",
+            "box": { "width": 12, "height": 12 }, "fill": "$color.warn" },
+          { "type": "text", "id": "warning.text", "style": "$type.body",
+            "text": "{{ first(vehicle.warnings).text }}" }
+        ]
+      },
+      {
+        "type": "slot", "id": "home.bottomLeft", "name": "Bottom left",
+        "box": { "left": 0, "bottom": 0, "width": "hug", "height": "hug" },
+        "default": {
+          "type": "frame", "id": "readings",
+          "layout": { "type": "row", "gap": 64, "align": "end" },
+          "children": [
+            { "type": "use", "id": "reading.speed", "component": "reading",
+              "box": { "width": 210 },
+              "props": {
+                "value": "{{ format(vehicle.speed, 'speed') }}",
+                "unit": "{{ unit(vehicle.speed) }}",
+                "caption": "Speed"
+              } },
+            { "type": "use", "id": "reading.fuel", "component": "reading",
+              "box": { "width": 150 },
+              "props": {
+                "value": "{{ round(vehicle.fuel.level * 100) }}",
+                "unit": "%",
+                "caption": "Fuel",
+                "level": "vehicle.fuel.level",
+                "warn": "vehicle.fuel.level <= 0.12"
+              } }
+          ]
+        }
+      },
+      {
+        "type": "frame", "id": "shortcuts", "name": "Shortcuts",
+        "box": { "right": 0, "bottom": 0, "width": 420, "height": "hug" },
+        "layout": { "type": "grid", "columns": 3, "columnGap": "$space.grid", "rowGap": 24 },
+        "variants": { "wide": { "box": { "right": 0, "bottom": 0, "width": 280, "height": "hug" },
+                                "layout": { "type": "grid", "columns": 2, "columnGap": "$space.grid", "rowGap": 24 } } },
+        "children": [
+          { "type": "use", "id": "shortcut.seats", "component": "shortcut",
+            "on": { "tap": [{ "do": "state.toggle", "name": "seatPanel", "value": "driver" }] },
+            "props": { "label": "Seats", "active": "state.seatPanel == 'driver'" } },
+          { "type": "use", "id": "shortcut.wheelHeat", "component": "shortcut",
+            "on": { "tap": [{ "do": "command", "key": "vehicle.climate.wheelHeat.toggle" }] },
+            "props": { "label": "Wheel heat", "active": "vehicle.climate.wheelHeat > 0" } },
+          { "type": "use", "id": "shortcut.vehicle", "component": "shortcut",
+            "on": { "tap": [{ "do": "nav.open", "page": "vehicle" }] },
+            "props": { "label": "Vehicle" } },
+          { "type": "use", "id": "shortcut.lock", "component": "shortcut",
+            "on": { "tap": [{ "do": "command", "key": "vehicle.lock.toggle" }] },
+            "props": { "label": "Lock" } }
+        ]
+      }
+    ]
+  }
+}

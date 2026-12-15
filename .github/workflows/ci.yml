@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main, v2-rework]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # The build does not download Node or Yarn itself (see build.gradle.kts and gradle.properties),
+      # so the engine's JavaScript tests run on the Node provided here.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The same tests twice: on the JVM, as the launcher runs the engine, and in JavaScript, as the Studio does.
+      - name: Engine tests on the JVM and in JavaScript
+        run: ./gradlew :engine:jvmTest :engine:jsNodeTest
+
+      - name: App tests, lint and debug build
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: reports
+          path: |
+            engine/build/reports
+            app/build/reports

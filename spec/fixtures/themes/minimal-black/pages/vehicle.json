@@ -1,0 +1,20 @@
+{
+  "id": "vehicle",
+  "name": "Vehicle",
+  "root": {
+    "type": "frame",
+    "id": "vehicle.root",
+    "layout": { "type": "column", "gap": 16, "align": "stretch" },
+    "padding": [32, 56],
+    "children": [
+      { "type": "text", "id": "vehicle.title", "style": "$type.title", "text": "Vehicle" },
+      { "type": "frame", "id": "vehicle.range", "fill": "$color.surface", "radius": "$radius.card", "padding": 24,
+        "box": { "grow": 1 },
+        "children": [
+          { "type": "text", "id": "vehicle.range.value", "style": "$type.reading",
+            "box": { "centerX": 0, "centerY": 0 },
+            "text": "{{ format(vehicle.range, 'distance') }} {{ unit(vehicle.range) }}", "fallback": "No range" }
+        ] }
+    ]
+  }
+}

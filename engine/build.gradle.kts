@@ -1,0 +1,31 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
+
+// The shared engine: everything that decides what a theme looks like, for the launcher (JVM) and the Studio (JS).
+// No platform APIs, no I/O, no threads, and no dependencies beyond the Kotlin standard library.
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+}
+
+kotlin {
+    jvm {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
+    }
+    js {
+        nodejs()
+        useEsModules()
+        compilerOptions { target.set("es2015") }
+    }
+    sourceSets {
+        commonTest.dependencies { implementation(kotlin("test")) }
+    }
+}
+
+// Tests on both targets read the same fixture files (fonts, themes) from spec/fixtures.
+val fixtures = rootProject.layout.projectDirectory.dir("spec/fixtures").asFile.absolutePath
+tasks.withType<Test>().configureEach {
+    systemProperty("od.fixtures", fixtures)
+    // Writes the reference frames anew instead of only comparing with them.
+    if (providers.gradleProperty("od.update").isPresent) systemProperty("od.update", "true")
+}
+tasks.withType<KotlinJsTest>().configureEach { environment("OD_FIXTURES", fixtures) }

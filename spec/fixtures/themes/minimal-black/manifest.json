@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "kind": "theme",
+  "id": "org.opendashboard.fixture.minimal-black",
+  "name": "Minimal Black (fixture)",
+  "version": "1.0.0",
+  "description": "The example theme of the format description, reduced to what the engine implements so far.",
+  "authors": [{ "name": "OpenDashboard contributors" }],
+  "license": "Apache-2.0",
+  "engine": ">=1.0",
+  "requires": [],
+  "uses": { "data": ["system", "vehicle"], "actions": ["navigation", "control"] },
+  "screens": ["ultrawide", "wide"]
+}

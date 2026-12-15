@@ -1,0 +1,22 @@
+{
+  "name": "Shortcut",
+  "params": {
+    "label":  { "type": "text", "label": "Label" },
+    "active": { "type": "condition", "label": "Highlighted when", "optional": true }
+  },
+  "root": {
+    "type": "frame", "id": "root",
+    "layout": { "type": "column", "gap": 10, "align": "center" },
+    "children": [
+      { "type": "frame", "id": "disc",
+        "box": { "width": "$size.control", "height": "$size.control" },
+        "fill": "$color.surface", "radius": 999,
+        "rules": [
+          { "if": "props.active", "set": { "fill": "$color.accent" } },
+          { "if": "pressed", "set": { "opacity": 0.6 } }
+        ] },
+      { "type": "text", "id": "label", "style": "$type.label", "text": "{{ props.label }}",
+        "rules": [{ "if": "pressed", "set": { "color": "$color.dim" } }] }
+    ]
+  }
+}
