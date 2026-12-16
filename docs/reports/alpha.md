@@ -47,7 +47,7 @@ Against the roadmap:
 | 0 Measurements | Open: sessions A and B at the head unit |
 | 1 Format and engine | Built. Missing: JSON Schema, the set of about thirty conformance fixtures, pictures compared in CI |
 | 2 Launcher | Built, with the isolated image decoder ([0023](../adr/0023-pictures-decoded-in-an-isolated-process.md)). Open: everything that needs the head unit |
-| 3 Studio | Built. Missing: hosting |
+| 3 Studio | Built and [online](https://janri3d.github.io/OpenDashboard/) |
 | 4 Round trip and alpha | Shown on emulators. Open: real devices, publishing |
 | 5 Complete launcher | Mostly: lists, scrolling, text input, gauges, palettes and accents, slots on the device, favourites, translations, portrait, folders, own names and pictures, profiles, swiping, backup, weather. Missing: comparing the other reference screens |
 | 6 Car data | Built, see section 4. Missing: the app for the owner's own car, which needs session A |
@@ -181,7 +181,7 @@ Found while building and corrected, among others:
 - **Real music apps**, the access to notifications, and the Bluetooth permission. The music module has been seen with invented values only, now only in the Studio.
 - **USB sticks** on a real device, sleep and waking up with the ignition.
 - **Firefox and Safari** for the Studio.
-- **The workflows on GitHub.** Nothing has been pushed. The Studio's part was run on this computer from a clean installation.
+- **The release workflow on GitHub.** The checks and the website run there since 16 December; a release of this version has not been made.
 - **Reading by a driver.** The roadmap asks for a review of warnings with that in mind before a release.
 
 ## 7. Decided while building

@@ -12,7 +12,10 @@ kotlin {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
     }
     js {
-        nodejs()
+        nodejs {
+            // Some tests try a thousand themes. The usual two seconds are not enough for them on GitHub's machines.
+            testTask { useMocha { timeout = "60s" } }
+        }
         useEsModules()
         // The Studio takes the engine as an npm package with type definitions, from build/dist/js/productionLibrary.
         outputModuleName.set("opendashboard-engine")
