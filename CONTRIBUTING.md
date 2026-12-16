@@ -12,7 +12,10 @@ The project is at the very beginning. Until the first public alpha (milestone M1
 - **The launcher runs on Android 4.1.** Every runtime dependency of the launcher must run on API 16, be small, and have a written reason. The default answer to a new dependency is no. Current AndroidX and Material libraries do not qualify.
 - **Images in the launcher's resources must be PNG or JPEG.** Android before 4.3 cannot decode WebP with transparency.
 - **Themes contain no code.** The theme format is data: documents and approved asset types.
-- **No vehicle-specific code in the launcher.** Vehicle data comes from providers, which are separate apps.
+- **No vehicle-specific code in the launcher.** Vehicle data comes from separate apps ([how to write one](docs/car-data-apps.md)). An app for one particular car belongs into its own repository.
+- **The interface to car data apps only grows.** What is in `Contract.kt` and the AIDL files keeps its number and meaning; other people's apps rely on it.
+- **The Studio does not interpret themes.** Whatever it draws, measures or evaluates comes from the engine. Otherwise the preview and the car drift apart.
+- **The [theme guide](docs/theme-guide.md) names what is on the screen.** A browser test follows its first section step by step. Whoever renames something in the Studio changes the guide as well. The same test draws the guide's picture again if `STUDIO_GUIDE_PICTURE` names a file for it.
 - **A format feature must work in both painters** (Android and browser) and comes with conformance fixtures.
 
 ## Building and testing
@@ -20,6 +23,7 @@ The project is at the very beginning. Until the first public alpha (milestone M1
 ```
 ./gradlew :engine:jvmTest :engine:jsNodeTest
 ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+./gradlew :provider-sdk:testDebugUnitTest :integrations:obd:testDebugUnitTest :integrations:obd:assembleDebug :integrations:demo-provider:assembleDebug
 ./gradlew :engine:jsNodeProductionLibraryDistribution
 cd studio && npm ci && npm test && npm run build && npm run e2e
 ```

@@ -1,0 +1,50 @@
+{
+  "kind": "module", "name": "Time ring", "category": "time",
+  "description": "Hours on the inner ring, minutes on the outer one.",
+  "size": { "min": [300, 300], "default": [560, 560], "resize": "proportional" },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 560, "height": 560 },
+    "children": [
+      {
+        "type": "shape", "id": "ticks", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "path": "M280 28L280 38M306.34 29.38L305.3 39.33M332.39 33.51L330.31 43.29M357.87 40.33L354.78 49.84M382.5 49.79L378.43 58.92M406 61.76L401 70.42M428.12 76.13L422.24 84.22M448.62 92.73L441.93 100.16M467.27 111.38L459.84 118.07M483.87 131.88L475.78 137.76M498.24 154L489.58 159M510.21 177.5L501.08 181.57M519.67 202.13L510.16 205.22M526.49 227.61L516.71 229.69M530.62 253.66L520.67 254.7M532 280L522 280M530.62 306.34L520.67 305.3M526.49 332.39L516.71 330.31M519.67 357.87L510.16 354.78M510.21 382.5L501.08 378.43M498.24 406L489.58 401M483.87 428.12L475.78 422.24M467.27 448.62L459.84 441.93M448.62 467.27L441.93 459.84M428.12 483.87L422.24 475.78M406 498.24L401 489.58M382.5 510.21L378.43 501.08M357.87 519.67L354.78 510.16M332.39 526.49L330.31 516.71M306.34 530.62L305.3 520.67M280 532L280 522M253.66 530.62L254.7 520.67M227.61 526.49L229.69 516.71M202.13 519.67L205.22 510.16M177.5 510.21L181.57 501.08M154 498.24L159 489.58M131.88 483.87L137.76 475.78M111.38 467.27L118.07 459.84M92.73 448.62L100.16 441.93M76.13 428.12L84.22 422.24M61.76 406L70.42 401M49.79 382.5L58.92 378.43M40.33 357.87L49.84 354.78M33.51 332.39L43.29 330.31M29.38 306.34L39.33 305.3M28 280L38 280M29.38 253.66L39.33 254.7M33.51 227.61L43.29 229.69M40.33 202.13L49.84 205.22M49.79 177.5L58.92 181.57M61.76 154L70.42 159M76.13 131.88L84.22 137.76M92.73 111.38L100.16 118.07M111.38 92.73L118.07 100.16M131.88 76.13L137.76 84.22M154 61.76L159 70.42M177.5 49.79L181.57 58.92M202.13 40.33L205.22 49.84M227.61 33.51L229.69 43.29M253.66 29.38L254.7 39.33",
+        "pathSize": [560, 560], "stroke": { "color": "$color.line", "width": 2 }
+      },
+      {
+        "type": "shape", "id": "marks", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "path": "M280 28L280 48M406 61.76L396 79.08M498.24 154L480.92 164M532 280L512 280M498.24 406L480.92 396M406 498.24L396 480.92M280 532L280 512M154 498.24L164 480.92M61.76 406L79.08 396M28 280L48 280M61.76 154L79.08 164M154 61.76L164 79.08",
+        "pathSize": [560, 560], "stroke": { "color": "$color.dim", "width": 2 }
+      },
+      {
+        "type": "gauge", "id": "minutes", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "value": "{{ minute(system.time) / 60 }}", "startAngle": 0, "endAngle": 360, "thickness": "$stroke.ring",
+        "track": "$color.line", "fill": "$color.accent", "transitions": { "value": "$motion.level" }
+      },
+      {
+        "type": "gauge", "id": "hours", "box": { "left": 54, "right": 54, "top": 54, "bottom": 54 },
+        "value": "{{ ((hour(system.time) >= 12 ? hour(system.time) - 12 : hour(system.time)) + minute(system.time) / 60) / 12 }}",
+        "startAngle": 0, "endAngle": 360, "thickness": "$stroke.thin", "track": "#00000000", "fill": "$color.ink",
+        "transitions": { "value": "$motion.level" }
+      },
+      {
+        "type": "frame", "id": "middle", "box": { "centerX": 0, "centerY": 8 },
+        "layout": { "type": "column", "gap": 2, "align": "center" },
+        "children": [
+          {
+            "type": "text", "id": "time", "style": "$type.time", "color": "$color.ink",
+            "text": "{{ format(system.time, 'time') }}"
+          },
+          {
+            "type": "text", "id": "period", "style": "$type.title", "color": "$color.dim",
+            "text": "{{ format(system.time, 'period') }}", "fallback": "",
+            "visibleWhen": "format(system.time, 'period') != ''"
+          },
+          {
+            "type": "text", "id": "day", "style": "$type.title", "color": "$color.dim",
+            "text": "{{ format(system.time, 'weekday') }}"
+          }
+        ]
+      }
+    ]
+  }
+}

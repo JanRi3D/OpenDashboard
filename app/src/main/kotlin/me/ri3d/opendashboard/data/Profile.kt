@@ -21,6 +21,21 @@ class Profile {
         val slots = LinkedHashMap<String, String>()
     }
 
+    /** Several apps behind one place. */
+    class Folder(var label: String, val apps: ArrayList<String> = ArrayList())
+
+    /** Something inside an app that the app offered as a shortcut. [icon] is a picture of the [PictureStore]. */
+    class Shortcut(val label: String, val intent: String, val icon: String?)
+
+    /** A name and a picture the user gave an app. Null leaves it as the app brings it. */
+    class Look(val label: String?, val icon: String?)
+
+    /** Where the weather is wanted for. */
+    class Spot(val name: String, val latitude: Double, val longitude: Double)
+
+    /** The id of the theme this profile was last used with; null for one that never was in use. */
+    var theme: String? = null
+
     /** `auto`, `day` or `night`. */
     var mode = "auto"
     var clock24 = true
@@ -35,13 +50,39 @@ class Profile {
     /** The scenario of invented data, or null. */
     var demo: String? = null
 
-    /** Place of a theme to package name, as in `app('home.1')`. Shared by all themes that use the same names. */
+    /** Null as long as the user has not asked for weather. */
+    var weather: Spot? = null
+
+    /**
+     * Place of a theme, as in `app('home.1')`, to what is in it: a package name, or [FOLDER] or [SHORTCUT] with a
+     * number. Shared by all themes that use the same names.
+     */
     val places = LinkedHashMap<String, String>()
 
     /** Package names. */
     val favorites = ArrayList<String>()
 
+    /** Number to folder and shortcut. */
+    val folders = LinkedHashMap<String, Folder>()
+    val shortcuts = LinkedHashMap<String, Shortcut>()
+
+    /** Package name to what the user changed about it. */
+    val looks = LinkedHashMap<String, Look>()
+
     private val themes = LinkedHashMap<String, ForTheme>()
+
+    /** A number no folder or shortcut has. */
+    fun free(taken: Map<String, *>): String = generateSequence(1) { it + 1 }.first { it.toString() !in taken }.toString()
+
+    /** Puts something into a place, or nothing, and drops a folder or shortcut that is then nowhere. */
+    fun put(place: String, content: String?) {
+        if (content == null) places.remove(place) else places[place] = content
+        folders.keys.retainAll { FOLDER + it in places.values }
+        shortcuts.keys.retainAll { SHORTCUT + it in places.values }
+    }
+
+    /** The pictures this profile needs. */
+    val pictures: Set<String> get() = (looks.values.mapNotNull { it.icon } + shortcuts.values.mapNotNull { it.icon }).toSet()
 
     fun forTheme(id: String): ForTheme = themes.getOrPut(id) { ForTheme() }
 
@@ -52,6 +93,7 @@ class Profile {
     fun toJson(): String {
         val o = JSONObject()
         o.put("version", 1)
+        theme?.let { o.put("theme", it) }
         o.put("mode", mode)
         o.put("clock24", clock24)
         o.put("miles", miles)
@@ -62,6 +104,10 @@ class Profile {
         demo?.let { o.put("demo", it) }
         o.put("places", map(places))
         o.put("favorites", JSONArray(favorites))
+        weather?.let { o.put("weather", JSONObject().put("name", it.name).put("latitude", it.latitude).put("longitude", it.longitude)) }
+        if (folders.isNotEmpty()) o.put("folders", each(folders) { JSONObject().put("label", it.label).put("apps", JSONArray(it.apps)) })
+        if (shortcuts.isNotEmpty()) o.put("shortcuts", each(shortcuts) { JSONObject().put("label", it.label).put("intent", it.intent).putOpt("icon", it.icon) })
+        if (looks.isNotEmpty()) o.put("looks", each(looks) { JSONObject().putOpt("label", it.label).putOpt("icon", it.icon) })
         val t = JSONObject()
         for ((id, p) in themes) {
             val e = JSONObject()
@@ -81,10 +127,21 @@ class Profile {
         return o
     }
 
+    private fun <T> each(m: Map<String, T>, write: (T) -> JSONObject): JSONObject {
+        val o = JSONObject()
+        for ((k, v) in m) o.put(k, write(v))
+        return o
+    }
+
     companion object {
+        /** What the content of a place starts with if it is not an app. Package names have no colon. */
+        const val FOLDER = "folder:"
+        const val SHORTCUT = "shortcut:"
+
         /** Throws if [text] is not a profile. What is missing or unknown keeps its default. */
-        fun parse(text: String): Profile {
-            val o = JSONObject(text)
+        fun parse(text: String): Profile = outsideJson { read(JSONObject(text)) }
+
+        private fun read(o: JSONObject): Profile {
             val p = Profile()
             p.mode = o.optString("mode", p.mode).takeIf { it == "day" || it == "night" } ?: "auto"
             p.clock24 = o.optBoolean("clock24", p.clock24)
@@ -96,6 +153,17 @@ class Profile {
             p.demo = text(o, "demo")
             read(o.optJSONObject("places"), p.places)
             o.optJSONArray("favorites")?.let { for (i in 0 until it.length()) p.favorites.add(it.optString(i)) }
+            p.theme = text(o, "theme")
+            o.optJSONObject("weather")?.let {
+                val spot = Spot(it.optString("name"), it.optDouble("latitude"), it.optDouble("longitude"))
+                if (spot.latitude in -90.0..90.0 && spot.longitude in -180.0..180.0) p.weather = spot
+            }
+            each(o.optJSONObject("folders")) { id, e ->
+                val apps = e.optJSONArray("apps")
+                p.folders[id] = Folder(e.optString("label"), List(apps?.length() ?: 0) { apps!!.optString(it) }.filterTo(ArrayList()) { it.isNotEmpty() })
+            }
+            each(o.optJSONObject("shortcuts")) { id, e -> p.shortcuts[id] = Shortcut(e.optString("label"), e.optString("intent"), picture(e)) }
+            each(o.optJSONObject("looks")) { id, e -> p.looks[id] = Look(text(e, "label"), picture(e)) }
             val t = o.optJSONObject("themes")
             if (t != null) {
                 for (id in t.keys()) {
@@ -111,6 +179,13 @@ class Profile {
         }
 
         private fun text(o: JSONObject, key: String): String? = if (o.has(key)) o.optString(key).ifEmpty { null } else null
+
+        /** A name of a picture, and nothing that leads elsewhere. */
+        private fun picture(o: JSONObject): String? = text(o, "icon")?.takeIf { PictureStore.isName(it) }
+
+        private inline fun each(o: JSONObject?, take: (String, JSONObject) -> Unit) {
+            if (o != null) for (k in o.keys()) o.optJSONObject(k)?.let { take(k, it) }
+        }
 
         private fun read(o: JSONObject?, into: MutableMap<String, String>) {
             if (o != null) for (k in o.keys()) into[k] = o.optString(k)

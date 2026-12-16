@@ -3,27 +3,43 @@ package me.ri3d.opendashboard
 import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.os.SystemClock
 import android.util.Log
 import me.ri3d.opendashboard.data.AppCatalog
+import me.ri3d.opendashboard.data.Backup
+import me.ri3d.opendashboard.data.CarData
+import me.ri3d.opendashboard.data.CarText
 import me.ri3d.opendashboard.data.HostPictures
 import me.ri3d.opendashboard.data.MediaData
+import me.ri3d.opendashboard.data.PictureStore
 import me.ri3d.opendashboard.data.Profile
+import me.ri3d.opendashboard.data.Profiles
 import me.ri3d.opendashboard.data.SystemData
+import me.ri3d.opendashboard.data.WeatherData
+import me.ri3d.opendashboard.platform.PictureDecoder
 import me.ri3d.opendashboard.platform.readSafely
 import me.ri3d.opendashboard.platform.writeSafely
 import me.ri3d.opendashboard.theme.Contrast
 import me.ri3d.opendashboard.theme.LoadedTheme
 import me.ri3d.opendashboard.theme.StartGuard
+import me.ri3d.opendashboard.theme.ThemeEntry
 import me.ri3d.opendashboard.theme.ThemeStore
+import me.ri3d.opendashboard.ui.Shortcuts
 import org.opendashboard.engine.data.DemoData
+import org.opendashboard.engine.expr.Cell
+import org.opendashboard.engine.expr.Kind
 import org.opendashboard.engine.expr.FormatSettings
 import org.opendashboard.engine.expr.Formats
 import org.opendashboard.engine.scene.DataStore
+import org.opendashboard.engine.scene.Item
+import org.opendashboard.engine.scene.ItemList
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -31,6 +47,7 @@ import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.Executors
 import kotlin.math.max
+import kotlin.system.exitProcess
 
 class OpenDashboardApp : Application() {
     override fun onCreate() {
@@ -38,9 +55,15 @@ class OpenDashboardApp : Application() {
         // Nothing else may happen here: the rescue screen has to come up even if everything below fails.
         val before = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            try {
+            val restarts = try {
                 Launcher.recordCrash(this, error)
             } catch (_: Throwable) {
+                false
+            }
+            if (restarts) {
+                Log.e("OpenDashboard", "The theme ended the launcher, which starts again", error)
+                Process.killProcess(Process.myPid())
+                exitProcess(10)
             }
             before?.uncaughtException(thread, error)
         }
@@ -73,24 +96,31 @@ class Launcher private constructor(val context: Context) {
 
     val store = DataStore()
     val formats = Formats()
-    var profile = Profile()
+    val profiles = Profiles.open(context.filesDir)
+    var profile = profiles.read(profiles.active)
         private set
-    private val profileFile = File(context.filesDir, "profile.json")
     private val guardFile = File(context.filesDir, "start.json")
 
     val guard = StartGuard(
         read = { guardFile.readSafely { String(it, Charsets.UTF_8).takeIf { t -> t.trimEnd().endsWith("}") } } },
         write = { guardFile.writeSafely(it.toByteArray()) },
+        installed = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime,
     )
 
     private val screenSide: Int = context.resources.displayMetrics.let { max(it.widthPixels, it.heightPixels) }
-    val pictures = HostPictures(context, Executors.newSingleThreadExecutor { Thread(it, "icons").apply { priority = Thread.MIN_PRIORITY } }, iconSize()) {
+    val pictureStore = PictureStore(File(context.filesDir, "pictures"), PictureDecoder(context, File(context.cacheDir, "pictures")), iconSize())
+    val pictures = HostPictures(context, pictureStore, Executors.newSingleThreadExecutor { Thread(it, "icons").apply { priority = Thread.MIN_PRIORITY } }, iconSize()) {
         for (s in screens.toList()) s.onPicturesArrived()
     }
-    val apps = AppCatalog(context, store, { profile }, pictures, worker) { changed() }
+    val apps = AppCatalog(context, store, { profile }, pictures, worker, { car.refresh() }) { changed() }
     val media = MediaData(context, store, pictures) { changed() }
+    val weather = WeatherData(context, store, { language }) { changed() }
+    val car: CarData = CarData(context, store, worker, CarText(formats) { language }) { changed() }
     private val system = SystemData(context, store) { changed() }
     val themes = ThemeStore(context, pictures::find, screenSide)
+
+    /** How the theme inside the app appears in lists. */
+    val builtIn = ThemeEntry(null, BuildConfig.DEFAULT_THEME, "Minimal Black", BuildConfig.VERSION_NAME)
 
     /** The theme in use, or null until it is loaded. */
     var home: LoadedTheme? = null
@@ -103,7 +133,6 @@ class Launcher private constructor(val context: Context) {
         private set
 
     init {
-        profileFile.readSafely { Profile.parse(String(it, Charsets.UTF_8)) }?.let { profile = it }
         applyFormats()
     }
 
@@ -118,7 +147,10 @@ class Launcher private constructor(val context: Context) {
             system.start()
             apps.start()
             media.start()
+            weather.use(profile.weather)
+            weather.start()
             restartDemo()
+            car.start()
             updateNight()
         }
         if (screen !in screens) screens.add(screen)
@@ -130,6 +162,8 @@ class Launcher private constructor(val context: Context) {
             system.stop()
             apps.stop()
             media.stop()
+            weather.stop()
+            car.stop()
             main.removeCallbacks(demoTick)
             // Whoever left the launcher got through its start.
             main.removeCallbacks(stable)
@@ -194,6 +228,10 @@ class Launcher private constructor(val context: Context) {
                     loadMillis = SystemClock.elapsedRealtime() - begin
                     home = loaded
                     homeFailure = null
+                    if (profile.theme != loaded.theme.id) {
+                        profile.theme = loaded.theme.id
+                        keepProfile()
+                    }
                     applyLook()
                     for (s in screens.toList()) s.onThemeChanged()
                 }
@@ -300,13 +338,123 @@ class Launcher private constructor(val context: Context) {
     fun change(edit: Profile.() -> Unit) {
         val before = content()
         profile.edit()
+        keepProfile()
+        profileChanged(content() != before)
+    }
+
+    private fun keepProfile() {
+        val id = profiles.active
         val text = profile.toJson()
-        worker.execute { profileFile.writeSafely(text.toByteArray()) }
+        worker.execute { profiles.write(id, text) }
+    }
+
+    private fun keepProfiles() {
+        val text = profiles.indexText()
+        worker.execute { profiles.writeIndex(text) }
+    }
+
+    private fun profileChanged(rebuild: Boolean) {
         applyFormats()
         applyLook()
         apps.publish()
+        weather.use(profile.weather)
         restartDemo()
-        lookChanged(content() != before)
+        lookChanged(rebuild)
+    }
+
+    // ---------------------------------------------------------------- profiles
+
+    /** Goes over to another profile, with the theme it was last used with. */
+    fun useProfile(id: String) {
+        if (id == profiles.active || id !in profiles.names) return
+        profiles.use(id)
+        keepProfiles()
+        takeProfile(profiles.read(id))
+    }
+
+    private fun takeProfile(next: Profile) {
+        profile = next
+        profileChanged(true)
+        val wanted = next.theme
+        if (wanted == null || wanted == home?.theme?.id) return
+        val inUse = guard.active
+        worker.execute {
+            val entry = themes.list(builtIn, inUse).firstOrNull { it.id == wanted }
+            // Its theme may have been deleted meanwhile; then everything stays as it is.
+            main.post { if (entry != null && profile === next) useTheme(entry.file) }
+        }
+    }
+
+    /** A new profile starts as a copy of the one in use, so nobody has to begin with nothing. */
+    fun addProfile(name: String): String {
+        val id = profiles.add(name)
+        val text = profile.toJson()
+        worker.execute { profiles.write(id, text) }
+        keepProfiles()
+        return id
+    }
+
+    fun renameProfile(id: String, name: String) {
+        profiles.rename(id, name)
+        keepProfiles()
+    }
+
+    fun removeProfile(id: String) {
+        if (!profiles.remove(id)) return
+        keepProfiles()
+        tidy()
+    }
+
+    /** Lets go of pictures and shortcuts that no profile uses any more. */
+    fun tidy() {
+        val ids = profiles.names.keys.toList()
+        worker.execute {
+            val all = ids.map { profiles.read(it) }
+            pictureStore.keep(all.flatMapTo(HashSet()) { it.pictures })
+            Shortcuts.keep(context, all.flatMap { it.shortcuts.values })
+        }
+    }
+
+    /** Everything the user set up. Call it on the worker, with [names] and [active] read on the main thread. */
+    fun backup(names: Map<String, String>, active: String): Backup {
+        val contents = names.mapValues { (id, name) -> name to profiles.read(id) }
+        val wanted = contents.values.flatMapTo(LinkedHashSet()) { it.second.pictures }
+        val pictures = LinkedHashMap<String, ByteArray>()
+        for (name in wanted) pictureStore.bytes(name)?.let { pictures[name] = it }
+        return Backup(System.currentTimeMillis(), BuildConfig.VERSION_NAME, contents, active, pictures, themes.installed())
+    }
+
+    /**
+     * Puts a backup in the place of all profiles. Its themes are added to those on this device, after the same check
+     * as any other; the number of refused ones goes to [then].
+     */
+    fun restore(backup: Backup, then: (Int) -> Unit) {
+        val inUse = guard.active
+        val metrics = context.resources.displayMetrics
+        worker.execute {
+            var refused = 0
+            for (bytes in backup.themes) {
+                val checked = themes.check(bytes, metrics.widthPixels, metrics.heightPixels)
+                if (checked.theme == null) refused++ else themes.install(checked, inUse)
+            }
+            // Pictures are made anew, as if the user had just chosen them, and may get other names.
+            val names = HashMap<String, String>()
+            for ((name, bytes) in backup.pictures) pictureStore.add(bytes)?.let { names[name] = it }
+            for ((_, p) in backup.profiles) {
+                val profile = p.second
+                for ((app, look) in profile.looks.toList()) profile.looks[app] = Profile.Look(look.label, look.icon?.let { names[it] })
+                for ((id, s) in profile.shortcuts.toList()) profile.shortcuts[id] = Profile.Shortcut(s.label, s.intent, s.icon?.let { names[it] })
+            }
+            for ((id, p) in backup.profiles) profiles.write(id, p.second.toJson())
+            main.post {
+                profiles.replace(backup.profiles.mapValues { it.value.first }, backup.active)
+                keepProfiles()
+                tidy()
+                pictures.forgetIcons()
+                takeProfile(backup.profiles.getValue(backup.active).second)
+                then(refused)
+            }
+        }
     }
 
     /** What is built into a scene and cannot be exchanged while it runs. */
@@ -331,7 +479,11 @@ class Launcher private constructor(val context: Context) {
         val wanted = profile.demo
         if (wanted != null) {
             if (demoRuns != wanted) demoStart = SystemClock.elapsedRealtime()
-            if (demoRuns == null) media.stop()
+            if (demoRuns == null) {
+                media.stop()
+                weather.silent = true
+                car.silent = true
+            }
             demoRuns = wanted
             demoTick.run()
         } else if (demoRuns != null) {
@@ -339,12 +491,40 @@ class Launcher private constructor(val context: Context) {
             // Nothing invented may stay behind.
             DemoData.write(store, null, 0.0)
             media.start()
+            weather.silent = false
+            weather.publish()
+            car.silent = false
             changed()
         }
     }
 
     /** What has to be written on the screen while invented data is shown. */
-    val badge: String? get() = if (profile.demo != null) "DEMO" else null
+    val badge: String? get() = if (profile.demo != null || car.simulated) "DEMO" else null
+
+    /**
+     * The first warning that means "stop now", for screens that do not show the car's warnings themselves. One the
+     * user has put away comes back only after it was gone.
+     */
+    val alarm: String?
+        get() {
+            store.read("vehicle.warnings", cell)
+            val list = if (cell.kind == Kind.LIST) cell.ref as? ItemList else null
+            val now = List(list?.size ?: 0) {
+                list!!.read(it, cell)
+                cell.ref as? Item
+            }.mapNotNull { if (it?.get("severity") == "crit") it["text"] as? String else null }
+            seenAlarms.retainAll(now)
+            return now.firstOrNull { it !in seenAlarms }
+        }
+
+    private val seenAlarms = HashSet<String>()
+
+    fun hideAlarm() {
+        alarm?.let { seenAlarms.add(it) }
+        changed()
+    }
+
+    private val cell = Cell()
 
     // ---------------------------------------------------------------- problems
 
@@ -353,15 +533,35 @@ class Launcher private constructor(val context: Context) {
     companion object {
         private const val TAG = "OpenDashboard"
         private const val STABLE_MILLIS = 10_000L
+        private const val QUIET_MILLIS = 60_000L
+        private const val CRASH = "crash.txt"
 
         @SuppressLint("StaticFieldLeak") // It is the application's context, which lives as long as the process.
         private var instance: Launcher? = null
 
         fun get(context: Context): Launcher = instance ?: Launcher(context.applicationContext).also { instance = it }
 
-        fun recordCrash(context: Context, e: Throwable) {
-            instance?.guard?.crashing()
-            writeReport(context, "crash.txt", e)
+        /**
+         * Returns whether to end the process without Android's message. That message waits for a tap, and until then
+         * the way back to a theme that works is blocked; Android 4 also takes the home button away from an app that
+         * crashed. Without the message Android starts its home app again at once.
+         *
+         * It must not go on for ever, or the user could not choose another home app. During a start the guard counts.
+         * At any other time, a second crash within a minute is left to Android.
+         */
+        fun recordCrash(context: Context, e: Throwable): Boolean {
+            val guard = instance?.guard
+            val sinceLast = System.currentTimeMillis() - File(context.filesDir, CRASH).lastModified()
+            val restarts = guard != null && (guard.underWay || sinceLast !in 0..QUIET_MILLIS) && isHome(context)
+            guard?.crashing()
+            writeReport(context, CRASH, e)
+            return restarts
+        }
+
+        /** Whether the home button leads here. */
+        fun isHome(context: Context): Boolean {
+            val home = context.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
+            return home?.activityInfo?.packageName == context.packageName
         }
 
         private fun writeReport(context: Context, name: String, e: Throwable) {

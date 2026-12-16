@@ -1,0 +1,212 @@
+{
+  "id": "vehicle", "name": "Vehicle",
+  "root": {
+    "type": "frame", "id": "vehicle.root", "padding": [0, 90],
+    "variants": { "wide": { "padding": [0, 30] }, "tall": { "padding": [0, 30] } },
+    "children": [
+      {
+        "type": "frame", "id": "vehicle.none", "box": { "centerX": 0, "centerY": 0 },
+        "layout": { "type": "column", "gap": 12, "align": "center" },
+        "visibleWhen": "!available(vehicle.speed) && !available(vehicle.fuel.level) && !available(vehicle.battery.level) && status(vehicle.speed) != 'loading'",
+        "children": [
+          {
+            "type": "text", "id": "vehicle.none.title", "style": "$type.name", "color": "$color.ink",
+            "text": "No data from the car"
+          },
+          {
+            "type": "text", "id": "vehicle.none.hint", "box": { "maxWidth": 640 }, "style": "$type.body",
+            "color": "$color.dim",
+            "text": "Everything else works without. An app for the car can be connected in the options.",
+            "align": "center", "maxLines": 3
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "vehicle.scroll", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "children": [
+          {
+            "type": "frame", "id": "vehicle.content", "layout": { "type": "row", "gap": 90, "align": "center" },
+            "variants": {
+              "wide": { "layout": { "type": "grid", "columns": 2, "gap": 40 } },
+              "tall": { "layout": { "type": "column", "gap": 48, "align": "center" } }
+            },
+            "children": [
+              {
+                "type": "frame", "id": "vehicle.dials", "box": { "width": 620 },
+                "layout": { "type": "grid", "columns": 3, "gap": 28 },
+                "variants": { "tall": { "box": { "width": 640 } } },
+                "children": [
+                  {
+                    "type": "use", "id": "vehicle.fuel", "component": "gauge",
+                    "visibleWhen": "available(vehicle.fuel.level)",
+                    "props": {
+                      "icon": "assets/icons/fuel.svg", "level": "vehicle.fuel.level", "low": "0", "high": "1",
+                      "warn": "vehicle.fuel.level < 0.12"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.coolant", "component": "gauge",
+                    "visibleWhen": "available(vehicle.temperature.coolant)",
+                    "props": {
+                      "icon": "assets/icons/coolant.svg",
+                      "level": "mapRange(vehicle.temperature.coolant, 50, 130, 0, 1)", "low": "C", "high": "H",
+                      "warn": "vehicle.temperature.coolant > 110"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.charge", "component": "gauge",
+                    "visibleWhen": "available(vehicle.battery.level)",
+                    "props": {
+                      "icon": "assets/icons/battery.svg", "level": "vehicle.battery.level", "low": "0", "high": "1",
+                      "warn": "vehicle.battery.level < 0.12"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.oil", "component": "gauge",
+                    "visibleWhen": "available(vehicle.temperature.oil)",
+                    "props": {
+                      "icon": "assets/icons/oil.svg", "level": "mapRange(vehicle.temperature.oil, 50, 150, 0, 1)",
+                      "low": "C", "high": "H", "warn": "vehicle.temperature.oil > 135"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.volt", "component": "gauge",
+                    "visibleWhen": "available(vehicle.battery.voltage)",
+                    "props": {
+                      "icon": "assets/icons/volt.svg", "level": "mapRange(vehicle.battery.voltage, 10, 16, 0, 1)",
+                      "low": "10", "high": "16", "warn": "vehicle.battery.voltage < 11.8"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.engine", "component": "gauge",
+                    "visibleWhen": "available(vehicle.rpm)",
+                    "props": {
+                      "icon": "assets/icons/engine.svg", "level": "mapRange(vehicle.rpm, 0, 8000, 0, 1)", "low": "0",
+                      "high": "8", "warn": "vehicle.rpm > 6000"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "frame", "id": "vehicle.values", "box": { "grow": 1 },
+                "layout": { "type": "column", "gap": 14, "align": "stretch" },
+                "variants": { "tall": { "box": { "width": 600 } } },
+                "children": [
+                  {
+                    "type": "use", "id": "vehicle.range", "component": "value",
+                    "visibleWhen": "available(vehicle.range)",
+                    "props": {
+                      "caption": "Range", "value": "{{ format(vehicle.range, 'distance') }}",
+                      "unit": "{{ unit(vehicle.range) }}"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.consumption", "component": "value",
+                    "visibleWhen": "available(vehicle.consumption)",
+                    "props": {
+                      "caption": "Consumption", "value": "{{ format(vehicle.consumption, '0.0') }}", "unit": "l/100 km"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.inside", "component": "value",
+                    "visibleWhen": "available(vehicle.temperature.inside)",
+                    "props": {
+                      "caption": "Inside", "value": "{{ format(vehicle.temperature.inside, 'temperature') }}",
+                      "unit": "{{ unit(vehicle.temperature.inside) }}"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.fl", "component": "value",
+                    "visibleWhen": "available(vehicle.tyres.frontLeft)",
+                    "props": {
+                      "caption": "Tyre, front left", "value": "{{ format(vehicle.tyres.frontLeft, 'pressure') }}",
+                      "unit": "{{ unit(vehicle.tyres.frontLeft) }}", "warn": "vehicle.tyres.frontLeft < 190"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.fr", "component": "value",
+                    "visibleWhen": "available(vehicle.tyres.frontRight)",
+                    "props": {
+                      "caption": "Tyre, front right", "value": "{{ format(vehicle.tyres.frontRight, 'pressure') }}",
+                      "unit": "{{ unit(vehicle.tyres.frontRight) }}", "warn": "vehicle.tyres.frontRight < 190"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.rl", "component": "value",
+                    "visibleWhen": "available(vehicle.tyres.rearLeft)",
+                    "props": {
+                      "caption": "Tyre, rear left", "value": "{{ format(vehicle.tyres.rearLeft, 'pressure') }}",
+                      "unit": "{{ unit(vehicle.tyres.rearLeft) }}", "warn": "vehicle.tyres.rearLeft < 190"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.rr", "component": "value",
+                    "visibleWhen": "available(vehicle.tyres.rearRight)",
+                    "props": {
+                      "caption": "Tyre, rear right", "value": "{{ format(vehicle.tyres.rearRight, 'pressure') }}",
+                      "unit": "{{ unit(vehicle.tyres.rearRight) }}", "warn": "vehicle.tyres.rearRight < 190"
+                    }
+                  }
+                ]
+              },
+              {
+                "type": "frame", "id": "vehicle.lamps", "box": { "width": 280 },
+                "layout": { "type": "grid", "columns": 2, "gap": 28 },
+                "variants": {
+                  "wide": { "box": { "width": 620 }, "layout": { "type": "grid", "columns": 6, "gap": 20 } },
+                  "tall": { "box": { "width": 640 }, "layout": { "type": "grid", "columns": 6, "gap": 20 } }
+                },
+                "children": [
+                  {
+                    "type": "use", "id": "vehicle.brake", "box": { "width": 84 }, "component": "lamp",
+                    "visibleWhen": "available(vehicle.parkingBrake)",
+                    "props": {
+                      "icon": "assets/icons/brake.svg", "lit": "vehicle.parkingBrake ?? false", "colour": "$color.crit"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.doors", "box": { "width": 84 }, "component": "lamp",
+                    "visibleWhen": "available(vehicle.doors.open)",
+                    "props": {
+                      "icon": "assets/icons/doors.svg", "lit": "vehicle.doors.open ?? false", "colour": "$color.crit"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.trunk", "box": { "width": 84 }, "component": "lamp",
+                    "visibleWhen": "available(vehicle.trunk)",
+                    "props": {
+                      "icon": "assets/icons/trunk.svg", "lit": "vehicle.trunk ?? false", "colour": "$color.lamp"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.hood", "box": { "width": 84 }, "component": "lamp",
+                    "visibleWhen": "available(vehicle.hood)",
+                    "props": {
+                      "icon": "assets/icons/hood.svg", "lit": "vehicle.hood ?? false", "colour": "$color.lamp"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.beam", "box": { "width": 84 }, "component": "lamp",
+                    "visibleWhen": "available(vehicle.lights.high)",
+                    "props": {
+                      "icon": "assets/icons/beam.svg", "lit": "vehicle.lights.high ?? false", "colour": "$color.lamp"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "vehicle.light", "box": { "width": 84 }, "component": "lamp",
+                    "visibleWhen": "available(vehicle.lights.low)",
+                    "props": {
+                      "icon": "assets/icons/light.svg", "lit": "vehicle.lights.low ?? false", "colour": "$color.lamp"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "layout": { "type": "column", "gap": 0, "align": "stretch" }, "padding": [48, 0],
+        "visibleWhen": "!(!available(vehicle.speed) && !available(vehicle.fuel.level) && !available(vehicle.battery.level) && status(vehicle.speed) != 'loading')"
+      }
+    ]
+  }
+}

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Quiet, high contrast, one thing at a time. The theme OpenDashboard brings along.",
   "authors": [{"name": "OpenDashboard contributors"}], "license": "Apache-2.0", "engine": ">=1.0", "requires": [],
-  "uses": { "data": ["system", "media", "apps", "vehicle"], "actions": ["navigation", "launch", "media", "system"] },
+  "uses": { "data": ["system", "media", "apps", "weather", "vehicle", "signals"],
+    "actions": ["navigation", "launch", "media", "control", "system"] },
   "screens": ["ultrawide", "wide", "tall"]
 }

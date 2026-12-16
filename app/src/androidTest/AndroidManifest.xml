@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Car data apps that do everything wrong, each in a process of its own. Only part of the checks, never of the launcher. -->
+    <application>
+        <service
+            android:name="me.ri3d.opendashboard.Hostile$Flooding"
+            android:exported="true"
+            android:process=":flooding" />
+        <service
+            android:name="me.ri3d.opendashboard.Hostile$Garbage"
+            android:exported="true"
+            android:process=":garbage" />
+        <service
+            android:name="me.ri3d.opendashboard.Hostile$Hanging"
+            android:exported="true"
+            android:process=":hanging" />
+        <service
+            android:name="me.ri3d.opendashboard.Hostile$Crashing"
+            android:exported="true"
+            android:process=":crashing" />
+    </application>
+</manifest>

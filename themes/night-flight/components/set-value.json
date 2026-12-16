@@ -1,0 +1,45 @@
+{
+  "name": "Value to set",
+  "params": {
+    "value": { "type": "text", "label": "Value" }, "unit": { "type": "text", "label": "Unit", "default": "" },
+    "caption": { "type": "text", "label": "Caption" },
+    "level": { "type": "expression", "label": "Ring, 0 to 1", "optional": true },
+    "can": { "type": "condition", "label": "Can be changed", "default": false },
+    "less": { "type": "action", "label": "On minus" }, "more": { "type": "action", "label": "On plus" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "height": 216 },
+    "children": [
+      {
+        "type": "gauge", "id": "level", "box": { "centerX": 0, "top": 0, "width": 216, "height": 216 },
+        "value": "{{ props.level ?? 0 }}", "startAngle": -130, "endAngle": 130, "thickness": "$stroke.ring",
+        "cap": "round", "track": "$color.line", "fill": "$color.accent", "transitions": { "value": "$motion.level" }
+      },
+      {
+        "type": "frame", "id": "middle", "box": { "centerX": 0, "centerY": -6 },
+        "layout": { "type": "column", "gap": 0, "align": "center" },
+        "children": [
+          { "type": "text", "id": "value", "style": "$type.large", "color": "$color.ink", "text": "{{ props.value }}" },
+          {
+            "type": "text", "id": "unit", "style": "$type.body", "color": "$color.dim", "text": "{{ props.unit }}",
+            "fallback": ""
+          }
+        ]
+      },
+      {
+        "type": "use", "id": "less", "box": { "centerX": -168, "centerY": 0 }, "component": "hex-button",
+        "visibleWhen": "props.can",
+        "props": { "icon": "assets/icons/minus.svg", "size": 104, "tap": "{{ props.less }}" }
+      },
+      {
+        "type": "use", "id": "more", "box": { "centerX": 168, "centerY": 0 }, "component": "hex-button",
+        "visibleWhen": "props.can",
+        "props": { "icon": "assets/icons/plus.svg", "size": 104, "tap": "{{ props.more }}" }
+      },
+      {
+        "type": "text", "id": "caption", "box": { "centerX": 0, "bottom": -14 }, "style": "$type.body",
+        "color": "$color.ink", "text": "{{ props.caption }}"
+      }
+    ]
+  }
+}

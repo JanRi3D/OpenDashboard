@@ -1,0 +1,57 @@
+{
+  "id": "backup", "name": "Backup",
+  "root": {
+    "type": "frame", "id": "backup.root",
+    "children": [
+      {
+        "type": "frame", "id": "backup.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "backup.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "backup.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "Backup"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "backup.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "backup.about", "style": "$type.body", "color": "$color.dim", "maxLines": 3,
+            "text": "One file with all profiles, your themes and your pictures. Keep it on a USB stick, or take it to another device."
+          },
+          {
+            "type": "frame", "id": "backup.grid", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "backup.save", "component": "row",
+                "props": {
+                  "title": "Save a backup", "icon": "assets/icons/export.svg",
+                  "detail": "A file that ends in .odbackup", "tap": { "do": "command", "key": "launcher.backup.save" }
+                }
+              },
+              {
+                "type": "use", "id": "backup.load", "component": "row",
+                "props": {
+                  "title": "Restore a backup", "icon": "assets/icons/import.svg",
+                  "detail": "Shows what is in it before anything changes",
+                  "tap": { "do": "command", "key": "launcher.backup.choose" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

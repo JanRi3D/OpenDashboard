@@ -1,5 +1,6 @@
 package org.opendashboard.engine.scene
 
+import org.opendashboard.engine.expr.Status
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -51,6 +52,26 @@ class DisplayListTest {
         // Values out of range stay inside the track; an unknown value shows none.
         assertEquals("round 0 0 200 10 r 5 5 5 5 #FFFFFFFF", bar("\"{{ state.n }}\"")[1])
         assertEquals(1, bar("\"{{ nobody.knows }}\"").size)
+    }
+
+    /** Whoever made the theme may not have thought of it, so the engine does. */
+    @Test
+    fun anOldValueLooksOld() {
+        val t = page("""{"type":"text","id":"a","style":"${'$'}type.body","color":$ink,"text":"{{ format(vehicle.speed, 'speed') }} km/h"}""")
+        val s = t.scene()
+        fun look(): Pair<String, Double> {
+            s.update()
+            return s.find("a")!!.let { it.text to it.curOpacity }
+        }
+        assertEquals("—" to 1.0, look())
+        t.data.setNumber("vehicle.speed", 10.0)
+        assertEquals("36 km/h" to 1.0, look())
+        t.data.setNumber("vehicle.speed", 10.0, status = Status.STALE)
+        assertEquals("36 km/h" to 0.5, look())
+        t.data.setNumber("vehicle.speed", 10.0)
+        assertEquals("36 km/h" to 1.0, look())
+        t.data.setMissing("vehicle.speed", Status.UNAVAILABLE)
+        assertEquals("—" to 1.0, look())
     }
 
     @Test

@@ -1,0 +1,85 @@
+{
+  "id": "profiles", "name": "Profiles",
+  "root": {
+    "type": "frame", "id": "profiles.root",
+    "children": [
+      {
+        "type": "frame", "id": "profiles.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "profiles.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "profiles.title", "color": "$color.ink", "style": "$type.page",
+            "box": { "grow": 1 }, "text": "Profiles"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "profiles.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "profiles.about", "style": "$type.body", "color": "$color.dim", "maxLines": 3,
+            "text": "Each profile has its own theme, colours, apps and units."
+          },
+          {
+            "type": "repeat", "id": "profiles.list", "source": "launcher.profiles", "as": "profile",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "profiles.row", "component": "row",
+              "props": {
+                "title": "{{ profile.name }}", "icon": "assets/icons/person.svg",
+                "detail": "{{ profile.active ? 'In use' : '' }}",
+                "tap": { "do": "command", "key": "launcher.profile.menu", "value": "{{ profile.id }}" }
+              }
+            }
+          },
+          {
+            "type": "text", "id": "profiles.more", "style": "$type.label", "color": "$color.dim", "maxLines": 3,
+            "text": "New profile"
+          },
+          {
+            "type": "frame", "id": "profiles.new", "layout": { "type": "row", "gap": 16, "align": "center" },
+            "variants": { "tall": {"layout": {"type": "column", "gap": 16, "align": "start"}} },
+            "children": [
+              {
+                "type": "frame", "id": "profiles.name", "box": { "width": 560, "height": 72 },
+                "padding": [0, 0, 0, 24], "layout": { "type": "row", "gap": 14, "align": "center" },
+                "fill": "$color.surface", "radius": 36, "variants": { "tall": {"box": {"width": 560, "height": 72}} },
+                "children": [
+                  {
+                    "type": "input", "id": "profiles.name.input", "value": "state.newName", "placeholder": "Name",
+                    "placeholderColor": "$color.dim", "style": "$type.title", "color": "$color.ink",
+                    "box": { "grow": 1 },
+                    "on": { "submit": [{"do": "command", "key": "launcher.profile.new", "value": "{{ state.newName }}"}] }
+                  },
+                  {
+                    "type": "use", "id": "profiles.name.erase", "component": "icon-button",
+                    "visibleWhen": "state.newName != ''",
+                    "props": { "icon": "assets/icons/close.svg", "tap": {"do": "state.set", "name": "newName", "value": ""} }
+                  }
+                ]
+              },
+              {
+                "type": "use", "id": "profiles.add", "component": "button", "visibleWhen": "state.newName != ''",
+                "props": {"label": "Add", "tap": {"do": "command", "key": "launcher.profile.new", "value": "{{ state.newName }}"}}
+              }
+            ]
+          },
+          {
+            "type": "text", "id": "profiles.copy", "style": "$type.caption", "color": "$color.dim", "maxLines": 3,
+            "text": "It starts as a copy of the one in use."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -8,7 +8,12 @@ import org.json.JSONObject
  * A home app that crashes is started again at once, so a theme that crashes it would lock the user out. Before a
  * theme is loaded the guard notes that a start is under way; after some quiet seconds the note is removed.
  */
-class StartGuard(private val read: () -> String?, private val write: (String) -> Unit) {
+class StartGuard(
+    private val read: () -> String?,
+    private val write: (String) -> Unit,
+    /** When this launcher was installed. An update ends a start that is under way, and may have mended what failed. */
+    private val installed: Long = 0,
+) {
     /** The theme file in use, the one that worked before it; null is the theme the launcher brings along. */
     var active: String? = null
         private set
@@ -22,14 +27,19 @@ class StartGuard(private val read: () -> String?, private val write: (String) ->
     private var unfinished = 0
     private var crashed = false
 
+    /** A start has begun and the quiet seconds after it are not over. */
+    val underWay: Boolean get() = unfinished > 0
+
     init {
         read()?.let {
             val o = JSONObject(it)
             active = o.optString("active").ifEmpty { null }
             lastGood = o.optString("lastGood").ifEmpty { null }
             givenUp = o.optString("givenUp").ifEmpty { null }
-            unfinished = o.optInt("unfinished")
-            crashed = o.optBoolean("crashed")
+            if (o.optLong("installed") == installed) {
+                unfinished = o.optInt("unfinished")
+                crashed = o.optBoolean("crashed")
+            }
         }
     }
 
@@ -106,6 +116,7 @@ class StartGuard(private val read: () -> String?, private val write: (String) ->
         givenUp?.let { o.put("givenUp", it) }
         o.put("unfinished", unfinished)
         o.put("crashed", crashed)
+        o.put("installed", installed)
         write(o.toString())
     }
 }

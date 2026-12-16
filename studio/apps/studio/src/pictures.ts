@@ -12,6 +12,7 @@ export class Pictures {
   private readonly families = new WeakMap<Uint8Array, string>()
   private readonly images = new WeakMap<Uint8Array, ImageBitmap | null>()
   private readonly host = new Map<number, OffscreenCanvas>()
+  private readonly ruler = new OffscreenCanvas(1, 1).getContext('2d')!
   private count = 0
   private pending = 0
 
@@ -108,12 +109,17 @@ export class Pictures {
       const b = bytes(f)
       if (b) this.family(b)
     }
+    const font = (i: number) => {
+      const b = bytes(fonts[i])
+      return b ? this.family(b) : 'sans-serif'
+    }
+    theme.measureForeign((i, character) => {
+      this.ruler.font = `100px "${font(i)}"`
+      return this.ruler.measureText(String.fromCodePoint(character)).width / 100
+    })
     return {
       path: (i) => theme.path(i),
-      font: (i) => {
-        const b = bytes(fonts[i])
-        return b ? this.family(b) : 'sans-serif'
-      },
+      font,
       ofTheme: (i) => {
         const b = bytes(images[i])
         return b ? this.image(b) : null

@@ -1,0 +1,144 @@
+{
+  "id": "source", "name": "Source of car data",
+  "root": {
+    "type": "frame", "id": "source.root",
+    "children": [
+      {
+        "type": "frame", "id": "source.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "source.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "source.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "{{ launcher.source.name }}"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "source.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "source.about", "style": "$type.body", "color": "$color.dim", "maxLines": 4,
+            "visibleWhen": "launcher.source.about != ''", "text": "{{ launcher.source.about }}"
+          },
+          {
+            "type": "text", "id": "source.invented", "style": "$type.body", "color": "$color.warn", "maxLines": 3,
+            "visibleWhen": "launcher.source.simulated ?? false",
+            "text": "The values of this app are invented. A yellow sign says so as long as it is connected."
+          },
+          {
+            "type": "text", "id": "source.fault", "style": "$type.body", "color": "$color.warn", "maxLines": 4,
+            "visibleWhen": "!(launcher.source.usable ?? true)",
+            "text": "This app does not describe properly what it offers: {{ launcher.source.fault }}"
+          },
+          {
+            "type": "text", "id": "source.state", "color": "$color.ink", "style": "$type.title", "maxLines": 3,
+            "visibleWhen": "launcher.source.connected ?? false", "text": "{{ launcher.source.state }}"
+          },
+          {
+            "type": "frame", "id": "source.actions", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "source.connect", "component": "row",
+                "visibleWhen": "(launcher.source.usable ?? false) && (!(launcher.source.connected ?? true) || (launcher.source.refused ?? false))",
+                "props": {
+                  "title": "Connect", "icon": "assets/icons/link.svg", "detail": "The app asks you once for permission.",
+                  "tap": { "do": "command", "key": "launcher.source.connect" }
+                }
+              },
+              {
+                "type": "use", "id": "source.settings", "component": "row",
+                "visibleWhen": "(launcher.source.connected ?? false) && (launcher.source.settings ?? false)",
+                "props": {
+                  "title": "Settings of this app", "icon": "assets/icons/settings.svg",
+                  "tap": { "do": "command", "key": "launcher.source.settings" }
+                }
+              },
+              {
+                "type": "use", "id": "source.prefer", "component": "row",
+                "visibleWhen": "(launcher.source.connected ?? false) && !(launcher.source.first ?? true)",
+                "props": {
+                  "title": "Ask this one first", "icon": "assets/icons/star.svg",
+                  "detail": "For everything that several apps know",
+                  "tap": { "do": "command", "key": "launcher.source.prefer" }
+                }
+              },
+              {
+                "type": "use", "id": "source.disconnect", "component": "row",
+                "visibleWhen": "launcher.source.connected ?? false",
+                "props": {
+                  "title": "Disconnect", "icon": "assets/icons/close.svg",
+                  "tap": { "do": "command", "key": "launcher.source.disconnect" }
+                }
+              }
+            ]
+          },
+          {
+            "type": "text", "id": "source.offers", "style": "$type.label", "color": "$color.dim",
+            "visibleWhen": "count(launcher.source.keys) > 0", "text": "What it can know about a car"
+          },
+          {
+            "type": "text", "id": "source.pick", "style": "$type.caption", "color": "$color.dim", "maxLines": 3,
+            "visibleWhen": "launcher.source.connected ?? false",
+            "text": "Tap a value to see it on the dashboard. The theme decides where."
+          },
+          {
+            "type": "repeat", "id": "source.keys", "source": "launcher.source.keys", "as": "value", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "frame", "id": "source.key", "padding": [10, 24], "fill": "$color.surface", "radius": "$radius.card",
+              "box": { "minHeight": 80 }, "layout": { "type": "row", "gap": 16, "align": "center" },
+              "on": { "tap": {"do": "command", "key": "launcher.source.pick", "value": "{{ value.key }}"} },
+              "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+              "children": [
+                {
+                  "type": "frame", "id": "source.key.texts", "box": { "grow": 1 },
+                  "layout": { "type": "column", "gap": 2, "align": "stretch" },
+                  "children": [
+                    {
+                      "type": "text", "id": "source.key.name", "style": "$type.caption", "color": "$color.dim",
+                      "text": "{{ value.name }}"
+                    },
+                    {
+                      "type": "text", "id": "source.key.value", "color": "$color.ink", "style": "$type.title",
+                      "visibleWhen": "value.value != ''", "text": "{{ value.value }}"
+                    }
+                  ]
+                },
+                {
+                  "type": "icon", "id": "source.key.picked", "icon": "assets/icons/star.svg", "size": 28,
+                  "color": "$color.ink", "visibleWhen": "value.picked"
+                }
+              ]
+            }
+          },
+          {
+            "type": "text", "id": "source.can", "style": "$type.label", "color": "$color.dim",
+            "visibleWhen": "launcher.source.commands != ''", "text": "What it can do in the car"
+          },
+          {
+            "type": "text", "id": "source.commands", "color": "$color.ink", "style": "$type.body", "maxLines": 6,
+            "visibleWhen": "launcher.source.commands != ''", "text": "{{ launcher.source.commands }}"
+          },
+          {
+            "type": "text", "id": "source.asks", "style": "$type.caption", "color": "$color.dim", "maxLines": 3,
+            "visibleWhen": "launcher.source.commands != ''",
+            "text": "Before a theme sends the first command you are asked."
+          }
+        ]
+      }
+    ]
+  }
+}

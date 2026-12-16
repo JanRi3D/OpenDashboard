@@ -1,6 +1,5 @@
 package org.opendashboard.engine.data
 
-import org.opendashboard.engine.expr.Kind
 import org.opendashboard.engine.expr.Quantity
 import org.opendashboard.engine.expr.Status
 import org.opendashboard.engine.scene.DataStore
@@ -29,7 +28,7 @@ object DemoData {
         Scenario("city", "City", 34.0, 18.0, 0.62, 18.0, true, emptyList()),
         Scenario("highway", "Highway", 124.0, 6.0, 0.48, 21.0, true, emptyList()),
         Scenario("parked", "Parked", 0.0, 0.0, 0.62, 16.0, false, emptyList()),
-        Scenario("warning", "Warnings", 88.0, 9.0, 0.08, -2.0, true, listOf("Low fuel" to "warn", "Tyre pressure, rear left" to "crit")),
+        Scenario("warning", "Warnings", 88.0, 9.0, 0.08, -2.0, true, listOf("Tyre pressure, rear left" to "crit", "Low fuel" to "warn")),
     )
 
     /**
@@ -55,17 +54,52 @@ object DemoData {
         store.setNumber("vehicle.temperature.outside", s.outside, Quantity.TEMPERATURE)
         store.setNumber("vehicle.temperature.inside", 21.0, Quantity.TEMPERATURE)
         store.setNumber("vehicle.temperature.coolant", 90.0, Quantity.TEMPERATURE)
+        store.setNumber("vehicle.temperature.oil", 96.0, Quantity.TEMPERATURE)
         store.setText("vehicle.gear", if (kmh == 0.0) "P" else "D")
-        store.setBoolean("vehicle.doors.open", false)
-        store.setBoolean("vehicle.locked", kmh == 0.0)
+        val parked = kmh == 0.0
+        store.setBoolean("vehicle.running", !parked)
+        // Somebody is getting in.
+        store.setBoolean("vehicle.doors.open", parked)
+        store.setBoolean("vehicle.doors.frontLeft", parked)
+        for (k in CLOSED) store.setBoolean(k, false)
+        store.setBoolean("vehicle.locked", false)
+        store.setBoolean("vehicle.parkingBrake", parked)
         store.setBoolean("vehicle.lights.low", s.id == "warning")
+        store.setBoolean("vehicle.lights.high", false)
+        store.setBoolean("vehicle.lights.left", s.id == "city" && seconds % 40.0 > 35.0 && seconds % 0.8 < 0.4)
+        store.setBoolean("vehicle.lights.right", false)
+        store.setNumber("vehicle.tyres.frontLeft", 240.0, Quantity.PRESSURE)
+        store.setNumber("vehicle.tyres.frontRight", 240.0, Quantity.PRESSURE)
+        store.setNumber("vehicle.tyres.rearLeft", if (s.id == "warning") 150.0 else 230.0, Quantity.PRESSURE)
+        store.setNumber("vehicle.tyres.rearRight", 230.0, Quantity.PRESSURE)
+        store.setNumber("vehicle.climate.temperature.driver", 21.0, Quantity.TEMPERATURE)
+        store.setNumber("vehicle.climate.temperature.passenger", 22.0, Quantity.TEMPERATURE)
+        store.setNumber("vehicle.climate.seat.driver", if (s.outside < 3.0) 0.66 else 0.0, Quantity.FRACTION)
+        store.setNumber("vehicle.climate.seat.passenger", 0.0, Quantity.FRACTION)
+        store.setNumber("vehicle.climate.fan", 0.4, Quantity.FRACTION)
+        store.setBoolean("vehicle.climate.cooling", s.outside > 15.0)
+        store.setBoolean("vehicle.climate.defrost.front", false)
+        store.setBoolean("vehicle.climate.defrost.rear", s.outside < 3.0)
+        store.setBoolean("vehicle.climate.recirculation", false)
+        for ((i, k) in OBSTACLES.withIndex()) {
+            // Sensors near the bumper are silent at speed.
+            if (parked) store.setNumber(k, 0.6 + 0.35 * i) else store.setMissing(k, Status.UNAVAILABLE)
+        }
         if (lastWarnings !== s) {
             lastWarnings = s
             warnings = ItemList(s.warnings.map { Item(mapOf("text" to it.first, "severity" to it.second)) })
         }
         store.setList("vehicle.warnings", warnings)
+        store.setList("signals.picked", PICKED)
+        for (k in SETTABLE) store.setBoolean(k, true)
         store.setNumber("weather.temperature", s.outside, Quantity.TEMPERATURE)
+        store.setNumber("weather.high", s.outside + 3.0, Quantity.TEMPERATURE)
+        store.setNumber("weather.low", s.outside - 6.0, Quantity.TEMPERATURE)
         store.setText("weather.condition", if (s.outside < 3.0) "Snow" else "Partly cloudy")
+        store.setText("weather.kind", if (s.outside < 3.0) "snow" else "cloudy")
+        store.setBoolean("weather.day", true)
+        store.setText("weather.place", "Example City")
+        store.setText("weather.source", "Example data")
         val at = if (s.playing) seconds - TRACK * floor(seconds / TRACK) else 72.0
         store.setText("media.state", if (s.playing) "playing" else "paused")
         store.setText("media.title", "Night Drive")
@@ -79,8 +113,9 @@ object DemoData {
 
     private fun clear(store: DataStore) {
         for (k in DataCatalog.keys) {
-            if ((k.group == "Vehicle" || k.group == "Weather" || k.group == "Media") && k.kind != Kind.NONE) store.setMissing(k.key, Status.UNSUPPORTED)
+            if (INVENTED.any { k.key.startsWith(it) }) store.setMissing(k.key, Status.UNSUPPORTED)
         }
+        for (k in SETTABLE) store.setMissing(k, Status.UNSUPPORTED)
     }
 
     private var lastWarnings: Scenario? = null
@@ -94,4 +129,10 @@ object DemoData {
     )
 
     private const val TRACK = 214.0
+
+    private val INVENTED = listOf("vehicle.", "signals.", "weather.", "media.")
+    private val SETTABLE = DataCatalog.keys.map { it.key }.filter { it.startsWith("vehicle.climate.") }.map { it + DataCatalog.SET }
+    private val PICKED = ItemList(listOf("Boost pressure" to "0.8 bar", "Gearbox oil" to "74 °C", "Steering angle" to "3°").map { Item(mapOf("label" to it.first, "value" to it.second)) })
+    private val CLOSED = listOf("vehicle.doors.frontRight", "vehicle.doors.rearLeft", "vehicle.doors.rearRight", "vehicle.trunk", "vehicle.hood")
+    private val OBSTACLES = DataCatalog.keys.map { it.key }.filter { it.startsWith("vehicle.parking.") }
 }

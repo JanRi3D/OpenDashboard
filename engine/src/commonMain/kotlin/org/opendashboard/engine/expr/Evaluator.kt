@@ -268,6 +268,18 @@ class Evaluator(val formats: Formats = Formats()) {
                 out.setText(if (e.function == Fn.UPPER) CaseMap.upper(out.text) else CaseMap.lower(out.text), out.status)
             }
 
+            Fn.HOUR, Fn.MINUTE -> {
+                eval(args[0], scope, sp)
+                if (!out.isPresent) return
+                if (out.kind != Kind.INSTANT) {
+                    out.setNone(Status.ERROR)
+                    return
+                }
+                val minutes = floor(formats.millisOfDay(out.number) / 60_000.0)
+                val hours = floor(minutes / 60.0)
+                out.setNumber(if (e.function == Fn.HOUR) hours else minutes - hours * 60.0, out.status)
+            }
+
             Fn.COUNT -> {
                 eval(args[0], scope, sp)
                 if (!out.isPresent) return

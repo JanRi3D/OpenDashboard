@@ -23,6 +23,38 @@
         "layout": { "type": "column", "gap": 18, "align": "stretch" },
         "children": [
           {
+            "type": "frame", "id": "app.naming", "layout": { "type": "row", "gap": 16, "align": "center" },
+            "variants": { "tall": {"layout": {"type": "column", "gap": 16, "align": "start"}} },
+            "children": [
+              {
+                "type": "frame", "id": "app.name", "box": { "width": 560, "height": 72 }, "padding": [0, 0, 0, 24],
+                "layout": { "type": "row", "gap": 14, "align": "center" }, "fill": "$color.surface", "radius": 36,
+                "variants": { "tall": {"box": {"width": 560, "height": 72}} },
+                "children": [
+                  {
+                    "type": "input", "id": "app.name.input", "value": "state.name", "placeholder": "Name",
+                    "placeholderColor": "$color.dim", "style": "$type.title", "color": "$color.ink",
+                    "box": { "grow": 1 },
+                    "on": { "submit": [{"do": "command", "key": "launcher.app.rename", "value": "{{ state.name }}"}] }
+                  },
+                  {
+                    "type": "use", "id": "app.name.erase", "component": "icon-button",
+                    "visibleWhen": "state.name != ''",
+                    "props": { "icon": "assets/icons/close.svg", "tap": {"do": "state.set", "name": "name", "value": ""} }
+                  }
+                ]
+              },
+              {
+                "type": "use", "id": "app.rename", "component": "button",
+                "visibleWhen": "state.name != launcher.app.label",
+                "props": {
+                  "label": "Use this name",
+                  "tap": { "do": "command", "key": "launcher.app.rename", "value": "{{ state.name }}" }
+                }
+              }
+            ]
+          },
+          {
             "type": "frame", "id": "app.grid", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
             "variants": {
               "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
@@ -42,6 +74,20 @@
                 "props": {
                   "title": "Favourite", "icon": "assets/icons/star.svg", "kind": "switch",
                   "on": "launcher.app.favorite ?? false", "tap": { "do": "command", "key": "launcher.app.favorite" }
+                }
+              },
+              {
+                "type": "use", "id": "app.picture", "component": "row",
+                "props": {
+                  "title": "Choose another picture", "icon": "assets/icons/image.svg",
+                  "detail": "A PNG, JPEG or WebP file", "tap": { "do": "command", "key": "launcher.app.picture" }
+                }
+              },
+              {
+                "type": "use", "id": "app.reset", "component": "row", "visibleWhen": "launcher.app.changed ?? false",
+                "props": {
+                  "title": "Name and picture of the app", "icon": "assets/icons/undo.svg",
+                  "detail": "Takes back what you changed", "tap": { "do": "command", "key": "launcher.app.reset" }
                 }
               },
               {

@@ -1,0 +1,35 @@
+{
+  "name": "Day and signs",
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "row", "gap": 20, "align": "center" },
+    "children": [
+      {
+        "type": "text", "id": "day", "style": "$type.name", "color": "$color.ink",
+        "text": "{{ format(system.time, 'weekday') }}, {{ format(system.time, 'time') }}",
+        "visibleWhen": "!(!available(vehicle.fuel.level) && !available(vehicle.temperature.coolant) && !available(vehicle.battery.level))"
+      },
+      {
+        "type": "text", "id": "time", "style": "$type.name", "color": "$color.ink",
+        "text": "{{ format(system.time, 'time') }}",
+        "visibleWhen": "!available(vehicle.fuel.level) && !available(vehicle.temperature.coolant) && !available(vehicle.battery.level)"
+      },
+      {
+        "type": "text", "id": "outside", "style": "$type.name", "color": "$color.dim",
+        "text": "{{ format(vehicle.temperature.outside, 'temperature') }}{{ unit(vehicle.temperature.outside) }}",
+        "visibleWhen": "available(vehicle.temperature.outside)"
+      },
+      {
+        "type": "icon", "id": "bluetooth", "icon": "assets/icons/bluetooth.svg", "size": 28, "color": "$color.dim",
+        "visibleWhen": "system.bluetooth.connected ?? false"
+      },
+      {
+        "type": "icon", "id": "mobile", "icon": "assets/icons/mobile.svg", "size": 28, "color": "$color.dim",
+        "visibleWhen": "system.mobile.connected ?? false"
+      },
+      {
+        "type": "icon", "id": "wifi", "icon": "assets/icons/wifi.svg", "size": 28, "color": "$color.dim",
+        "visibleWhen": "system.wifi.connected ?? false"
+      }
+    ]
+  }
+}

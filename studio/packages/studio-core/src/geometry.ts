@@ -158,6 +158,63 @@ export interface SnapTargets {
   y: readonly number[]
 }
 
+/** A place at which the distances to the neighbours are the same, and the distances to show there. */
+export interface EqualGap {
+  axis: Axis
+  /** Where the node has to start. */
+  at: number
+  gaps: readonly { from: number; to: number }[]
+  /** Where across the direction the distances are drawn. */
+  across: number
+}
+
+/**
+ * Where [rect] would have the same distance to its neighbours as they have to each other: between two of them, or
+ * after the last or before the first of a row. Only nodes that lie beside it count.
+ */
+export function equalGaps(rect: Rect, siblings: readonly Rect[]): EqualGap[] {
+  return [...alongAxis('x', rect, siblings), ...alongAxis('y', rect, siblings)]
+}
+
+function alongAxis(axis: Axis, rect: Rect, siblings: readonly Rect[]): EqualGap[] {
+  const start = (r: Rect) => (axis === 'x' ? r.x : r.y)
+  const size = (r: Rect) => (axis === 'x' ? r.width : r.height)
+  const otherStart = (r: Rect) => (axis === 'x' ? r.y : r.x)
+  const otherSize = (r: Rect) => (axis === 'x' ? r.height : r.width)
+  const beside = siblings
+    .filter((r) => size(r) > 0 && otherStart(r) < otherStart(rect) + otherSize(rect) && otherStart(rect) < otherStart(r) + otherSize(r))
+    .sort((a, b) => start(a) - start(b))
+  const out: EqualGap[] = []
+  const across = otherStart(rect) + otherSize(rect) / 2
+  for (let i = 0; i + 1 < beside.length; i++) {
+    const a = beside[i]!
+    const b = beside[i + 1]!
+    const end = start(a) + size(a)
+    const gap = start(b) - end
+    if (gap <= 0) continue
+    const free = gap - size(rect)
+    if (free >= 2) {
+      const at = end + free / 2
+      out.push({ axis, at, gaps: [{ from: end, to: at }, { from: at + size(rect), to: start(b) }], across })
+    }
+    const last = start(b) + size(b)
+    out.push({ axis, at: last + gap, gaps: [{ from: end, to: start(b) }, { from: last, to: last + gap }], across })
+    out.push({ axis, at: start(a) - gap - size(rect), gaps: [{ from: start(a) - gap, to: start(a) }, { from: end, to: start(b) }], across })
+  }
+  return out
+}
+
+/** The equal distance nearest to where [rect] is, for each direction, if one is within reach. */
+export function snapToGaps(rect: Rect, siblings: readonly Rect[], reach: number): { x: EqualGap | null; y: EqualGap | null } {
+  const best = (axis: Axis) => {
+    const at = axis === 'x' ? rect.x : rect.y
+    let found: EqualGap | null = null
+    for (const g of equalGaps(rect, siblings)) if (g.axis === axis && Math.abs(g.at - at) <= reach && (!found || Math.abs(g.at - at) < Math.abs(found.at - at))) found = g
+    return found
+  }
+  return { x: best('x'), y: best('y') }
+}
+
 /** The lines a node can sit on: edges and centre of the parent's area and of everything beside it. */
 export function snapTargets(inner: Rect, siblings: readonly Rect[]): SnapTargets {
   const x: number[] = []

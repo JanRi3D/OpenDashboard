@@ -62,6 +62,10 @@ class Scene private constructor(
     private val builtForNumbers = tokens.numbersVersion
     private val pageRoot: SceneNode? = findPageRoot(root)
 
+    /** What a swipe moves: the page inside the shell, or everything if there is no shell. */
+    private val swiped: SceneNode = pageRoot ?: root
+    private var drag = 0.0
+
     private var current: SceneNode = root
     private var layoutNeeded = true
     private var placeNeeded = false
@@ -229,13 +233,14 @@ class Scene private constructor(
     private fun own(n: SceneNode) {
         n.curOpacity = unit(number(n, Dyn.OPACITY, 1.0))
         // Most nodes have none of these. An entry adds to them, so with one they are set anew every time.
-        val any = n.rules != null || n.enter != null
+        val any = n.rules != null || n.enter != null || n === swiped
         if (any || n.dyn[Dyn.ROTATE] != null) n.curRotate = number(n, Dyn.ROTATE, 0.0)
         if (any || n.dyn[Dyn.SCALE] != null) n.curScale = number(n, Dyn.SCALE, 1.0)
         if (any || n.dyn[Dyn.MOVE_X] != null) n.curMoveX = number(n, Dyn.MOVE_X, 0.0)
         if (any || n.dyn[Dyn.MOVE_Y] != null) n.curMoveY = number(n, Dyn.MOVE_Y, 0.0)
         // A page host's entry belongs to the page it opens; see enterPage.
         if (n.type != SceneNode.PAGE_HOST) n.enter?.let { enter(n, it) }
+        if (n === swiped && !reduceMotion) n.curMoveX += drag
         when (n.type) {
             SceneNode.FRAME, SceneNode.SHAPE, SceneNode.REPEAT, SceneNode.SCROLL -> {
                 n.curFill = color(n, Dyn.FILL, Colors.TRANSPARENT)
@@ -436,7 +441,10 @@ class Scene private constructor(
     private fun text(n: SceneNode): String {
         val v = pick(n, Dyn.TEXT) ?: return n.fallback
         evaluator.evaluateText(v.template!!, scope, cell)
-        return if (cell.kind == Kind.TEXT) cell.text else n.fallback
+        if (cell.kind != Kind.TEXT) return n.fallback
+        // In every theme, what is no longer sure looks like it.
+        if (cell.status == Status.STALE) n.curOpacity *= STALE_OPACITY
+        return cell.text
     }
 
     private fun picture(n: SceneNode): Any? {
@@ -569,6 +577,9 @@ class Scene private constructor(
 
     fun longPress(node: SceneNode, host: ActionHost): Boolean = perform(node, node.onLongPress, host)
 
+    /** Enter was pressed while writing into the input [node]. */
+    fun submit(node: SceneNode, host: ActionHost): Boolean = perform(node, node.onSubmit, host)
+
     private fun perform(node: SceneNode, actions: Array<ActionDef>?, host: ActionHost): Boolean {
         if (actions == null) return false
         // All arguments are read before the first action changes anything.
@@ -641,7 +652,72 @@ class Scene private constructor(
         dirty = true
     }
 
+    /**
+     * The page a swipe leads to: the next one in the theme's pager with [step] 1, the one before with -1, leaving
+     * out those whose condition does not hold. Null at the end, and on a page that is not in the pager.
+     */
+    fun neighbour(step: Int): String? {
+        val stops = compiler.pager
+        val at = stops.indexOfFirst { it.first == pageId }
+        if (at < 0) return null
+        current = root
+        var i = at + step
+        while (i >= 0 && i < stops.size) {
+            val condition = stops[i].second
+            if (condition == null || evaluator.evaluateCondition(condition, scope)) return stops[i].first
+            i += step
+        }
+        return null
+    }
+
+    /** This page can be swiped away in one direction at least. */
+    val canSwipe: Boolean get() = neighbour(1) != null || neighbour(-1) != null
+
+    /** The page follows a finger that has moved sideways by [by], and only a little where there is nothing to go to. */
+    fun dragPage(by: Double) {
+        val to = if (by != 0.0 && neighbour(if (by < 0.0) 1 else -1) == null) by * 0.2 else by
+        if (to == drag) return
+        drag = to
+        dirty = true
+    }
+
+    /**
+     * The finger has left the screen after moving by [by], at [speed] units a second. Returns the page to open,
+     * which its scene then shows with [enterFromSide], or null if this page stays and goes back to its place.
+     */
+    fun endSwipe(by: Double, speed: Double): String? {
+        val step = if (by < 0.0) 1 else -1
+        val along = if (by < 0.0) -speed else speed
+        val far = (if (by < 0.0) -by else by) >= match.width * SWIPE_SHARE
+        // Moving back again at the end takes the swipe back, however far it went.
+        val target = if (along > -SWIPE_SPEED && (far || along >= SWIPE_SPEED)) neighbour(step) else null
+        if (target == null && drag != 0.0) {
+            swiped.enter = Enter(1.0, 1.0, drag, 0.0, SWIPE_MOTION, 0.0)
+            swiped.since = Double.NaN
+        }
+        drag = 0.0
+        dirty = true
+        return target
+    }
+
+    /** This page was reached by a swipe: it comes in from the right with [step] 1, from the left with -1. */
+    fun enterFromSide(step: Int) {
+        drag = 0.0
+        swiped.enter = Enter(0.0, 1.0, step * match.width * SWIPE_SHARE, 0.0, SWIPE_MOTION, 0.0)
+        swiped.since = Double.NaN
+        dirty = true
+    }
+
     companion object {
+        /** The share of the width a page has to be moved by to change it. */
+        private const val SWIPE_SHARE = 0.15
+
+        /** A quick swipe changes the page however short it is. In units a second. */
+        private const val SWIPE_SPEED = 600.0
+        private val SWIPE_MOTION = Motion(220.0, 0.2, 0.0, 0.0, 1.0)
+
+        private const val STALE_OPACITY = 0.5
+
         private const val WHITE = -1
         private const val BLACK = 0xFF shl 24
         private const val NEVER = -1.0e15

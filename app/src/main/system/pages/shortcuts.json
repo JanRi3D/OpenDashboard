@@ -1,0 +1,57 @@
+{
+  "id": "shortcuts", "name": "Something inside an app",
+  "root": {
+    "type": "frame", "id": "shortcuts.root",
+    "children": [
+      {
+        "type": "frame", "id": "shortcuts.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "shortcuts.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "shortcuts.title", "color": "$color.ink", "style": "$type.page",
+            "box": { "grow": 1 }, "text": "Something inside an app"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "shortcuts.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "shortcuts.about", "style": "$type.body", "color": "$color.dim", "maxLines": 3,
+            "text": "Some apps offer a route, a contact or a playlist for the home screen."
+          },
+          {
+            "type": "text", "id": "shortcuts.loading", "style": "$type.label", "color": "$color.dim",
+            "visibleWhen": "status(launcher.makers) == 'loading'", "maxLines": 3, "text": "Looking for apps …"
+          },
+          {
+            "type": "text", "id": "shortcuts.none", "style": "$type.body", "color": "$color.dim",
+            "visibleWhen": "count(launcher.makers) == 0", "maxLines": 3,
+            "text": "No app on this device offers anything."
+          },
+          {
+            "type": "repeat", "id": "shortcuts.list", "source": "launcher.makers", "as": "maker",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "shortcuts.row", "component": "row",
+              "props": {
+                "title": "{{ maker.label }}", "icon": "assets/icons/link.svg", "detail": "{{ maker.app }}",
+                "tap": { "do": "command", "key": "launcher.shortcut.make", "value": "{{ maker.id }}" }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

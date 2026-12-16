@@ -48,10 +48,11 @@ export function withFreshIds(node: JsonObject, taken: Set<string>): JsonObject {
 
 // ------------------------------------------------------------------------------------------------ tree
 
-/** Leaves out nodes that are inside another one of the list. */
+/** Leaves out nodes that are inside another one of the list, or in it twice. */
 export function outermost(entries: readonly NodeEntry[], doc: ThemeDocument): NodeEntry[] {
   const ids = new Set(entries.map((e) => e.id))
-  return entries.filter((e) => {
+  return entries.filter((e, i) => {
+    if (entries.findIndex((x) => x.id === e.id) !== i) return false
     let p = e.parent
     while (p) {
       if (ids.has(p)) return false
@@ -89,21 +90,74 @@ function insertInto(draft: Draft, parentId: string, index: number, nodes: readon
   draft.set(p.file, [...p.path, 'children'], list)
 }
 
-/** Puts [node] into [parentId]. Its ids are made unique. */
-export function insertNode(editor: Editor, parentId: string, node: JsonObject, index = Infinity, label = 'Insert') {
+/** The components that [node] shows, itself and everything in it. */
+export function shownBy(node: JsonObject): Set<string> {
+  const out = new Set<string>()
+  eachNode(node, (n) => {
+    if (n['type'] === 'use' && typeof n['component'] === 'string') out.add(n['component'])
+  })
+  return out
+}
+
+/** Whether [component] can be shown in what is being edited. A module cannot contain itself, not even through another one. */
+export function fitsIn(doc: ThemeDocument, target: Target, component: string): boolean {
+  if (target.kind === 'page') return true
+  const seen = new Set<string>()
+  const open = [component]
+  while (open.length > 0) {
+    const name = open.pop()!
+    if (name === target.name) return false
+    if (seen.has(name)) continue
+    seen.add(name)
+    const root = doc.json(doc.componentFile(name))?.['root']
+    if (isObject(root)) open.push(...shownBy(root))
+  }
+  return true
+}
+
+function allFit(editor: Editor, nodes: readonly JsonObject[]): boolean {
+  const { doc, target } = editor.getState()
+  return nodes.every((n) => [...shownBy(n)].every((c) => fitsIn(doc, target, c)))
+}
+
+/** Puts [node] into [parentId]. Its ids are made unique. Returns null if it would contain itself there. */
+export function insertNode(editor: Editor, parentId: string, node: JsonObject, index = Infinity, label = 'Insert'): string | null {
+  if (!allFit(editor, [node])) return null
   let id = ''
   const taken = takenIds(editor.doc, editor.getState().target)
   const fresh = withFreshIds(node, taken)
   id = String(fresh['id'])
-  editor.edit(label, (d) => insertInto(d, parentId, index, [fresh]), { select: [id] })
+  editor.edit(label, (d) => insertInto(d, parentId, index, [shownHere(d, parentId, fresh)]), { select: [id] })
   return id
+}
+
+/** While changes are for one screen only, a new node is shown on that screen and hidden on the others. */
+function shownHere(d: Draft, parentId: string, node: JsonObject): JsonObject {
+  const file = d.entry(parentId)?.file
+  if (!file || !d.onlyHere(file)) return node
+  return { ...node, visibleWhen: 'false', variants: { [d.screen]: { visibleWhen: typeof node['visibleWhen'] === 'string' ? node['visibleWhen'] : 'true' } } }
 }
 
 export function removeNodes(editor: Editor, ids: readonly string[]) {
   const entries = outermost(ids.flatMap((id) => editor.entry(id) ?? []), editor.doc).filter(canRemove)
   if (entries.length === 0) return
-  editor.edit(entries.length === 1 ? 'Delete' : `Delete ${entries.length}`, (d) => entries.forEach((e) => removeFrom(d, e.id)), { select: [] })
+  const { only, screen } = editor.getState()
+  editor.edit(
+    only ? 'Hide on this screen' : entries.length === 1 ? 'Delete' : `Delete ${entries.length}`,
+    (d) => {
+      for (const e of entries) {
+        if (!d.onlyHere(e.file)) removeFrom(d, e.id)
+        // What no other screen shows either is gone for good.
+        else if (e.node['visibleWhen'] === 'false' && onlyShownOn(e.node, screen)) removeFrom(d, e.id)
+        else d.setNode(e.id, ['visibleWhen'], 'false')
+      }
+    },
+    { select: [] },
+  )
 }
+
+const onlyShownOn = (node: JsonObject, screen: string) =>
+  Object.entries(isObject(node['variants']) ? node['variants'] : {}).every(([s, v]) => s === screen || !isObject(v) || v['visibleWhen'] === undefined || v['visibleWhen'] === 'false')
 
 /**
  * Moves nodes to another place in the tree. Their boxes are rewritten so that they stay where they are, as far as
@@ -198,6 +252,27 @@ export function placeNodes(draft: Draft, moves: ReadonlyMap<string, Rect>, measu
   }
 }
 
+/** Gives three or more nodes the same distance to each other. The outermost two stay where they are. */
+export function distribute(editor: Editor, ids: readonly string[], axis: Axis, measure: Measure): boolean {
+  const start = (r: Rect) => (axis === 'x' ? r.x : r.y)
+  const size = (r: Rect) => (axis === 'x' ? r.width : r.height)
+  const list = ids.flatMap((id) => {
+    const r = measure(id)
+    return r ? [{ id, r }] : []
+  }).sort((a, b) => start(a.r) - start(b.r))
+  const first = list[0]
+  const last = list.at(-1)
+  if (!first || !last || list.length < 3) return false
+  const gap = (start(last.r) + size(last.r) - start(first.r) - list.reduce((n, x) => n + size(x.r), 0)) / (list.length - 1)
+  const moves = new Map<string, Rect>()
+  let at = start(first.r)
+  for (const { id, r } of list) {
+    moves.set(id, axis === 'x' ? { ...r, x: at } : { ...r, y: at })
+    at += size(r) + gap
+  }
+  return editor.edit('Same distances', (d) => placeNodes(d, moves, measure))
+}
+
 export function setAnchor(editor: Editor, id: string, axis: Axis, anchor: Anchor, measure: Measure) {
   const e = editor.entry(id)
   const rect = measure(id)
@@ -220,11 +295,16 @@ export function setOwnBox(editor: Editor, id: string, own: boolean) {
 
 // ------------------------------------------------------------------------------------------------ groups
 
-/** Wraps nodes of one parent in a container without moving them. Returns its id, or null if that is not possible. */
-export function group(editor: Editor, ids: readonly string[], measure: Measure): string | null {
+/** Nodes that lie beside each other in one container, in their order; null if they do not. */
+export function beside(editor: Editor, ids: readonly string[]): NodeEntry[] | null {
   const entries = outermost(ids.flatMap((id) => editor.entry(id) ?? []), editor.doc).sort((a, b) => a.index - b.index)
-  const parentId = entries[0]?.parent
-  if (!parentId || entries.some((e) => e.parent !== parentId || e.holder !== 'children')) return null
+  const parent = entries[0]?.parent
+  return parent && entries.every((e) => e.parent === parent && e.holder === 'children') ? entries : null
+}
+
+/** A container with [entries] in it, at the place they have now. */
+export function wrapped(editor: Editor, entries: readonly NodeEntry[], measure: Measure): JsonObject | null {
+  const parentId = entries[0]!.parent!
   const parent = measure(parentId)
   const rects = entries.flatMap((e) => measure(e.id) ?? [])
   if (!parent || rects.length !== entries.length) return null
@@ -240,21 +320,37 @@ export function group(editor: Editor, ids: readonly string[], measure: Measure):
     if (layout) frame['layout'] = layout
     frame['children'] = entries.map((e) => e.node)
   }
-  editor.edit(
-    'Group',
-    (d) => {
-      const at = entries[0]!.index
-      for (const e of entries) removeFrom(d, e.id)
-      insertInto(d, parentId, at, [frame])
-    },
-    { select: [id] },
-  )
+  return frame
+}
+
+/** Puts [node] where [entries] are now. */
+export function putInPlace(draft: Draft, entries: readonly NodeEntry[], node: JsonObject) {
+  const at = entries[0]!.index
+  for (const e of entries) removeFrom(draft, e.id)
+  insertInto(draft, entries[0]!.parent!, at, [node])
+}
+
+/** Wraps nodes of one parent in a container without moving them. Returns its id, or null if that is not possible. */
+export function group(editor: Editor, ids: readonly string[], measure: Measure): string | null {
+  const entries = beside(editor, ids)
+  const frame = entries && wrapped(editor, entries, measure)
+  if (!frame) return null
+  const id = String(frame['id'])
+  editor.edit('Group', (d) => putInPlace(d, entries, frame), { select: [id] })
   return id
 }
 
+/** Without the places it has, on any screen. How it looks on each screen stays. */
 function dropBoxes(node: JsonObject): JsonObject {
-  const { box: _, variants: __, ...rest } = node
-  return rest as JsonObject
+  const { box: _, variants, ...rest } = node
+  const out = rest as JsonObject
+  if (!isObject(variants)) return out
+  const looks = Object.entries(variants).flatMap(([screen, v]) => {
+    if (!isObject(v)) return []
+    const { box: __, ...look } = v
+    return Object.keys(look).length > 0 ? [[screen, look as JsonObject] as const] : []
+  })
+  return looks.length > 0 ? { ...out, variants: Object.fromEntries(looks) } : out
 }
 
 /** Puts the children of a container in its place. */
@@ -292,10 +388,13 @@ export function readClipboard(text: string): JsonObject[] | null {
   }
 }
 
-export function pasteNodes(editor: Editor, nodes: readonly JsonObject[], parentId: string, shift: number, label = 'Paste', index = Infinity) {
+/** Returns false, and changes nothing, if one of the nodes would contain itself there. */
+export function pasteNodes(editor: Editor, nodes: readonly JsonObject[], parentId: string, shift: number, label = 'Paste', index = Infinity): boolean {
+  if (!allFit(editor, nodes)) return false
   const taken = takenIds(editor.doc, editor.getState().target)
   const fresh = nodes.map((n) => nudged(withFreshIds(n, taken), shift))
   editor.edit(label, (d) => insertInto(d, parentId, index, fresh), { select: fresh.map((n) => String(n['id'])) })
+  return true
 }
 
 /** A little to the side, so that a copy does not hide what it was copied from. */
@@ -376,13 +475,34 @@ function freePlace(taken: ReadonlySet<string>): string {
   return `extra.${n}`
 }
 
+/** Whether a node's size along an axis comes from what is in it. */
+export function takesFromContent(node: JsonObject, axis: 'width' | 'height'): boolean {
+  const box = boxOf(node)
+  if (box[axis] === 'hug') return true
+  if (box[axis] !== undefined || ['shape', 'progress', 'gauge', 'image'].includes(String(node['type']))) return false
+  const [a, b] = axis === 'width' ? ['left', 'right'] : ['top', 'bottom']
+  return !(a! in box && b! in box)
+}
+
+/** Whether a module is as high as its content, whatever its usual height says. */
+export function growsWithContent(doc: ThemeDocument, component: string): boolean {
+  const root = doc.json(doc.componentFile(component))?.['root']
+  return !isObject(root) || takesFromContent(root, 'height')
+}
+
+/** The size a module has where nobody gives it another one. */
+export function usualBox(doc: ThemeDocument, component: string): JsonObject {
+  const size = getIn(doc.json(doc.componentFile(component)), ['size', 'default'])
+  if (!Array.isArray(size)) return {}
+  const [width, height] = size
+  return { ...(typeof width === 'number' ? { width } : {}), ...(typeof height === 'number' && !growsWithContent(doc, component) ? { height } : {}) }
+}
+
 /** A new instance of a component, ready to be put on the canvas. Shortcuts get a place of their own. */
 export function newInstance(doc: ThemeDocument, component: string): JsonObject {
   const taken = new Set(appPlaces(doc))
   const props = neededProps(doc, component, freePlace(taken))
-  const size = getIn(doc.json(doc.componentFile(component)), ['size', 'default'])
-  const box: JsonObject = {}
-  if (Array.isArray(size) && typeof size[0] === 'number') box['width'] = size[0]
+  const box = usualBox(doc, component)
   return { type: 'use', id: component, component, ...(Object.keys(props).length > 0 ? { props } : {}), ...(Object.keys(box).length > 0 ? { box } : {}) }
 }
 
@@ -392,10 +512,10 @@ export function newInstance(doc: ThemeDocument, component: string): JsonObject {
  */
 export function replaceModule(editor: Editor, id: string, component: string) {
   const e = editor.entry(id)
-  if (!e) return
+  if (!e || (component && !fitsIn(editor.doc, editor.getState().target, component))) return
   const old = moduleOf(e)
   const params = getIn(editor.doc.json(editor.doc.componentFile(component)), ['params'])
-  const props: JsonObject = {}
+  const props = component ? neededProps(editor.doc, component, freePlace(new Set(appPlaces(editor.doc)))) : {}
   if (old && isObject(old['props']) && isObject(params)) for (const [k, v] of Object.entries(old['props'])) if (k in params) props[k] = v
   const make = (from: JsonObject): JsonObject => {
     const { props: _, ...rest } = from
@@ -414,28 +534,53 @@ export function replaceModule(editor: Editor, id: string, component: string) {
 
 // ------------------------------------------------------------------------------------------------ pages
 
-export function addPage(editor: Editor, name: string, from?: string): string {
+export function addPage(editor: Editor, name: string, from?: string, layout?: (id: string) => JsonObject): string {
   const doc = editor.doc
   const ids = new Set(doc.pages.map((p) => p.id))
   const id = freshId(name.trim().toLowerCase().replace(/\s+/g, '-').replace(/\./g, '-') || 'page', ids)
-  let src = `pages/${id}.json`
-  for (let n = 2; doc.files.has(src); n++) src = `pages/${id}-${n}.json`
-  const source = from ? doc.json(doc.pages.find((p) => p.id === from)?.src ?? '') : undefined
-  let content: JsonObject
-  if (source && isObject(source['root'])) {
-    const taken = takenIds(doc, { kind: 'page' })
-    // Ids usually start with the page's name; the copy's start with its own.
-    const root = renameNodes(source['root'], (old) => freshId(old.startsWith(`${from}.`) ? `${id}.${old.slice(from!.length + 1)}` : old, taken))
-    content = { ...source, id, name, root }
-  } else {
-    content = { id, name, root: { type: 'frame', id: `${id}.root`, padding: 48, children: [] } }
+  const path = (base: string) => {
+    let p = `pages/${base}.json`
+    for (let n = 2; doc.files.has(p); n++) p = `pages/${base}-${n}.json`
+    return p
+  }
+  const taken = takenIds(doc, { kind: 'page' })
+  // Ids usually start with the page's name; the copy's start with its own. A node keeps its new id in every layout.
+  const renamed = new Map<string, string>()
+  const copy = (file: string): JsonObject | null => {
+    const source = doc.json(file)
+    if (!source || !isObject(source['root'])) return null
+    const root = renameNodes(source['root'], (old) => {
+      if (!renamed.has(old)) renamed.set(old, freshId(old.startsWith(`${from}.`) ? `${id}.${old.slice(from!.length + 1)}` : old, taken))
+      return renamed.get(old)!
+    })
+    return { ...source, id, name, root }
+  }
+  const page: JsonObject = { id, src: path(id) }
+  const files = new Map<string, JsonObject>()
+  const original = from ? doc.pages.find((p) => p.id === from) : undefined
+  files.set(String(page['src']), (original && copy(original.src)) ?? { id, name, root: withFreshIds(layout?.(id) ?? { type: 'frame', id: `${id}.root`, padding: 48, children: [] }, taken) })
+  const own = original && getIn(doc.theme, ['pages', original.index, 'variants'])
+  for (const [screen, file] of Object.entries(isObject(own) ? own : {})) {
+    const content = typeof file === 'string' ? copy(file) : null
+    if (!content) continue
+    const to = path(`${id}-${screen}`)
+    files.set(to, content)
+    page['variants'] = { ...(isObject(page['variants']) ? page['variants'] : {}), [screen]: to }
   }
   editor.edit(from ? 'Duplicate page' : 'Add page', (d) => {
-    d.put(src, content)
+    for (const [file, content] of files) d.put(file, content)
     const list = d.doc.theme['pages']
-    d.set('theme.json', ['pages'], [...(Array.isArray(list) ? list : []), { id, src }])
+    d.set('theme.json', ['pages'], [...(Array.isArray(list) ? list : []), page])
   }, { open: { kind: 'page', id } })
   return id
+}
+
+/** All files of a page: the general one and those for single screen classes. */
+export function pageFiles(doc: ThemeDocument, id: string): string[] {
+  const page = doc.pages.find((p) => p.id === id)
+  if (!page) return []
+  const own = getIn(doc.theme, ['pages', page.index, 'variants'])
+  return [...new Set([page.src, ...Object.values(isObject(own) ? own : {}).filter((f): f is string => typeof f === 'string')])]
 }
 
 export function removePage(editor: Editor, id: string) {
@@ -448,7 +593,8 @@ export function removePage(editor: Editor, id: string) {
   editor.edit('Delete page', (d) => {
     d.set('theme.json', ['pages', page.index], undefined)
     if (doc.start === id) d.set('theme.json', ['start'], next)
-    if (!doc.pages.some((p) => p.id !== id && p.src === page.src)) d.put(page.src, undefined)
+    writePager(d, doc.pager.filter((p) => p.page !== id))
+    for (const f of pageFiles(doc, id)) if (!doc.pages.some((p) => p.id !== id && pageFiles(doc, p.id).includes(f))) d.put(f, undefined)
   }, shown ? { open: { kind: 'page', id: next } } : {})
 }
 
@@ -470,7 +616,42 @@ export function movePage(editor: Editor, id: string, by: number) {
   const next = list.slice()
   const [item] = next.splice(page.index, 1)
   next.splice(to, 0, item!)
-  editor.edit('Move page', (d) => d.set('theme.json', ['pages'], next))
+  editor.edit('Move page', (d) => {
+    d.set('theme.json', ['pages'], next)
+    writePager(d, inPageOrder(d.doc, d.doc.pager))
+  })
+}
+
+type PagerStop = ThemeDocument['pager'][number]
+
+/** A swipe goes through the pages in the order the list of pages has. */
+function inPageOrder(doc: ThemeDocument, stops: PagerStop[]): PagerStop[] {
+  return doc.pages.flatMap((p) => stops.filter((s) => s.page === p.id))
+}
+
+function writePager(d: Draft, stops: PagerStop[]) {
+  // One page alone has no neighbour to swipe to.
+  const list = stops.length < 2 ? undefined : stops.map((s) => (s.when === null ? s.page : { page: s.page, when: s.when }))
+  if (list === undefined && d.doc.theme['pager'] === undefined) return
+  d.set('theme.json', ['pager'], list)
+}
+
+/** Puts a page among those a swipe goes through, or takes it out. The first page put in brings the start page along. */
+export function setSwipe(editor: Editor, id: string, on: boolean) {
+  const doc = editor.doc
+  const others = doc.pager.filter((s) => s.page !== id)
+  if (on && others.length === 0) {
+    const other = id === doc.start ? doc.pages.find((p) => p.id !== id)?.id : doc.start
+    if (other === undefined) return
+    others.push({ page: other, when: null })
+  }
+  if (on) others.push({ page: id, when: null })
+  editor.edit(on ? 'Swipe to page' : 'Do not swipe to page', (d) => writePager(d, inPageOrder(doc, others)))
+}
+
+/** When a swipe leads to this page; null is always. */
+export function setSwipeCondition(editor: Editor, id: string, when: string | null) {
+  editor.edit('Change when to swipe', (d) => writePager(d, editor.doc.pager.map((s) => (s.page === id ? { page: id, when } : s))), { merge: `pager:${id}` })
 }
 
 export function setStartPage(editor: Editor, id: string) {
@@ -512,15 +693,18 @@ export function setStyleProperty(editor: Editor, style: string, key: string, val
 
 // ------------------------------------------------------------------------------------------------ files
 
-export type AssetKind = 'icons' | 'images' | 'fonts'
+export type AssetKind = 'icons' | 'images' | 'fonts' | 'licenses'
+
+/** Licence texts belong to the whole theme and are no assets. */
+export const folderOf = (kind: AssetKind): string => (kind === 'licenses' ? 'licenses' : `assets/${kind}`)
 
 /** Puts a file into the theme under a free name. Returns its path. */
 export function addAsset(draft: Draft, kind: AssetKind, name: string, bytes: Uint8Array): string {
   const dot = name.lastIndexOf('.')
   const stem = (dot > 0 ? name.slice(0, dot) : name).normalize('NFKD').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'file'
   const end = dot > 0 ? name.slice(dot).toLowerCase() : ''
-  let path = `assets/${kind}/${stem}${end}`
-  for (let n = 2; draft.doc.files.has(path); n++) path = `assets/${kind}/${stem}-${n}${end}`
+  let path = `${folderOf(kind)}/${stem}${end}`
+  for (let n = 2; draft.doc.files.has(path); n++) path = `${folderOf(kind)}/${stem}-${n}${end}`
   draft.put(path, bytes)
   return path
 }

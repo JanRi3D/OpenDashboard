@@ -1,0 +1,94 @@
+{
+  "tokens": {
+    "color": {
+      "ground": "#04070E", "sky": "#0B1A33", "glow": "#1B86C83D", "fade": "#1B86C800", "ink": "#EAF6FF",
+      "dim": "#8DAAC2", "line": "#22405E", "edge": "#22405E", "surface": "#0A1526", "accent": "#3FD8FF",
+      "onAccent": "#00141D", "warn": "#FFC04A", "crit": "#FF5F79"
+    },
+    "type": {
+      "orbit": { "font": "Roboto", "weight": 300, "size": 190, "lineHeight": 1, "tracking": -0.04, "digits": "tabular" },
+      "time": { "font": "Roboto", "weight": 300, "size": 148, "lineHeight": 1, "tracking": -0.04 },
+      "large": { "font": "Roboto", "weight": 300, "size": 64, "lineHeight": 1.05, "tracking": -0.02 },
+      "value": {
+        "font": "Roboto", "weight": 300, "size": 44, "lineHeight": 1.05, "tracking": -0.01, "digits": "tabular"
+      },
+      "title": { "font": "Roboto Condensed", "weight": 400, "size": 34, "lineHeight": 1.15 },
+      "body": { "font": "Roboto Condensed", "weight": 400, "size": 25, "lineHeight": 1.2 },
+      "label": { "font": "Roboto Condensed", "weight": 700, "size": 21, "lineHeight": 1.2, "tracking": 0.02 }
+    },
+    "size": { "control": 88, "icon": 32 }, "space": { "page": 48 }, "radius": { "none": 0 },
+    "stroke": { "ring": 7, "thin": 2 },
+    "motion": {
+      "quick": { "duration": 120, "easing": "ease-out" }, "glide": { "duration": 320, "easing": [0.2, 0, 0, 1] },
+      "level": { "duration": 500, "easing": "ease-in-out" }
+    }
+  },
+  "palettes": {
+    "ion": { "label": "Ion", "scheme": "dark" },
+    "aurora": {
+      "label": "Aurora", "scheme": "dark",
+      "color": {
+        "ground": "#030A08", "sky": "#08261F", "glow": "#1FB98A38", "fade": "#1FB98A00", "ink": "#EBFFF7",
+        "dim": "#8DB5A6", "line": "#1F4A3D", "edge": "#1F4A3D", "surface": "#081A15", "accent": "#4DF0B0",
+        "onAccent": "#00180F"
+      }
+    },
+    "plasma": {
+      "label": "Plasma", "scheme": "dark",
+      "color": {
+        "ground": "#09050F", "sky": "#231038", "glow": "#A13BE038", "fade": "#A13BE000", "ink": "#F8EFFF",
+        "dim": "#B39CC6", "line": "#44285E", "edge": "#44285E", "surface": "#170C24", "accent": "#E58AFF",
+        "onAccent": "#1D0029"
+      }
+    },
+    "dawn": {
+      "label": "Dawn", "scheme": "light",
+      "color": {
+        "ground": "#F4F8FB", "sky": "#D6E6F2", "glow": "#FFFFFF99", "fade": "#FFFFFF00", "ink": "#0A1C2B",
+        "dim": "#44596B", "line": "#A9C1D3", "edge": "#A9C1D3", "surface": "#E7F0F6", "accent": "#00617E",
+        "onAccent": "#FFFFFF", "warn": "#8A5200", "crit": "#B3173A"
+      }
+    }
+  },
+  "modes": { "day": "ion", "night": "ion" },
+  "options": [
+    {
+      "id": "glow", "label": "Glow on the horizon", "default": "on",
+      "choices": [
+        { "id": "on", "label": "On" },
+        { "id": "off", "label": "Off", "set": { "color.glow": "#00000000", "color.fade": "#00000000" } }
+      ]
+    },
+    {
+      "id": "rings", "label": "Rings", "default": "thin",
+      "choices": [{ "id": "thin", "label": "Thin" }, { "id": "bold", "label": "Bold", "set": { "stroke.ring": 16 } }]
+    }
+  ],
+  "fonts": [
+    { "family": "Roboto", "weight": 300, "src": "assets/fonts/Roboto-Light.ttf" },
+    { "family": "Roboto Condensed", "weight": 400, "src": "assets/fonts/RobotoCondensed-Regular.ttf" },
+    { "family": "Roboto Condensed", "weight": 700, "src": "assets/fonts/RobotoCondensed-Bold.ttf" }
+  ],
+  "screens": [
+    { "id": "ultrawide", "when": "aspect >= 2.2", "reference": [1920, 720] },
+    { "id": "wide", "when": "aspect >= 1.2", "reference": [1280, 720] },
+    { "id": "tall", "when": "aspect < 1.2", "reference": [720, 1280] }
+  ],
+  "state": {}, "shell": "shell.json",
+  "pages": [
+    { "id": "home", "src": "pages/home.json" },
+    { "id": "media", "src": "pages/media.json" },
+    { "id": "vehicle", "src": "pages/vehicle.json" },
+    { "id": "climate", "src": "pages/climate.json" }
+  ],
+  "start": "home",
+  "pager": [
+    "home",
+    "media",
+    {
+      "page": "vehicle",
+      "when": "available(vehicle.speed) || available(vehicle.fuel.level) || available(vehicle.battery.level)"
+    },
+    { "page": "climate", "when": "available(vehicle.climate.temperature.driver) || available(vehicle.climate.fan)" }
+  ]
+}

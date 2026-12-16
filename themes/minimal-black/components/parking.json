@@ -1,0 +1,379 @@
+{
+  "kind": "module",
+  "name": "Parking",
+  "category": "vehicle",
+  "description": "How near the next obstacles are, in metres.",
+  "size": {
+    "min": [
+      356,
+      260
+    ],
+    "default": [
+      356,
+      260
+    ]
+  },
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "layout": {
+      "type": "column",
+      "gap": 16,
+      "align": "center"
+    },
+    "children": [
+      {
+        "type": "frame",
+        "id": "front",
+        "layout": {
+          "type": "row",
+          "gap": 10
+        },
+        "children": [
+          {
+            "type": "frame",
+            "id": "front.left",
+            "box": {
+              "width": 112,
+              "height": 64
+            },
+            "radius": 14,
+            "fill": "$color.edge",
+            "opacity": 0.5,
+            "rules": [
+              {
+                "if": "available(vehicle.parking.front.left)",
+                "set": {
+                  "opacity": 1
+                }
+              },
+              {
+                "if": "vehicle.parking.front.left < 1.0",
+                "set": {
+                  "fill": "$color.warn"
+                }
+              },
+              {
+                "if": "vehicle.parking.front.left < 0.4",
+                "set": {
+                  "fill": "$color.crit"
+                }
+              }
+            ],
+            "children": [
+              {
+                "type": "text",
+                "id": "front.left.text",
+                "style": "$type.body",
+                "color": "$color.ink",
+                "fallback": "",
+                "box": {
+                  "centerX": 0,
+                  "centerY": 0
+                },
+                "rules": [
+                  {
+                    "if": "vehicle.parking.front.left < 1.0",
+                    "set": {
+                      "color": "$color.ground"
+                    }
+                  }
+                ],
+                "text": "{{ format(vehicle.parking.front.left, '0.0') }}"
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "front.centre",
+            "box": {
+              "width": 112,
+              "height": 64
+            },
+            "radius": 14,
+            "fill": "$color.edge",
+            "opacity": 0.5,
+            "rules": [
+              {
+                "if": "available(vehicle.parking.front.centre)",
+                "set": {
+                  "opacity": 1
+                }
+              },
+              {
+                "if": "vehicle.parking.front.centre < 1.0",
+                "set": {
+                  "fill": "$color.warn"
+                }
+              },
+              {
+                "if": "vehicle.parking.front.centre < 0.4",
+                "set": {
+                  "fill": "$color.crit"
+                }
+              }
+            ],
+            "children": [
+              {
+                "type": "text",
+                "id": "front.centre.text",
+                "style": "$type.body",
+                "color": "$color.ink",
+                "fallback": "",
+                "box": {
+                  "centerX": 0,
+                  "centerY": 0
+                },
+                "rules": [
+                  {
+                    "if": "vehicle.parking.front.centre < 1.0",
+                    "set": {
+                      "color": "$color.ground"
+                    }
+                  }
+                ],
+                "text": "{{ format(vehicle.parking.front.centre, '0.0') }}"
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "front.right",
+            "box": {
+              "width": 112,
+              "height": 64
+            },
+            "radius": 14,
+            "fill": "$color.edge",
+            "opacity": 0.5,
+            "rules": [
+              {
+                "if": "available(vehicle.parking.front.right)",
+                "set": {
+                  "opacity": 1
+                }
+              },
+              {
+                "if": "vehicle.parking.front.right < 1.0",
+                "set": {
+                  "fill": "$color.warn"
+                }
+              },
+              {
+                "if": "vehicle.parking.front.right < 0.4",
+                "set": {
+                  "fill": "$color.crit"
+                }
+              }
+            ],
+            "children": [
+              {
+                "type": "text",
+                "id": "front.right.text",
+                "style": "$type.body",
+                "color": "$color.ink",
+                "fallback": "",
+                "box": {
+                  "centerX": 0,
+                  "centerY": 0
+                },
+                "rules": [
+                  {
+                    "if": "vehicle.parking.front.right < 1.0",
+                    "set": {
+                      "color": "$color.ground"
+                    }
+                  }
+                ],
+                "text": "{{ format(vehicle.parking.front.right, '0.0') }}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "icon",
+        "id": "car",
+        "icon": "assets/icons/car.svg",
+        "size": 72,
+        "color": "$color.ink"
+      },
+      {
+        "type": "frame",
+        "id": "rear",
+        "layout": {
+          "type": "row",
+          "gap": 10
+        },
+        "children": [
+          {
+            "type": "frame",
+            "id": "rear.left",
+            "box": {
+              "width": 112,
+              "height": 64
+            },
+            "radius": 14,
+            "fill": "$color.edge",
+            "opacity": 0.5,
+            "rules": [
+              {
+                "if": "available(vehicle.parking.rear.left)",
+                "set": {
+                  "opacity": 1
+                }
+              },
+              {
+                "if": "vehicle.parking.rear.left < 1.0",
+                "set": {
+                  "fill": "$color.warn"
+                }
+              },
+              {
+                "if": "vehicle.parking.rear.left < 0.4",
+                "set": {
+                  "fill": "$color.crit"
+                }
+              }
+            ],
+            "children": [
+              {
+                "type": "text",
+                "id": "rear.left.text",
+                "style": "$type.body",
+                "color": "$color.ink",
+                "fallback": "",
+                "box": {
+                  "centerX": 0,
+                  "centerY": 0
+                },
+                "rules": [
+                  {
+                    "if": "vehicle.parking.rear.left < 1.0",
+                    "set": {
+                      "color": "$color.ground"
+                    }
+                  }
+                ],
+                "text": "{{ format(vehicle.parking.rear.left, '0.0') }}"
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "rear.centre",
+            "box": {
+              "width": 112,
+              "height": 64
+            },
+            "radius": 14,
+            "fill": "$color.edge",
+            "opacity": 0.5,
+            "rules": [
+              {
+                "if": "available(vehicle.parking.rear.centre)",
+                "set": {
+                  "opacity": 1
+                }
+              },
+              {
+                "if": "vehicle.parking.rear.centre < 1.0",
+                "set": {
+                  "fill": "$color.warn"
+                }
+              },
+              {
+                "if": "vehicle.parking.rear.centre < 0.4",
+                "set": {
+                  "fill": "$color.crit"
+                }
+              }
+            ],
+            "children": [
+              {
+                "type": "text",
+                "id": "rear.centre.text",
+                "style": "$type.body",
+                "color": "$color.ink",
+                "fallback": "",
+                "box": {
+                  "centerX": 0,
+                  "centerY": 0
+                },
+                "rules": [
+                  {
+                    "if": "vehicle.parking.rear.centre < 1.0",
+                    "set": {
+                      "color": "$color.ground"
+                    }
+                  }
+                ],
+                "text": "{{ format(vehicle.parking.rear.centre, '0.0') }}"
+              }
+            ]
+          },
+          {
+            "type": "frame",
+            "id": "rear.right",
+            "box": {
+              "width": 112,
+              "height": 64
+            },
+            "radius": 14,
+            "fill": "$color.edge",
+            "opacity": 0.5,
+            "rules": [
+              {
+                "if": "available(vehicle.parking.rear.right)",
+                "set": {
+                  "opacity": 1
+                }
+              },
+              {
+                "if": "vehicle.parking.rear.right < 1.0",
+                "set": {
+                  "fill": "$color.warn"
+                }
+              },
+              {
+                "if": "vehicle.parking.rear.right < 0.4",
+                "set": {
+                  "fill": "$color.crit"
+                }
+              }
+            ],
+            "children": [
+              {
+                "type": "text",
+                "id": "rear.right.text",
+                "style": "$type.body",
+                "color": "$color.ink",
+                "fallback": "",
+                "box": {
+                  "centerX": 0,
+                  "centerY": 0
+                },
+                "rules": [
+                  {
+                    "if": "vehicle.parking.rear.right < 1.0",
+                    "set": {
+                      "color": "$color.ground"
+                    }
+                  }
+                ],
+                "text": "{{ format(vehicle.parking.rear.right, '0.0') }}"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "text",
+        "id": "caption",
+        "style": "$type.caption",
+        "color": "$color.dim",
+        "text": "Distance in metres"
+      }
+    ]
+  }
+}

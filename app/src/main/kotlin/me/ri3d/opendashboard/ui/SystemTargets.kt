@@ -10,7 +10,7 @@ import android.provider.Settings
 
 /** What `system.open` and the roles of `app.launch` mean on Android. */
 object SystemTargets {
-    private val PAGES = setOf("menu", "settings", "themes", "appearance", "apps", "places", "units", "demo", "diagnostics")
+    private val PAGES = setOf("menu", "settings", "themes", "appearance", "apps", "places", "units", "profiles", "weather", "car", "backup", "demo", "diagnostics")
 
     private val ANDROID = mapOf(
         "android" to Settings.ACTION_SETTINGS,

@@ -1,4 +1,4 @@
-import { duplicate, group, placeNodes, removeNodes, reorder, ungroup, type Rect } from '@opendashboard/studio-core'
+import { detach, duplicate, group, placeNodes, removeNodes, reorder, ungroup, type Rect } from '@opendashboard/studio-core'
 import { studio } from './studio.ts'
 
 const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
@@ -16,10 +16,11 @@ export function installKeys(): () => void {
       studio.export()
       return
     }
-    if (s.mode === 'try') {
+    if (s.mode !== 'edit') {
       if (e.key === 'Escape') studio.set({ mode: 'edit' })
       return
     }
+    if (s.dialog) return
     if (typing(e.target)) return
     const done = () => e.preventDefault()
     const ids = s.editor.selection
@@ -36,6 +37,12 @@ export function installKeys(): () => void {
       } else if (letter === 'd') {
         done()
         duplicate(ed, ids)
+      } else if (e.altKey && letter === 'k') {
+        done()
+        if (ids.length > 0) studio.set({ dialog: { kind: 'saveModule' } })
+      } else if (e.altKey && letter === 'b') {
+        done()
+        ids.forEach((id) => detach(ed, id))
       } else if (letter === 'g') {
         done()
         if (e.shiftKey) ids.forEach((id) => ungroup(ed, id, studio.measure))
@@ -74,7 +81,7 @@ export function installKeys(): () => void {
         // First out of what was entered, then nothing selected.
         if (s.editor.scope) ed.select([s.editor.scope], outerScope(s.editor.scope))
         else if (ids.length > 0) ed.select([])
-        else if (s.editor.target.kind === 'component') studio.open({ kind: 'page', id: ed.doc.start })
+        else if (s.editor.target.kind === 'component') studio.back()
         break
       case 'Enter': {
         if (!first || ids.length !== 1) break
@@ -107,7 +114,7 @@ export function installKeys(): () => void {
   }
 
   const copy = (e: ClipboardEvent) => {
-    if (typing(e.target) || studio.getState().mode === 'try' || !window.getSelection()?.isCollapsed) return
+    if (typing(e.target) || studio.getState().mode !== 'edit' || !window.getSelection()?.isCollapsed) return
     const text = studio.copy()
     if (!text) return
     e.preventDefault()
@@ -115,7 +122,7 @@ export function installKeys(): () => void {
     if (e.type === 'cut') removeNodes(studio.editor!, studio.editor!.getState().selection)
   }
   const paste = (e: ClipboardEvent) => {
-    if (typing(e.target) || studio.getState().mode === 'try') return
+    if (typing(e.target) || studio.getState().mode !== 'edit') return
     if (studio.paste(e.clipboardData?.getData('text/plain') ?? '')) e.preventDefault()
   }
 

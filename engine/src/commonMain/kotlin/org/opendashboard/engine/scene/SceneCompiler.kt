@@ -118,6 +118,9 @@ internal class SceneCompiler(
     /** Every data key the compiled nodes read, in the order they were met. */
     val usedKeys = LinkedHashSet<String>()
 
+    /** The pages a swipe goes through, each with its condition. */
+    val pager = ArrayList<Pair<String, Expr?>>()
+
     private val ids = HashSet<String>()
     private val expanding = ArrayList<String>()
     private var pageDoc: Document? = null
@@ -130,6 +133,10 @@ internal class SceneCompiler(
         val page = theme.page(pageId) ?: return null
         val doc = page.perScreen[screenId] ?: page.document ?: return null
         pageDoc = doc
+        val pagerCtx = Ctx(Src(theme.source, d), "", null, NO_ARGS, true)
+        for (stop in theme.pagerStops) {
+            pager.add(Pair(stop.page, stop.condition?.let { condition(it, "'when'", pagerCtx) }))
+        }
         val shell = theme.shell ?: return pageRoot(doc, 0)
         val ctx = Ctx(Src(shell.file, d), "", null, NO_ARGS, true)
         val root = node(shell.root, ctx, 0)
@@ -298,9 +305,10 @@ internal class SceneCompiler(
         if (condition != null) n.visibleWhen = condition(condition, "'visibleWhen'", ctx)
         val on = src.obj(p["on"], "'on'")
         if (on != null) {
-            src.unknown(on, ON_KEYS, "'on'")
+            src.unknown(on, if (n.type == SceneNode.INPUT) INPUT_ON_KEYS else ON_KEYS, "'on'")
             n.onTap = actions(on["tap"], ctx)
             n.onLongPress = actions(on["longPress"], ctx)
+            if (n.type == SceneNode.INPUT) n.onSubmit = actions(on["submit"], ctx)
         }
     }
 
@@ -1851,6 +1859,7 @@ internal class SceneCompiler(
         private val TEXT_ALIGNS = arrayOf("start", "center", "end")
         private val OVERFLOWS = arrayOf("ellipsis", "clip")
         private val ON_KEYS = setOf("tap", "longPress")
+        private val INPUT_ON_KEYS = ON_KEYS + "submit"
         private val RULE_KEYS = setOf("if", "set")
 
         private val SCROLL_DIRECTIONS = arrayOf("vertical", "horizontal")

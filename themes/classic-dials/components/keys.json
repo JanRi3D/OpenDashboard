@@ -1,0 +1,62 @@
+{
+  "name": "Row of keys",
+  "root": {
+    "type": "frame", "id": "root",
+    "children": [
+      {
+        "type": "shape", "id": "trim", "box": { "left": 0, "right": 0, "top": 0, "height": 4 }, "shape": "rect",
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.5, "color": "$color.chrome2" },
+            { "at": 1, "color": "$color.chrome3" }
+          ]
+        }
+      },
+      {
+        "type": "frame", "id": "row", "box": { "centerX": 0, "top": 16, "height": 84 },
+        "layout": { "type": "row", "gap": 4, "align": "stretch" },
+        "variants": { "tall": { "box": { "left": 10, "right": 10, "top": 16, "height": 84 } } },
+        "children": [
+          {
+            "type": "use", "id": "home", "box": { "width": 168 }, "component": "key",
+            "variants": { "tall": { "box": { "grow": 1 } } },
+            "props": { "label": "Home", "tap": { "do": "nav.home" }, "active": "nav.page == 'home'" }
+          },
+          {
+            "type": "use", "id": "music", "box": { "width": 168 }, "component": "key",
+            "variants": { "tall": { "box": { "grow": 1 } } },
+            "props": { "label": "Music", "tap": { "do": "nav.open", "page": "media" }, "active": "nav.page == 'media'" }
+          },
+          {
+            "type": "use", "id": "car", "box": { "width": 168 }, "component": "key",
+            "visibleWhen": "available(vehicle.speed) || available(vehicle.fuel.level) || available(vehicle.battery.level) || nav.page == 'vehicle'",
+            "variants": { "tall": { "box": { "grow": 1 } } },
+            "props": {
+              "label": "Vehicle", "tap": { "do": "nav.open", "page": "vehicle" }, "active": "nav.page == 'vehicle'"
+            }
+          },
+          {
+            "type": "use", "id": "climate", "box": { "width": 168 }, "component": "key",
+            "visibleWhen": "available(vehicle.climate.temperature.driver) || available(vehicle.climate.fan) || nav.page == 'climate'",
+            "variants": { "tall": { "box": { "grow": 1 } } },
+            "props": {
+              "label": "Climate", "tap": { "do": "nav.open", "page": "climate" }, "active": "nav.page == 'climate'"
+            }
+          },
+          {
+            "type": "use", "id": "all", "box": { "width": 168 }, "component": "key",
+            "variants": { "tall": { "box": { "grow": 1 } } },
+            "props": { "label": "Apps", "tap": { "do": "apps.openDrawer" } }
+          },
+          {
+            "type": "use", "id": "settings", "box": { "width": 168 }, "component": "key",
+            "variants": { "tall": { "box": { "grow": 1 } } },
+            "props": { "label": "Settings", "tap": { "do": "system.open", "target": "menu" } }
+          }
+        ]
+      }
+    ]
+  }
+}

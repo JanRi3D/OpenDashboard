@@ -1,0 +1,124 @@
+{
+  "kind": "module", "name": "Song on a dial", "category": "media",
+  "description": "How far a song has played, on a round instrument.",
+  "size": { "min": [300, 300], "default": [500, 500], "resize": "proportional" },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 500, "height": 500 },
+    "on": { "tap": [{ "do": "nav.open", "page": "media" }] },
+    "children": [
+      {
+        "type": "shape", "id": "bezel", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.35, "color": "$color.chrome2" },
+            { "at": 0.6, "color": "$color.chrome3" },
+            { "at": 1, "color": "$color.chrome2" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "bezel2", "box": { "left": 9, "right": 9, "top": 9, "bottom": 9 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome2" },
+            { "at": 0.5, "color": "$color.chrome3" },
+            { "at": 1, "color": "$color.chrome" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "face", "box": { "left": 18, "right": 18, "top": 18, "bottom": 18 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "radial",
+          "stops": [
+            { "at": 0, "color": "$color.face" },
+            { "at": 0.7, "color": "$color.face" },
+            { "at": 1, "color": "$color.face2" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "parts.minor", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "pathSize": [500, 500],
+        "path": "M38.87 318.6L52.18 314.28M29.22 273.21L43.14 271.74M29.22 226.79L43.14 228.26M38.87 181.4L52.18 185.72M85.02 101.45L95.43 110.82M119.51 70.4L127.74 81.72M159.7 47.19L165.4 59.98M203.84 32.85L206.75 46.55M296.16 32.85L293.25 46.55M340.3 47.19L334.6 59.98M380.49 70.4L372.26 81.72M414.98 101.45L404.57 110.82M461.13 181.4L447.82 185.72M470.78 226.79L456.86 228.26M470.78 273.21L456.86 271.74M461.13 318.6L447.82 314.28",
+        "stroke": { "color": "$color.dim", "width": "$stroke.tick" }
+      },
+      {
+        "type": "shape", "id": "parts.major", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "pathSize": [500, 500],
+        "path": "M57.74 361L78.53 349M57.74 139L78.53 151M250 28L250 52M442.26 139L421.47 151M442.26 361L421.47 349",
+        "stroke": { "color": "$color.ink", "width": "$stroke.mark" }
+      },
+      {
+        "type": "text", "id": "parts.0", "box": { "centerX": -145.5, "centerY": 84 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "0"
+      },
+      {
+        "type": "text", "id": "parts.1", "box": { "centerX": -145.5, "centerY": -84 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "¼"
+      },
+      {
+        "type": "text", "id": "parts.2", "box": { "centerX": 0, "centerY": -168 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "½"
+      },
+      {
+        "type": "text", "id": "parts.3", "box": { "centerX": 145.5, "centerY": -84 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "¾"
+      },
+      {
+        "type": "text", "id": "parts.4", "box": { "centerX": 145.5, "centerY": 84 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "1"
+      },
+      {
+        "type": "icon", "id": "note", "box": { "centerX": 0, "centerY": -80 }, "icon": "assets/icons/music.svg",
+        "size": 60, "color": "$color.ink"
+      },
+      {
+        "type": "text", "id": "title", "box": { "centerX": 0, "centerY": 96, "maxWidth": 250 }, "style": "$type.small",
+        "color": "$color.ink",
+        "text": "{{ media.title ?? ((media.state ?? 'stopped') == 'playing' ? 'Music is playing' : 'Nothing is playing') }}",
+        "align": "center", "maxLines": 2
+      },
+      {
+        "type": "text", "id": "artist", "box": { "centerX": 0, "centerY": 150, "maxWidth": 180 },
+        "style": "$type.small", "color": "$color.dim", "text": "{{ media.artist }}", "align": "center", "fallback": ""
+      },
+      {
+        "type": "shape", "id": "needle", "box": { "left": 243, "top": 54, "width": 14, "height": 240 }, "shape": "path",
+        "pathSize": [14, 240], "path": "M7 0L9.5 190L12 240L2 240L4.5 190Z", "fill": "$color.needle",
+        "rotate": "{{ mapRange(media.progress ?? 0, 0, 1, -120, 120) }}", "pivot": [0.5, 0.8167],
+        "transitions": { "rotate": "$motion.needle" }
+      },
+      {
+        "type": "shape", "id": "hub", "box": { "centerX": 0, "centerY": 0, "width": 62, "height": 62 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.2, 0], "to": [0.8, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.5, "color": "$color.chrome2" },
+            { "at": 1, "color": "$color.chrome3" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "cap", "box": { "centerX": 0, "centerY": 0, "width": 50, "height": 50 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "radial", "stops": [{ "at": 0, "color": "$color.face" }, { "at": 1, "color": "$color.face2" }]
+        }
+      },
+      {
+        "type": "shape", "id": "glass", "box": { "left": 88, "right": 88, "top": 30, "height": 180 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [{ "at": 0, "color": "$color.glass" }, { "at": 1, "color": "#FFFFFF00" }]
+        }
+      }
+    ]
+  }
+}

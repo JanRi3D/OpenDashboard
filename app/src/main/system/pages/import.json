@@ -86,7 +86,7 @@
             "type": "frame", "id": "import.bad", "visibleWhen": "!(launcher.import.ok ?? true)",
             "layout": { "type": "column", "gap": 8, "align": "stretch" },
             "children": [
-              { "type": "text", "id": "import.badTitle", "color": "$color.ink", "style": "$type.page", "text": "This theme cannot be used" },
+              { "type": "text", "id": "import.badTitle", "color": "$color.ink", "style": "$type.page", "maxLines": 2, "text": "This theme cannot be used" },
               {
                 "type": "text", "id": "import.badText", "style": "$type.body", "color": "$color.dim",
                 "text": "The theme in use stays as it is."

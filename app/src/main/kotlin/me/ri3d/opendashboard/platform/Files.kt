@@ -25,6 +25,13 @@ fun File.writeSafely(bytes: ByteArray) {
     if (!next.renameTo(this)) throw IOException("Cannot replace $path")
 }
 
+/** Deletes the file and its copies. */
+fun File.deleteSafely() {
+    delete()
+    File("$path.old").delete()
+    File("$path.new").delete()
+}
+
 /** The content, or that of the copy if the file itself is missing or [valid] refuses it. Null if neither serves. */
 fun <T> File.readSafely(valid: (ByteArray) -> T?): T? {
     for (f in listOf(this, File("$path.old"))) {

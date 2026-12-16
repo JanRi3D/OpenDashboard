@@ -1,0 +1,99 @@
+{
+  "id": "profile", "name": "Profile",
+  "root": {
+    "type": "frame", "id": "profile.root",
+    "children": [
+      {
+        "type": "frame", "id": "profile.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "profile.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "profile.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "{{ launcher.profile.name }}"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "profile.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "frame", "id": "profile.grid", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "profile.use", "component": "row",
+                "visibleWhen": "!(launcher.profile.active ?? true)",
+                "props": {
+                  "title": "Use this profile", "icon": "assets/icons/check.svg",
+                  "tap": { "do": "command", "key": "launcher.profile.use", "value": "{{ launcher.profile.id }}" }
+                }
+              },
+              {
+                "type": "use", "id": "profile.remove", "component": "row",
+                "visibleWhen": "!(launcher.profile.active ?? true) && !state.sure",
+                "props": {
+                  "title": "Remove", "icon": "assets/icons/trash.svg",
+                  "tap": { "do": "state.set", "name": "sure", "value": true }
+                }
+              },
+              {
+                "type": "use", "id": "profile.removeNow", "component": "row",
+                "visibleWhen": "!(launcher.profile.active ?? true) && state.sure",
+                "props": {
+                  "title": "Really remove?", "icon": "assets/icons/trash.svg", "detail": "This cannot be undone.",
+                  "tap": { "do": "command", "key": "launcher.profile.remove" }
+                }
+              }
+            ]
+          },
+          {
+            "type": "text", "id": "profile.inUse", "style": "$type.body", "color": "$color.dim",
+            "visibleWhen": "launcher.profile.active ?? false", "maxLines": 3,
+            "text": "This profile is in use. To remove it, go over to another one first."
+          },
+          {
+            "type": "frame", "id": "profile.naming", "layout": { "type": "row", "gap": 16, "align": "center" },
+            "variants": { "tall": {"layout": {"type": "column", "gap": 16, "align": "start"}} },
+            "children": [
+              {
+                "type": "frame", "id": "profile.field", "box": { "width": 560, "height": 72 },
+                "padding": [0, 0, 0, 24], "layout": { "type": "row", "gap": 14, "align": "center" },
+                "fill": "$color.surface", "radius": 36, "variants": { "tall": {"box": {"width": 560, "height": 72}} },
+                "children": [
+                  {
+                    "type": "input", "id": "profile.field.input", "value": "state.name", "placeholder": "Name",
+                    "placeholderColor": "$color.dim", "style": "$type.title", "color": "$color.ink",
+                    "box": { "grow": 1 },
+                    "on": { "submit": [{"do": "command", "key": "launcher.profile.rename", "value": "{{ state.name }}"}] }
+                  },
+                  {
+                    "type": "use", "id": "profile.field.erase", "component": "icon-button",
+                    "visibleWhen": "state.name != ''",
+                    "props": { "icon": "assets/icons/close.svg", "tap": {"do": "state.set", "name": "name", "value": ""} }
+                  }
+                ]
+              },
+              {
+                "type": "use", "id": "profile.rename", "component": "button",
+                "visibleWhen": "state.name != '' && state.name != launcher.profile.name",
+                "props": {
+                  "label": "Use this name",
+                  "tap": { "do": "command", "key": "launcher.profile.rename", "value": "{{ state.name }}" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

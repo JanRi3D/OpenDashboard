@@ -1,0 +1,54 @@
+{
+  "kind": "module", "name": "Radio scale", "category": "media",
+  "description": "How far a song has played, on a lit scale like that of an old radio.",
+  "size": { "min": [1000, 148], "default": [1000, 148] },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 1000, "height": 148 },
+    "children": [
+      {
+        "type": "shape", "id": "rim", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "rect",
+        "radius": 12,
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.5, "color": "$color.chrome2" },
+            { "at": 1, "color": "$color.chrome3" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "back", "box": { "left": 6, "right": 6, "top": 6, "bottom": 6 }, "shape": "rect",
+        "radius": 8,
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [
+            { "at": 0, "color": "$color.radioDark" },
+            { "at": 0.45, "color": "$color.radioGlow" },
+            { "at": 1, "color": "$color.radioDark" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "lines", "box": { "left": 0, "top": 8, "width": 1000, "height": 100 }, "shape": "path",
+        "pathSize": [1000, 100],
+        "path": "M30 16L30 92M53.5 48L53.5 92M77 48L77 92M100.5 48L100.5 92M124 48L124 92M147.5 48L147.5 92M171 48L171 92M194.5 48L194.5 92M218 48L218 92M241.5 48L241.5 92M265 16L265 92M288.5 48L288.5 92M312 48L312 92M335.5 48L335.5 92M359 48L359 92M382.5 48L382.5 92M406 48L406 92M429.5 48L429.5 92M453 48L453 92M476.5 48L476.5 92M500 16L500 92M523.5 48L523.5 92M547 48L547 92M570.5 48L570.5 92M594 48L594 92M617.5 48L617.5 92M641 48L641 92M664.5 48L664.5 92M688 48L688 92M711.5 48L711.5 92M735 16L735 92M758.5 48L758.5 92M782 48L782 92M805.5 48L805.5 92M829 48L829 92M852.5 48L852.5 92M876 48L876 92M899.5 48L899.5 92M923 48L923 92M946.5 48L946.5 92M970 16L970 92",
+        "stroke": { "color": "$color.radio", "width": "$stroke.tick" }
+      },
+      {
+        "type": "text", "id": "position", "box": { "left": 30, "bottom": 12 }, "style": "$type.small",
+        "color": "$color.radio", "text": "{{ format(media.position, 'duration') }}", "fallback": ""
+      },
+      {
+        "type": "text", "id": "duration", "box": { "right": 30, "bottom": 12 }, "style": "$type.small",
+        "color": "$color.radio", "text": "{{ format(media.duration, 'duration') }}", "fallback": ""
+      },
+      {
+        "type": "shape", "id": "needle", "box": { "left": 28, "top": 12, "width": 5, "height": 98 }, "shape": "rect",
+        "fill": "$color.radioNeedle", "translate": ["{{ (media.progress ?? 0) * 940 }}", 0],
+        "visibleWhen": "available(media.progress)",
+        "transitions": { "translate": { "duration": 900, "easing": "linear" } }
+      }
+    ]
+  }
+}

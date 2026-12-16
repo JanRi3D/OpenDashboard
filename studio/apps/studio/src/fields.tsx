@@ -1,20 +1,56 @@
 import { cssColor } from '@opendashboard/painter-canvas'
-import { isObject, parseBinding, sameJson, type Json } from '@opendashboard/studio-core'
+import { isObject, paramsOf, parseBinding, type Json, type JsonObject } from '@opendashboard/studio-core'
 import { dataCatalog } from 'opendashboard-engine'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { Formula, type Wanted } from './Formula.tsx'
 import { Icon } from './icons.tsx'
 import { studio, useStudio } from './studio.ts'
 
 export const CATALOG = dataCatalog()
 
+/** How people write what a number measures. Inside, everything is in metres, seconds and shares of one. */
+const UNITS: Record<string, readonly [string, number]> = {
+  speed: ['km/h', 3.6],
+  distance: ['km', 0.001],
+  temperature: ['°C', 1],
+  share: ['%', 100],
+  rotation: ['rpm', 1],
+  duration: ['s', 1],
+  pressure: ['bar', 0.01],
+}
+
+/** A number of the car or the device, in the unit people know it in. */
+export function QuantityField({ quantity, value, label, onChange }: { quantity: string; value: number; label: string; onChange: (v: number) => void }) {
+  const [unit, factor] = UNITS[quantity] ?? ['', 1]
+  const tidy = (v: number, digits: number) => Number(v.toFixed(digits))
+  return (
+    <span className={unit ? 'with-unit' : undefined}>
+      <NumberField label={label} value={tidy(value * factor, 2)} step={quantity === 'pressure' ? 0.1 : 1} onChange={(x) => typeof x === 'number' && onChange(tidy(x / factor, 4))} />
+      {unit && <i>{unit}</i>}
+    </span>
+  )
+}
+
 // ------------------------------------------------------------------------------------------------ building blocks
 
 export function Section({ title, children, extra, closed = false }: { title: string; children: ReactNode; extra?: ReactNode; closed?: boolean }) {
   const [open, setOpen] = useState(!closed)
+  const whole = useRef<HTMLElement>(null)
+  const byHand = useRef(false)
+  useEffect(() => {
+    if (open && byHand.current) whole.current?.scrollIntoView({ block: 'nearest' })
+  }, [open])
   return (
-    <section className="section">
+    <section className="section" ref={whole}>
       <header>
-        <button className="section-title" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button
+          className="section-title"
+          aria-expanded={open}
+          onClick={() => {
+            byHand.current = true
+            setOpen(!open)
+          }}
+        >
           {title}
         </button>
         {extra}
@@ -24,10 +60,13 @@ export function Section({ title, children, extra, closed = false }: { title: str
   )
 }
 
-export function Row({ label, children, wide = false }: { label: string; children: ReactNode; wide?: boolean }) {
+export function Row({ label, children, wide = false, mark }: { label: string; children: ReactNode; wide?: boolean; mark?: ReactNode }) {
   return (
     <div className={wide ? 'row wide' : 'row'}>
-      <span className="row-label">{label}</span>
+      <span className="row-label">
+        {label}
+        {mark}
+      </span>
       <div className="row-value">{children}</div>
     </div>
   )
@@ -188,10 +227,10 @@ export function Check({ value, onChange, children }: { value: boolean; onChange:
   )
 }
 
-export function IconButton({ icon, label, onClick, disabled = false, active = false }: { icon: string; label: string; onClick: () => void; disabled?: boolean; active?: boolean }) {
+export function IconButton({ icon, label, onClick, disabled = false, active = false, size = 16 }: { icon: string; label: string; onClick: () => void; disabled?: boolean; active?: boolean; size?: number }) {
   return (
     <button className={active ? 'icon-button active' : 'icon-button'} aria-label={label} title={label} disabled={disabled} aria-pressed={active || undefined} onClick={onClick}>
-      <Icon name={icon} />
+      <Icon name={icon} size={size} />
     </button>
   )
 }
@@ -207,11 +246,21 @@ export function Popover({ face, label, className = 'plain', children, width = 26
 
   useLayoutEffect(() => {
     if (!open) return setAt(null)
-    const b = button.current!.getBoundingClientRect()
-    const p = panel.current!.getBoundingClientRect()
-    const left = Math.min(Math.max(8, b.right - p.width), window.innerWidth - p.width - 8)
-    const below = b.bottom + 6
-    setAt({ left, top: below + p.height > window.innerHeight - 8 ? Math.max(8, Math.min(b.top - p.height - 6, window.innerHeight - p.height - 8)) : below })
+    const place = () => {
+      const b = button.current?.getBoundingClientRect()
+      const p = panel.current?.getBoundingClientRect()
+      if (!b || !p) return
+      const left = Math.min(Math.max(8, b.right - p.width), window.innerWidth - p.width - 8)
+      const below = b.bottom + 6
+      const most = window.innerHeight - p.height - 8
+      // Below the button, else above it, else as low as it fits.
+      setAt({ left, top: below <= most ? below : Math.max(8, b.top - p.height - 6 >= 8 ? b.top - p.height - 6 : most) })
+    }
+    place()
+    // What is inside can grow, such as a colour that becomes a gradient.
+    const sized = new ResizeObserver(place)
+    sized.observe(panel.current!)
+    return () => sized.disconnect()
   }, [open])
 
   useEffect(() => {
@@ -239,7 +288,7 @@ export function Popover({ face, label, className = 'plain', children, width = 26
         {face}
       </button>
       {open && (
-        <div ref={panel} className="popover" role="dialog" aria-label={label} style={{ width, left: at?.left ?? 0, top: at?.top ?? 0, visibility: at ? 'visible' : 'hidden' }}>
+        <div ref={panel} className="popover" role="dialog" aria-label={label} style={{ width, left: at?.left ?? 0, top: at?.top ?? 0, opacity: at ? 1 : 0 }}>
           {children(() => setOpen(false))}
         </div>
       )}
@@ -256,11 +305,24 @@ export function DataList({ onPick, kinds }: { onPick: (key: string, example: str
   const device = s.devices.find((d) => d.id === s.device)
   const words = find.toLowerCase().split(/\s+/).filter(Boolean)
   const keys = CATALOG.filter((k) => (!kinds || kinds.includes(k.kind)) && words.every((w) => `${k.key} ${k.label} ${k.group}`.toLowerCase().includes(w)))
+  const target = s.editor?.target
+  // A formula of a module can use its settings like data.
+  const settings =
+    s.editor && target?.kind === 'component'
+      ? paramsOf(s.editor.doc, target.name).filter((p) => KIND_OF[p.type] !== undefined && (!kinds || kinds.includes(KIND_OF[p.type]!)) && words.every((w) => `${p.name} ${p.label} setting`.toLowerCase().includes(w)))
+      : []
   let group = ''
   return (
     <div className="data-list">
       <input className="field" autoFocus placeholder="Search" aria-label="Search data" value={find} onChange={(e) => setFind(e.target.value)} />
       <div className="data-scroll">
+        {settings.length > 0 && <h4>Settings of this module</h4>}
+        {settings.map((p) => (
+          <button key={p.name} className="data-item" onClick={() => onPick(`props.${p.name}`, '', KIND_OF[p.type]!)} title={`props.${p.name}`}>
+            <span>{p.label}</span>
+            <b>{typeof p.default === 'string' || typeof p.default === 'number' ? String(p.default) : ''}</b>
+          </button>
+        ))}
         {keys.map((k) => {
           const head = k.group !== group ? <h4 key={`g${k.group}`}>{k.group}</h4> : null
           group = k.group
@@ -279,10 +341,20 @@ export function DataList({ onPick, kinds }: { onPick: (key: string, example: str
             </div>
           )
         })}
-        {keys.length === 0 && <p className="note">Nothing found</p>}
+        {keys.length + settings.length === 0 && <p className="note">Nothing found</p>}
       </div>
     </div>
   )
+}
+
+/** What a setting gives a formula, in the words of the list of data. */
+const KIND_OF: Partial<Record<string, string>> = { text: 'text', number: 'number', condition: 'boolean', expression: 'number', icon: 'picture' }
+
+/** What people call a data key or a setting of the module that is open. */
+export function keyLabel(key: string): string {
+  const e = studio.editor?.getState()
+  if (key.startsWith('props.') && e?.target.kind === 'component') return paramsOf(e.doc, e.target.name).find((p) => p.name === key.slice(6))?.label ?? key
+  return CATALOG.find((k) => k.key === key)?.label ?? key
 }
 
 export const isBound = (v: Json | undefined): v is string => typeof v === 'string' && v.includes('{{')
@@ -294,20 +366,28 @@ export function boundLabel(v: string): string | null {
   return k ? k.label : null
 }
 
-/** A value that is either written out, with the field [children], or comes from data. */
-export function Bindable({ value, onChange, children, kinds, label }: { value: Json | undefined; onChange: (v: Json | undefined) => void; children: ReactNode; kinds?: readonly string[]; label: string }) {
+/** A text, with or without data in it. */
+export function TextField({ value, onChange, label, id, lines }: { value: Json | undefined; onChange: (v: string | undefined) => void; label: string; id?: string; lines?: number }) {
+  const text = typeof value === 'string' ? value : value === undefined ? '' : String(value)
+  return (
+    <Bindable label={label} value={value} onChange={(v) => onChange(v === undefined ? undefined : String(v))}>
+      <Formula {...(id ? { id } : {})} label={label} value={text} wanted="text" lines={lines ?? Math.min(4, 1 + Math.floor(text.length / 30))} onChange={onChange} optional />
+    </Bindable>
+  )
+}
+
+/** A value that is either written out, with the field [children], or comes from data. Without [kinds] it is a text. */
+export function Bindable({ value, onChange, children, kinds, label, level = false }: { level?: boolean; value: Json | undefined; onChange: (v: Json | undefined) => void; children: ReactNode; kinds?: readonly string[]; label: string }) {
   const bound = isBound(value)
   const name = bound ? boundLabel(value) : null
+  const wanted: Wanted = kinds?.includes('number') ? 'number' : ''
   return (
     <div className="bindable">
-      {bound ? (
-        <div className="bound">
-          {name && <span className="chip">{name}</span>}
-          <Field label={`${label}, formula`} value={value} mono lines={value.length > 34 ? 3 : 1} onChange={(t) => onChange(t)} />
-        </div>
-      ) : (
-        children
-      )}
+      {/* A text keeps its field when data comes into it, so that one can go on typing. */}
+      <div className="bound">
+        {name ? <span className="chip">{name}</span> : null}
+        {bound && kinds ? <Formula label={`${label}, formula`} level={level} value={value} wanted={wanted} braces lines={value.length > 34 ? 3 : 1} onChange={onChange} /> : children}
+      </div>
       <Popover face={<Icon name="data" />} label={`${label}: choose data`} className={bound ? 'icon-button active' : 'icon-button'}>
         {(close) => (
           <>
@@ -325,7 +405,8 @@ export function Bindable({ value, onChange, children, kinds, label }: { value: J
             <DataList
               kinds={kinds}
               onPick={(key, example) => {
-                onChange(`{{ ${example || key} }}`)
+                // Where a text is wanted the value is written in the user's units; a number stays one.
+                onChange(`{{ ${(!kinds && example) || key} }}`)
                 close()
               }}
             />
@@ -359,10 +440,10 @@ export function Swatch({ color }: { color: string | null }) {
 }
 
 /** Colour fields offer the theme's own colours first: those change with the palette. */
-export function ColorField({ value, onChange, label, none = true }: { value: Json | undefined; onChange: (v: Json | undefined) => void; label: string; none?: boolean }) {
+export function ColorField({ value, onChange, label, none = true, gradients = false }: { value: Json | undefined; onChange: (v: Json | undefined) => void; label: string; none?: boolean; gradients?: boolean }) {
   const tokens = useTokens()
-  const color = currentColor(value)
-  const gradient = isObject(value)
+  const gradient = isObject(value) ? value : null
+  const color = gradient ? gradientCss(gradient) : currentColor(value)
   const name = value === undefined ? 'None' : gradient ? 'Gradient' : typeof value === 'string' && value.startsWith('$color.') ? value.slice(7) : String(value)
   return (
     <Popover
@@ -377,6 +458,18 @@ export function ColorField({ value, onChange, label, none = true }: { value: Jso
     >
       {(close) => (
         <div className="color-panel">
+          {gradients && (
+            <Switch
+              label={`${label}: how it is filled`}
+              value={gradient ? String(gradient['gradient']) : 'plain'}
+              options={[['plain', 'One colour', 'One colour'], ['linear', 'Gradient', 'Gradient in a line'], ['radial', 'Round', 'Gradient from a centre']]}
+              onChange={(v) => onChange(v === 'plain' ? firstColor(gradient) : asGradient(v, value))}
+            />
+          )}
+          {gradient ? (
+            <GradientEditor value={gradient} onChange={onChange} />
+          ) : (
+            <>
           <div className="tokens">
             {tokens.map((t) => (
               <button
@@ -393,6 +486,8 @@ export function ColorField({ value, onChange, label, none = true }: { value: Jso
             ))}
           </div>
           <HexField color={color ?? '#FFFFFF'} onChange={onChange} />
+            </>
+          )}
           {none && value !== undefined && (
             <button
               className="popover-action"
@@ -407,6 +502,115 @@ export function ColorField({ value, onChange, label, none = true }: { value: Jso
         </div>
       )}
     </Popover>
+  )
+}
+
+const stopsOf = (g: JsonObject): JsonObject[] => (Array.isArray(g['stops']) ? g['stops'].filter(isObject) : [])
+
+const firstColor = (g: JsonObject | null): Json => (g && stopsOf(g)[0]?.['color']) ?? '#FFFFFF'
+
+/** A gradient of the same colours, or one that starts with the plain colour and fades out. */
+function asGradient(kind: string, value: Json | undefined): JsonObject {
+  const old = isObject(value) ? stopsOf(value) : []
+  const first = typeof value === 'string' ? value : '#FFFFFF'
+  const stops = old.length >= 2 ? old : [{ at: 0, color: first }, { at: 1, color: `${(currentColor(first) ?? '#FFFFFF').slice(0, 7)}00` }]
+  return kind === 'radial' ? { gradient: 'radial', center: [0.5, 0.5], radius: [0.5, 0.5], stops } : { gradient: 'linear', from: [0, 0], to: [0, 1], stops }
+}
+
+const pairOf = (v: Json | undefined, otherwise: readonly [number, number]): [number, number] => (Array.isArray(v) && typeof v[0] === 'number' && typeof v[1] === 'number' ? [v[0], v[1]] : [...otherwise])
+
+/** Only for the small pictures in the panels; the canvas shows what the engine draws. */
+function gradientCss(g: JsonObject): string {
+  const stops = stopsOf(g)
+  const list = stops.map((s, i) => `${currentColor(s['color']) ?? '#888'} ${Math.round(100 * (typeof s['at'] === 'number' ? s['at'] : i / Math.max(1, stops.length - 1)))}%`).join(', ')
+  if (g['gradient'] === 'radial') return `radial-gradient(circle, ${list})`
+  const [a, b] = [pairOf(g['from'], [0, 0]), pairOf(g['to'], [0, 1])]
+  return `linear-gradient(${Math.round((Math.atan2(b[0] - a[0], a[1] - b[1]) * 180) / Math.PI)}deg, ${list})`
+}
+
+const DIRECTIONS: readonly (readonly [string, string, readonly number[], readonly number[]])[] = [
+  ['down', 'Downwards', [0, 0], [0, 1]],
+  ['up', 'Upwards', [0, 1], [0, 0]],
+  ['right', 'To the right', [0, 0], [1, 0]],
+  ['left', 'To the left', [1, 0], [0, 0]],
+  ['corner', 'To the lower right corner', [0, 0], [1, 1]],
+  ['corner2', 'To the lower left corner', [1, 0], [0, 1]],
+]
+
+function GradientEditor({ value, onChange }: { value: JsonObject; onChange: (v: Json) => void }) {
+  const stops = stopsOf(value)
+  const [open, setOpen] = useState(0)
+  const at = (i: number) => (typeof stops[i]?.['at'] === 'number' ? (stops[i]!['at'] as number) : i / Math.max(1, stops.length - 1))
+  const write = (next: JsonObject[]) => onChange({ ...value, stops: next.sort((a, b) => Number(a['at'] ?? 0) - Number(b['at'] ?? 0)) })
+  const full = stops.map((s, i): JsonObject => ({ ...s, at: at(i) }))
+  const set = (i: number, part: JsonObject) => write(full.map((s, j) => (i === j ? { ...s, ...part } : s)))
+  const now = Math.min(open, stops.length - 1)
+  const direction = DIRECTIONS.find(([, , f, t]) => String(f) === String(value['from'] ?? [0, 0]) && String(t) === String(value['to'] ?? [0, 1]))?.[0] ?? ''
+  const center = pairOf(value['center'], [0.5, 0.5])
+  const radius = pairOf(value['radius'], [0.5, 0.5])
+  return (
+    <div className="gradient">
+      <span className="gradient-view" style={{ background: gradientCss({ gradient: 'linear', from: [0, 0], to: [1, 0], stops }) }} />
+      {full.map((s, i) => (
+        <div key={i} className="stop" aria-current={i === now || undefined}>
+          <button className="color-button" aria-label={`Colour ${i + 1} of the gradient`} onClick={() => setOpen(i)}>
+            <Swatch color={currentColor(s['color'])} />
+            <span>{typeof s['color'] === 'string' ? s['color'].replace('$color.', '') : ''}</span>
+          </button>
+          <NumberField label={`Where colour ${i + 1} lies, in percent`} value={Math.round(at(i) * 100)} min={0} max={100} onChange={(v) => typeof v === 'number' && set(i, { at: v / 100 })} />
+          <IconButton icon="close" size={13} label={`Remove colour ${i + 1}`} disabled={stops.length <= 2} onClick={() => write(full.filter((_, j) => j !== i))} />
+        </div>
+      ))}
+      {stops.length < 8 && (
+        <button className="add" onClick={() => write([...full, { at: Math.round((at(stops.length - 2) + at(stops.length - 1)) * 50) / 100, color: stops.at(-1)?.['color'] ?? '#FFFFFF' }])}>
+          <Icon name="plus" size={14} /> Add a colour
+        </button>
+      )}
+      <PlainColor value={full[now]?.['color']} onChange={(c) => set(now, { color: c })} />
+      {value['gradient'] === 'radial' ? (
+        <>
+          <Row label="Centre, %">
+            {(['to the right', 'downwards'] as const).map((n, i) => (
+              <NumberField key={n} label={`Centre, ${n}, in percent`} value={Math.round(center[i]! * 100)} min={-100} max={200} onChange={(v) => typeof v === 'number' && onChange({ ...value, center: center.map((x, j) => (i === j ? v / 100 : x)) })} />
+            ))}
+          </Row>
+          <Row label="Size, %">
+            {(['Width', 'Height'] as const).map((n, i) => (
+              <NumberField key={n} label={`${n} of the gradient, in percent`} value={Math.round(radius[i]! * 200)} min={1} max={400} onChange={(v) => typeof v === 'number' && onChange({ ...value, radius: radius.map((x, j) => (i === j ? v / 200 : x)) })} />
+            ))}
+          </Row>
+        </>
+      ) : (
+        <Row label="Direction">
+          <Choice
+            label="Direction of the gradient"
+            value={direction}
+            options={[...(direction ? [] : ([['', 'Its own']] as const)), ...DIRECTIONS.map(([d, l]) => [d, l] as const)]}
+            onChange={(v) => {
+              const d = DIRECTIONS.find((x) => x[0] === v)
+              if (d) onChange({ ...value, from: [...d[2]], to: [...d[3]] })
+            }}
+          />
+        </Row>
+      )}
+    </div>
+  )
+}
+
+/** The theme's colours and a fixed one, for a part of something. */
+function PlainColor({ value, onChange }: { value: Json | undefined; onChange: (v: string) => void }) {
+  return (
+    <>
+      <div className="tokens">
+        {useTokens().map((t) => (
+          <button key={t} aria-pressed={value === `$color.${t}`} onClick={() => onChange(`$color.${t}`)}>
+            <Swatch color={currentColor(`$color.${t}`)} />
+            {t}
+          </button>
+        ))}
+      </div>
+      <HexField color={currentColor(value) ?? '#FFFFFF'} onChange={onChange} />
+    </>
   )
 }
 
@@ -440,8 +644,4 @@ export function tokenNames(group: string): string[] {
   const tokens = studio.editor?.doc.theme['tokens']
   const g = isObject(tokens) ? tokens[group] : null
   return isObject(g) ? Object.keys(g).map((k) => `$${group}.${k}`) : []
-}
-
-export function useSame<T extends Json>(values: readonly (T | undefined)[]): T | undefined {
-  return values.length > 0 && values.every((v) => sameJson(v, values[0])) ? values[0] : undefined
 }

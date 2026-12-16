@@ -55,6 +55,18 @@ class StartGuardTest {
     }
 
     @Test
+    fun anUpdateOfTheLauncherStartsAfresh() {
+        process().activate("a.odtheme")
+        repeat(12) { n ->
+            val g = StartGuard({ disk }, { disk = it }, installed = n / 2L)
+            assertTrue(g.starting())
+            g.crashing()
+            assertEquals("a.odtheme", g.active)
+        }
+        assertNull(process().givenUp)
+    }
+
+    @Test
     fun allTheWayDownToTheRescueScreenAndBack() {
         process().activate("one.odtheme")
         process().activate("two.odtheme")

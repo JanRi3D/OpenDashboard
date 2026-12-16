@@ -1,0 +1,43 @@
+{
+  "name": "Chrome button",
+  "params": {
+    "icon": { "type": "icon", "label": "Icon" }, "size": { "type": "number", "label": "Size", "default": 88 },
+    "lit": { "type": "condition", "label": "Lit when", "default": false },
+    "tap": { "type": "action", "label": "On tap" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": "{{ props.size }}", "height": "{{ props.size }}" },
+    "on": { "tap": "{{ props.tap }}" },
+    "children": [
+      {
+        "type": "frame", "id": "cap", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "rules": [{ "if": "pressed", "set": { "scale": 0.94 } }], "transitions": { "scale": "$motion.quick" },
+        "children": [
+          {
+            "type": "shape", "id": "ring", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "ellipse",
+            "fill": {
+              "gradient": "linear", "from": [0.2, 0], "to": [0.8, 1],
+              "stops": [
+                { "at": 0, "color": "$color.chrome" },
+                { "at": 0.45, "color": "$color.chrome2" },
+                { "at": 1, "color": "$color.chrome3" }
+              ]
+            }
+          },
+          {
+            "type": "shape", "id": "top", "box": { "left": 5, "right": 5, "top": 5, "bottom": 5 }, "shape": "ellipse",
+            "fill": {
+              "gradient": "linear", "from": [0, 0], "to": [0, 1],
+              "stops": [{ "at": 0, "color": "$color.key" }, { "at": 1, "color": "$color.key2" }]
+            }
+          },
+          {
+            "type": "icon", "id": "icon", "box": { "centerX": 0, "centerY": 0 }, "icon": "{{ props.icon }}",
+            "size": "{{ props.size * 0.42 }}", "color": "$color.ink",
+            "rules": [{ "if": "props.lit", "set": { "color": "$color.lamp" } }]
+          }
+        ]
+      }
+    ]
+  }
+}

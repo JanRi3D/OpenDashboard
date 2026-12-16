@@ -68,6 +68,8 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
             FIXED_1 -> decimal.appendFixed(sb, v, 1)
             FIXED_2 -> decimal.appendFixed(sb, v, 2)
             FIXED_3 -> decimal.appendFixed(sb, v, 3)
+            PRESSURE -> if (settings.distanceUnit == FormatSettings.MILES) decimal.appendFixed(sb, v / 6.894757, 0) else decimal.appendFixed(sb, v / 100.0, 1)
+            TEMPERATURE_FINE -> if (settings.temperatureUnit == FormatSettings.FAHRENHEIT) decimal.appendFixed(sb, v * 9.0 / 5.0 + 32.0, 0) else decimal.appendFixed(sb, v, 1)
             else -> false
         }
         if (style >= FIXED_1) comma(sb, start)
@@ -81,6 +83,8 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
         Quantity.TEMPERATURE -> if (settings.temperatureUnit == FormatSettings.FAHRENHEIT) "°F" else "°C"
         Quantity.FRACTION -> "%"
         Quantity.ROTATION -> "rpm"
+        // Where people read miles, they read tyre pressures in psi.
+        Quantity.PRESSURE -> if (settings.distanceUnit == FormatSettings.MILES) "psi" else "bar"
         else -> ""
     }
 
@@ -107,7 +111,7 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
         }
     }
 
-    private fun millisOfDay(localMillis: Double): Double = localMillis - floor(localMillis / DAY) * DAY
+    internal fun millisOfDay(localMillis: Double): Double = localMillis - floor(localMillis / DAY) * DAY
 
     private fun time(sb: StringBuilder, localMillis: Double): Boolean {
         if (!inRange(localMillis)) return false
@@ -186,11 +190,13 @@ class Formats(var settings: FormatSettings = FormatSettings()) {
         const val FIXED_1 = 12
         const val FIXED_2 = 13
         const val FIXED_3 = 14
+        const val PRESSURE = 15
+        const val TEMPERATURE_FINE = 16
 
         private val STYLE_NAMES = arrayOf(
             "time", "period", "weekday", "weekday-short", "day-month", "date",
             "speed", "distance", "temperature", "percent", "duration",
-            "0", "0.0", "0.00", "0.000",
+            "0", "0.0", "0.00", "0.000", "pressure", "temperature-fine",
         )
 
         fun styleByName(name: String): Int = STYLE_NAMES.indexOf(name)

@@ -1,0 +1,52 @@
+{
+  "name": "Short radio scale",
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 660, "height": 148 },
+    "children": [
+      {
+        "type": "shape", "id": "rim", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "rect",
+        "radius": 12,
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.5, "color": "$color.chrome2" },
+            { "at": 1, "color": "$color.chrome3" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "back", "box": { "left": 6, "right": 6, "top": 6, "bottom": 6 }, "shape": "rect",
+        "radius": 8,
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [
+            { "at": 0, "color": "$color.radioDark" },
+            { "at": 0.45, "color": "$color.radioGlow" },
+            { "at": 1, "color": "$color.radioDark" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "lines", "box": { "left": 0, "top": 8, "width": 660, "height": 100 }, "shape": "path",
+        "pathSize": [660, 100],
+        "path": "M30 16L30 92M45 48L45 92M60 48L60 92M75 48L75 92M90 48L90 92M105 48L105 92M120 48L120 92M135 48L135 92M150 48L150 92M165 48L165 92M180 16L180 92M195 48L195 92M210 48L210 92M225 48L225 92M240 48L240 92M255 48L255 92M270 48L270 92M285 48L285 92M300 48L300 92M315 48L315 92M330 16L330 92M345 48L345 92M360 48L360 92M375 48L375 92M390 48L390 92M405 48L405 92M420 48L420 92M435 48L435 92M450 48L450 92M465 48L465 92M480 16L480 92M495 48L495 92M510 48L510 92M525 48L525 92M540 48L540 92M555 48L555 92M570 48L570 92M585 48L585 92M600 48L600 92M615 48L615 92M630 16L630 92",
+        "stroke": { "color": "$color.radio", "width": "$stroke.tick" }
+      },
+      {
+        "type": "text", "id": "position", "box": { "left": 30, "bottom": 12 }, "style": "$type.small",
+        "color": "$color.radio", "text": "{{ format(media.position, 'duration') }}", "fallback": ""
+      },
+      {
+        "type": "text", "id": "duration", "box": { "right": 30, "bottom": 12 }, "style": "$type.small",
+        "color": "$color.radio", "text": "{{ format(media.duration, 'duration') }}", "fallback": ""
+      },
+      {
+        "type": "shape", "id": "needle", "box": { "left": 28, "top": 12, "width": 5, "height": 98 }, "shape": "rect",
+        "fill": "$color.radioNeedle", "translate": ["{{ (media.progress ?? 0) * 600 }}", 0],
+        "visibleWhen": "available(media.progress)",
+        "transitions": { "translate": { "duration": 900, "easing": "linear" } }
+      }
+    ]
+  }
+}

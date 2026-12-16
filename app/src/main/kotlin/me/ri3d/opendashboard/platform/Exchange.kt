@@ -10,18 +10,20 @@ import java.io.File
 
 /**
  * Files in and out. Android 4.4 and later have a file dialog that needs no permission. Older devices, and head
- * units whose maker removed the dialog, get a list of the theme files on storage and USB sticks instead.
+ * units whose maker removed the dialog, get a list of the files on storage and USB sticks instead.
  */
 object Exchange {
     const val PICK = 41
     const val SAVE = 42
+    private const val MOST = 300
 
     fun hasDialog(context: Context): Boolean =
-        Build.VERSION.SDK_INT >= 19 && Dialog.open().resolveActivity(context.packageManager) != null
+        Build.VERSION.SDK_INT >= 19 && Dialog.open("*/*").resolveActivity(context.packageManager) != null
 
-    fun pick(activity: Activity) {
+    /** [type] is the kind of files the dialog offers. */
+    fun pick(activity: Activity, type: String) {
         @Suppress("DEPRECATION")
-        if (Build.VERSION.SDK_INT >= 19) activity.startActivityForResult(Dialog.open(), PICK)
+        if (Build.VERSION.SDK_INT >= 19) activity.startActivityForResult(Dialog.open(type), PICK)
     }
 
     /** Asks where to put a file of this name. The answer arrives in `onActivityResult`. */
@@ -38,9 +40,9 @@ object Exchange {
         return File(folder, name).also { it.writeBytes(bytes) }
     }
 
-    /** Theme files on every storage that can be read, at most two folders deep. Reads the disk. */
+    /** Files with one of these endings on every storage that can be read, at most two folders deep. Reads the disk. */
     @Suppress("DEPRECATION")
-    fun find(context: Context): List<File> {
+    fun find(context: Context, endings: List<String>): List<File> {
         val roots = LinkedHashSet<File>()
         context.getExternalFilesDir(null)?.let { roots.add(it) }
         roots.add(Environment.getExternalStorageDirectory())
@@ -55,7 +57,7 @@ object Exchange {
             for (f in folder.listFiles().orEmpty()) {
                 if (f.isDirectory) {
                     if (depth > 0 && !f.name.startsWith(".")) look(f, depth - 1)
-                } else if (f.name.endsWith(".odtheme", ignoreCase = true) && seen.add(f.name + f.length())) {
+                } else if (out.size < MOST && endings.any { f.name.endsWith(it, ignoreCase = true) } && seen.add(f.name + f.length())) {
                     out.add(f)
                 }
             }
@@ -67,7 +69,7 @@ object Exchange {
     /** In a class of its own: the dialog does not exist on older Android. */
     @TargetApi(19)
     private object Dialog {
-        fun open(): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        fun open(type: String): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type)
 
         fun create(name: String): Intent =
             Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, name)

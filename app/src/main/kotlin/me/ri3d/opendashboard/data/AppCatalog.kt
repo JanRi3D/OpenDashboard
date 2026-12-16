@@ -21,6 +21,9 @@ import java.util.concurrent.Executor
 
 class App(val label: String, val packageName: String, val component: String)
 
+/** What a place holds, ready to be shown and opened. One of the three is there. */
+class Content(val label: String, /** A key for [HostPictures.icon]. */ val icon: String, val app: App? = null, val folder: String? = null, val shortcut: Profile.Shortcut? = null)
+
 /**
  * The apps that can be opened. The list of the last start is shown at once and then compared with the device,
  * because broadcasts about installed apps get lost while a head unit sleeps.
@@ -31,6 +34,8 @@ class AppCatalog(
     private val profile: () -> Profile,
     private val pictures: HostPictures,
     private val worker: Executor,
+    /** An app was installed, updated or removed. */
+    private val installed: () -> Unit,
     private val changed: () -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
@@ -45,6 +50,7 @@ class AppCatalog(
         override fun onReceive(c: Context, intent: Intent) {
             pictures.forgetIcons()
             refresh()
+            installed()
         }
     }
 
@@ -103,21 +109,55 @@ class AppCatalog(
     /** Writes the lists and places after the apps or the user's choices changed. */
     fun publish() {
         val p = profile()
-        store.setList("apps.all", ItemList(apps.map { item(it, p) }))
+        store.setList("apps.all", ItemList(sorted().map { item(it, p) }))
         store.setList("apps.favorites", ItemList(p.favorites.mapNotNull { find(it) }.map { item(it, p) }))
-        for ((place, name) in p.places) {
-            val app = find(name)
-            if (app == null) store.setMissing("slot.$place", Status.UNAVAILABLE) else store.setRecord("slot.$place", item(app, p))
+        for (place in filled + p.places.keys) {
+            val c = at(place)
+            if (c == null) {
+                store.setMissing("slot.$place", Status.UNAVAILABLE)
+            } else {
+                store.setRecord("slot.$place", c.app?.let { item(it, p) } ?: Item(mapOf("assigned" to true, "label" to c.label, "package" to "", "icon" to pictures.icon(c.icon), "favorite" to false)))
+            }
         }
+        filled = p.places.keys.toSet()
         changed()
     }
 
-    /** A place was emptied. */
-    fun emptied(place: String) = store.setMissing("slot.$place", Status.UNAVAILABLE)
+    /** The places written last, which have to be emptied when they are no longer in the profile. */
+    private var filled = emptySet<String>()
+
+    /** All apps by the names they are shown with. */
+    fun sorted(): List<App> {
+        if (profile().looks.values.none { it.label != null }) return apps
+        val order = Collator.getInstance()
+        return apps.sortedWith { a, b -> order.compare(label(a), label(b)) }
+    }
+
+    /** What is in a place; null if it is empty or its app is gone. */
+    fun at(place: String): Content? = profile().places[place]?.let { content(it) }
+
+    private fun content(value: String): Content? {
+        val p = profile()
+        if (value.startsWith(Profile.FOLDER)) {
+            val id = value.substring(Profile.FOLDER.length)
+            val f = p.folders[id] ?: return null
+            return Content(f.label, HostPictures.folder(f.apps.mapNotNull { find(it) }.map { icon(it) }), folder = id)
+        }
+        if (value.startsWith(Profile.SHORTCUT)) {
+            val s = p.shortcuts[value.substring(Profile.SHORTCUT.length)] ?: return null
+            return Content(s.label, s.icon?.let { HostPictures.picture(it) } ?: "", shortcut = s)
+        }
+        return find(value)?.let { Content(label(it), icon(it), app = it) }
+    }
+
+    /** The name the user gave it, or its own. */
+    fun label(a: App): String = profile().looks[a.packageName]?.label ?: a.label
+
+    fun icon(a: App): String = profile().looks[a.packageName]?.icon?.let { HostPictures.picture(it) } ?: a.component
 
     private fun item(a: App, p: Profile) = Item(
         mapOf(
-            "assigned" to true, "label" to a.label, "package" to a.packageName, "icon" to pictures.icon(a.component),
+            "assigned" to true, "label" to label(a), "package" to a.packageName, "icon" to pictures.icon(icon(a)),
             "favorite" to (a.packageName in p.favorites),
         ),
     )

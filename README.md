@@ -4,15 +4,21 @@ A customisable Android launcher for car head units. Its interface is not built i
 
 ## Status
 
-**Alpha, not yet tried on a head unit.** Launcher, default theme and Studio work together on emulators with Android 4.1 and Android 17. Whether the launcher can be the home screen of a real head unit, and whether it is fast enough there, has not been measured. Values from the car are not available yet.
+**Alpha, not yet tried on a head unit.** Launcher, three themes and Studio work together on emulators with Android 4.1 and Android 17. Whether the launcher can be the home screen of a real head unit, and whether it is fast enough there, has not been measured. Values from the car come from separate apps; the one included here reads OBD-II adapters and has only been tried with a simulated car.
+
+**Do not rely on it while driving.** The instruments of the car are the ones to trust.
+
+It contains no advertising and no tracking. It uses the internet only for the weather, and only after you have chosen a place ([details](docs/guide.md#2-set-it-up)).
 
 The theme format is not frozen: themes made now may need changes later.
 
 | | |
 |---|---|
 | Use it | [Guide](docs/guide.md) |
+| Design a theme | [Theme guide](docs/theme-guide.md) |
 | What works, what has not been verified | [Alpha report](docs/reports/alpha.md) |
 | Plan and decisions | [Blueprint](docs/blueprint/README.md), [decision records](docs/adr/README.md) |
+| Connect a car, or write an app for one | [Guide](docs/guide.md#4-connect-your-car), [for authors](docs/car-data-apps.md) |
 | Theme format | [Specification](spec/README.md) (draft) |
 
 ## Repository
@@ -22,7 +28,9 @@ The theme format is not frozen: themes made now may need changes later.
 | `app/` | The launcher. Its own screens are a theme as well, in `app/src/main/system/` |
 | `engine/` | The theme engine, shared by the launcher and the Studio (Kotlin Multiplatform: JVM and JavaScript) |
 | `studio/` | OpenDashboard Studio: the editor (`apps/studio`), its logic (`packages/studio-core`) and the browser's painter (`packages/painter-canvas`) |
-| `themes/` | The default theme, Minimal Black |
+| `provider-sdk/` | The interface between the launcher and car data apps, and the library to write one |
+| `integrations/` | Car data apps: `obd` for ELM327 adapters and GPS, `demo-provider` as an example with invented values |
+| `themes/` | The default theme, Minimal Black, and two examples of a different character: Night Flight and Classic Dials |
 | `tools/` | `odtheme`, which checks and packs themes, and the script that makes the test fonts |
 | `spec/` | The theme format specification and the fixtures the tests read |
 | `spikes/` | Disposable measurement code for Phase 0. Removed once the head-unit sessions are done |
@@ -36,6 +44,12 @@ The launcher:
 
 ```
 ./gradlew :app:assembleDebug
+```
+
+The apps for car data:
+
+```
+./gradlew :integrations:obd:assembleDebug :integrations:demo-provider:assembleDebug
 ```
 
 The Studio. The first line builds the engine it uses:

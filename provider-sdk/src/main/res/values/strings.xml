@@ -1,0 +1,7 @@
+<resources>
+    <string name="provider_connect">Share car data?</string>
+    <string name="provider_question">%1$s wants to use “%2$s”. It can then read what this source knows about the car.</string>
+    <string name="provider_commands">It can also pass on commands to the car. It asks you before a theme sends the first one.</string>
+    <string name="provider_allow">Allow</string>
+    <string name="provider_deny">Don\'t allow</string>
+</resources>

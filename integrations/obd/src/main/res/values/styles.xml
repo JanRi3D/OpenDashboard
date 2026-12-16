@@ -1,0 +1,3 @@
+<resources>
+    <style name="Setup" parent="android:Theme.DeviceDefault" />
+</resources>

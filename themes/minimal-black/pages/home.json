@@ -11,12 +11,7 @@
       },
       {
         "type": "use", "id": "home.status", "component": "status",
-        "box": { "right": 0, "top": 8, "width": "hug", "height": 40 }
-      },
-      {
-        "type": "use", "id": "home.warning", "component": "warning",
-        "box": { "centerX": 0, "top": 0, "width": "hug", "height": 64 }, "visibleWhen": "count(vehicle.warnings) > 0",
-        "variants": { "tall": {"box": {"left": 0, "top": 500, "width": "hug", "height": 64}} }
+        "box": { "right": 0, "top": -10, "width": "hug", "height": 76 }
       },
       {
         "type": "slot", "id": "home.topRight", "name": "Top right",
@@ -26,6 +21,19 @@
           "tall": { "box": {"left": 0, "top": 344, "width": "hug", "height": "hug"} }
         },
         "default": { "type": "use", "id": "home.readings", "component": "readings" }
+      },
+      {
+        "type": "slot", "id": "home.middle", "name": "Middle",
+        "box": { "centerX": 0, "top": 8, "width": "hug", "height": "hug" },
+        "variants": {
+          "wide": { "box": {"right": 0, "top": 76, "width": "hug", "height": "hug"} },
+          "tall": { "box": {"right": 0, "top": 72, "width": "hug", "height": "hug"} }
+        },
+        "default": {
+          "type": "use", "id": "home.weather", "component": "weather",
+          "visibleWhen": "available(weather.temperature)",
+          "variants": { "wide": {"visibleWhen": "available(weather.temperature) && !available(vehicle.speed)"} }
+        }
       },
       {
         "type": "slot", "id": "home.bottomLeft", "name": "Bottom left",
@@ -44,6 +52,14 @@
           "tall": { "box": {"left": 0, "right": 0, "bottom": 0, "height": "hug"} }
         },
         "default": { "type": "use", "id": "home.shortcuts", "component": "shortcuts" }
+      },
+      {
+        "type": "use", "id": "home.warning", "component": "warning",
+        "box": { "centerX": 0, "top": 232, "width": "hug", "height": 64 }, "visibleWhen": "count(vehicle.warnings) > 0",
+        "variants": {
+          "wide": { "box": {"centerX": 0, "top": 0, "width": "hug", "height": 64} },
+          "tall": { "box": {"left": 0, "top": 500, "width": "hug", "height": 64} }
+        }
       }
     ]
   }

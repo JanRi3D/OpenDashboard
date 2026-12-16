@@ -1,0 +1,35 @@
+{
+  "name": "Key",
+  "params": {
+    "label": { "type": "text", "label": "Label" },
+    "active": { "type": "condition", "label": "Lamp lit when", "default": false },
+    "tap": { "type": "action", "label": "On tap" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "height": "$size.key" }, "on": { "tap": "{{ props.tap }}" },
+    "children": [
+      {
+        "type": "frame", "id": "cap", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [{ "at": 0, "color": "$color.key" }, { "at": 1, "color": "$color.key2" }]
+        },
+        "radius": "$radius.key", "stroke": { "color": "$color.line", "width": 1 },
+        "rules": [{ "if": "pressed", "set": { "translate": [0, 3], "opacity": 0.8 } }],
+        "children": [
+          {
+            "type": "shape", "id": "lamp", "box": { "centerX": 0, "top": 12, "width": 26, "height": 6 },
+            "shape": "rect", "radius": 3, "fill": "$color.line",
+            "rules": [{ "if": "props.active", "set": { "fill": "$color.lamp" } }],
+            "transitions": { "fill": "$motion.quick" }
+          },
+          {
+            "type": "text", "id": "label", "box": { "left": 4, "right": 4, "centerY": 10 }, "style": "$type.key",
+            "color": "$color.dim", "text": "{{ props.label }}", "align": "center",
+            "rules": [{ "if": "props.active", "set": { "color": "$color.ink" } }]
+          }
+        ]
+      }
+    ]
+  }
+}

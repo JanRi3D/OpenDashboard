@@ -22,6 +22,8 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
+import me.ri3d.opendashboard.BuildConfig
+import me.ri3d.opendashboard.platform.Fault
 import org.opendashboard.engine.scene.Action
 import org.opendashboard.engine.scene.ActionHost
 import org.opendashboard.engine.scene.Layer
@@ -43,6 +45,12 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
         /** The scene has to be built anew: the size changed, or a size token did. */
         fun onSceneOutdated(width: Int, height: Int)
 
+        /** A sideways swipe leads to [page], the next one with [step] 1, the one before with -1. */
+        fun onPageSwiped(page: String, step: Int)
+
+        /** The user has seen the warning at the bottom and wants what is under it. */
+        fun onAlarmTapped()
+
         /** The reserved gesture. */
         fun onReservedGesture()
 
@@ -63,7 +71,14 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
         set(value) {
             if (field == value) return
             field = value
-            setWillNotDraw(value == null)
+            invalidate()
+        }
+
+    /** A warning of the car that the theme does not show. Nothing a theme draws can cover it. */
+    var alarm: String? = null
+        set(value) {
+            if (field == value) return
+            field = value
             invalidate()
         }
 
@@ -121,6 +136,7 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
                 return
             }
             fling(millis)
+            if (BuildConfig.DEBUG) Fault.strike(context, s.theme.id)
             val frame = s.update(millis)
             val count = frame.layers.size
             for (i in 0 until count) {
@@ -163,8 +179,9 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        val label = badge ?: return
         val unit = min(width, height) / 720f
+        alarm?.let { warn(canvas, it, unit) }
+        val label = badge ?: return
         badgePaint.textSize = 20f * unit
         val w = badgePaint.measureText(label) + 28f * unit
         val left = (width - w) / 2f
@@ -173,6 +190,27 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
         badgePaint.color = Color.BLACK
         canvas.drawText(label, width / 2f, 22f * unit, badgePaint)
     }
+
+    private fun warn(canvas: Canvas, text: String, unit: Float) {
+        val high = 64f * unit
+        badgePaint.color = Color.rgb(176, 0, 32)
+        canvas.drawRect(0f, height - high, width.toFloat(), height.toFloat(), badgePaint)
+        badgePaint.color = Color.WHITE
+        badgePaint.textSize = 28f * unit
+        val room = width - 2 * high
+        val fitting = badgePaint.breakText(text, true, room, null)
+        val shown = if (fitting < text.length) text.take(maxOf(fitting - 1, 0)) + "…" else text
+        canvas.drawText(shown, width / 2f, height - 22f * unit, badgePaint)
+        // A cross: one touch puts it away.
+        badgePaint.strokeWidth = 3f * unit
+        val (x, y, r) = Triple(width - high / 2, height - high / 2, 9f * unit)
+        canvas.drawLine(x - r, y - r, x + r, y + r, badgePaint)
+        canvas.drawLine(x - r, y + r, x + r, y - r, badgePaint)
+    }
+
+    private var alarmPressed = false
+
+    private fun onAlarm(y: Float): Boolean = alarm != null && y > height - 64f * min(width, height) / 720f
 
     private inner class LayerView(context: Context) : View(context) {
         var layer: Layer? = null
@@ -202,6 +240,9 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
     private var lastY = 0f
     private var pressed: SceneNode? = null
     private var scrolling: SceneNode? = null
+
+    /** The finger moves the whole page sideways. */
+    private var swiping = false
 
     /** Where the content would be if it could stand between two pixels. */
     private var scrollExact = 0.0
@@ -233,6 +274,11 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val s = scene
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) alarmPressed = onAlarm(event.y)
+        if (alarmPressed) {
+            if (event.actionMasked == MotionEvent.ACTION_UP && onAlarm(event.y)) host.onAlarmTapped()
+            return true
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x
@@ -246,6 +292,7 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
                     decided = true
                 }
                 scrolling = null
+                swiping = false
                 velocity?.recycle()
                 velocity = VelocityTracker.obtain()
                 velocity?.addMovement(event)
@@ -262,6 +309,7 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
 
             MotionEvent.ACTION_POINTER_DOWN -> {
                 release()
+                stopSwipe()
                 decided = true
                 removeCallbacks(reserved)
                 if (event.pointerCount == 3) postDelayed(reserved, RESERVED_MILLIS)
@@ -282,6 +330,15 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
                     playSoundEffect(SoundEffectConstants.CLICK)
                     guarded { s.tap(node, host) }
                     requestFrame()
+                } else if (s != null && swiping) {
+                    swiping = false
+                    velocity?.computeCurrentVelocity(1000)
+                    val by = (event.x - downX) / s.match.scale
+                    guarded {
+                        val page = s.endSwipe(by, (velocity?.xVelocity ?: 0f) / s.match.scale)
+                        if (page != null) host.onPageSwiped(page, if (by < 0) 1 else -1)
+                    }
+                    requestFrame()
                 } else if (s != null && content != null) {
                     velocity?.computeCurrentVelocity(1000)
                     val v = -((if (content.scrollsSideways) velocity?.xVelocity else velocity?.yVelocity) ?: 0f) / s.match.scale
@@ -298,6 +355,7 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
             MotionEvent.ACTION_CANCEL -> {
                 removeCallbacks(reserved)
                 release()
+                stopSwipe()
                 scrolling = null
             }
         }
@@ -315,10 +373,18 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
                 scrollExact = target.scrollOffset
                 lastX = x
                 lastY = y
+            } else if (sideways && s.canSwipe) {
+                decided = true
+                release()
+                swiping = true
             } else if (s.hitTest(sceneX(x), sceneY(y), REACH) !== pressed) {
                 decided = true
                 release()
             }
+        }
+        if (swiping) {
+            s.dragPage((x - downX) / s.match.scale)
+            requestFrame()
         }
         val content = scrolling ?: return
         scrollExact += (if (content.scrollsSideways) lastX - x else lastY - y) / s.match.scale
@@ -330,6 +396,14 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
 
     /** Content moves by whole device pixels, so letters and edges keep their distances. */
     private fun onPixel(s: Scene, offset: Double): Double = floor(offset * s.match.scale + 0.5) / s.match.scale
+
+    /** A second finger or the system took over: the page goes back to its place. */
+    private fun stopSwipe() {
+        if (!swiping) return
+        swiping = false
+        scene?.endSwipe(0.0, 0.0)
+        requestFrame()
+    }
 
     private fun release() {
         removeCallbacks(longPress)
@@ -388,11 +462,17 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
         val field = input ?: EditText(context).also {
             it.setBackgroundColor(Color.TRANSPARENT)
             it.setTextColor(Color.TRANSPARENT)
-            it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            // Names of apps and people are not in any dictionary, and keyboards like to correct them.
+            it.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_PERSON_NAME
             it.imeOptions = EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
             it.isCursorVisible = false
             it.setOnEditorActionListener { _, _, _ ->
+                val writing = inputNode.takeIf { inputState != null }
                 closeInput(null)
+                val on = scene
+                val node = writing?.let { id -> on?.find(id) }
+                if (on != null && node != null) guarded { on.submit(node, host) }
+                requestFrame()
                 true
             }
             it.addTextChangedListener(object : TextWatcher {

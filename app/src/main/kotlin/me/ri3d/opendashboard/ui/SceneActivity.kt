@@ -17,6 +17,8 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
 import me.ri3d.opendashboard.Launcher
+import me.ri3d.opendashboard.data.CarData
+import me.ri3d.opendashboard.provider.Result
 import me.ri3d.opendashboard.render.SceneView
 import me.ri3d.opendashboard.theme.LoadedTheme
 import org.opendashboard.engine.model.Diagnostics
@@ -68,10 +70,10 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
     override fun onResume() {
         super.onResume()
         applyFullscreen()
-        view.badge = launcher.badge
+        showMarks()
         launcher.store.setText("nav.page", pages.lastOrNull() ?: "")
         launcher.store.setBoolean("nav.canGoBack", pages.size > 1)
-        watchProgress()
+        watchData()
         view.requestFrame()
     }
 
@@ -138,11 +140,11 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
             pages.retainAll { theme.theme.page(it) != null }
         }
         if (pages.isEmpty()) pages.add(startPage())
-        present(null)
+        present()
     }
 
-    /** Puts the last page on screen. [backwards] plays the page's entry; null shows it at once. */
-    private fun present(backwards: Boolean?) {
+    /** Puts the last page on screen. [entry] plays how it appears. */
+    private fun present(entry: (Scene) -> Unit = {}) {
         val theme = loaded ?: return
         val page = pages.last()
         launcher.store.setText("nav.page", page)
@@ -159,9 +161,9 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
             return
         }
         scene.reduceMotion = launcher.profile.reduceMotion
-        if (backwards != null) scene.enterPage(backwards)
+        entry(scene)
         view.show(scene, theme.painter)
-        watchProgress()
+        watchData()
     }
 
     private fun build(theme: LoadedTheme, page: String): Scene? {
@@ -172,9 +174,12 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
         return scene
     }
 
-    private fun watchProgress() {
+    /** Tells the sources what is on the screen, so that nobody works for nothing. */
+    private fun watchData() {
         val keys = view.shownScene?.usedKeys ?: return
         launcher.media.showsProgress = keys.any { it == "media.progress" || it == "media.position" }
+        launcher.car.show(keys, launcher.home?.use?.keys ?: emptySet())
+        showMarks()
     }
 
     protected fun open(page: String) {
@@ -183,7 +188,22 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
         // Coming back to a page that is already in the history means going back to it.
         val at = pages.indexOf(page)
         if (at >= 0) while (pages.size > at + 1) pages.removeAt(pages.size - 1) else pages.add(page)
-        present(at >= 0)
+        present { it.enterPage(at >= 0) }
+    }
+
+    /** The pages of a pager lie side by side, so back leads from each of them to where the user came from. */
+    override fun onAlarmTapped() = launcher.hideAlarm()
+
+    override fun onPageSwiped(page: String, step: Int) {
+        if (loaded?.theme?.page(page) == null) return
+        view.closeInput(null)
+        val at = pages.indexOf(page)
+        when {
+            at >= 0 -> while (pages.size > at + 1) pages.removeAt(pages.size - 1)
+            pages.size > 1 -> pages[pages.size - 1] = page
+            else -> pages.add(page)
+        }
+        present { it.enterFromSide(step) }
     }
 
     /** Returns false on the first page. */
@@ -191,7 +211,7 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
         if (pages.size <= 1) return false
         view.closeInput(null)
         pages.removeAt(pages.size - 1)
-        present(true)
+        present { it.enterPage(true) }
         return true
     }
 
@@ -199,27 +219,37 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
         if (pages.size <= 1 && pages.lastOrNull() == startPage()) return
         pages.clear()
         pages.add(startPage())
-        present(true)
+        present { it.enterPage(true) }
     }
 
     override fun onSceneOutdated(width: Int, height: Int) {
         this.width = width
         this.height = height
         scenes.clear()
-        if (loaded != null) present(null)
+        if (loaded != null) present()
     }
 
-    override fun onDataChanged() = view.requestFrame()
+    override fun onDataChanged() {
+        showMarks()
+        view.requestFrame()
+    }
+
+    /** What the launcher writes over any theme. */
+    private fun showMarks() {
+        view.badge = launcher.badge
+        // A page that reads the warnings is trusted to show them.
+        view.alarm = if (view.shownScene?.usedKeys?.contains("vehicle.warnings") == true) null else launcher.alarm
+    }
 
     override fun onPicturesArrived() = view.redraw()
 
     override fun onLookChanged(rebuild: Boolean) {
-        view.badge = launcher.badge
+        showMarks()
         applyFullscreen()
         if (rebuild) {
             contentVersion = launcher.contentVersion
             scenes.clear()
-            if (loaded != null) present(null)
+            if (loaded != null) present()
         } else {
             for (s in scenes.values) {
                 s.reduceMotion = launcher.profile.reduceMotion
@@ -291,19 +321,23 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
 
             "theme.switch" -> switch(action)
             "system.open" -> SystemTargets.open(this, action.text("target") ?: "menu") { openSystem(it) }
-            "edit.open" -> if (action.has("app")) openSystem("picker", action.text("app")) else openSystem("module", action.text("slot"))
+            "edit.open" -> if (!standing()) return else if (action.has("app")) openSystem("picker", action.text("app")) else openSystem("module", action.text("slot"))
             "input.edit" -> view.edit(action.text("state") ?: return, action.text("node") ?: "")
-            "command" -> command(action.text("key") ?: return, action.text("value"))
+            "command" -> command(action.text("key") ?: return, action.value("value"))
         }
     }
 
     private fun launch(action: Action) {
         val place = action.text("slot")
         if (place != null) {
-            val name = launcher.profile.places[place]
-            val app = name?.let { launcher.apps.find(it) }
-            // An empty place, or one whose app is gone, offers to choose one.
-            if (app == null) openSystem("picker", place) else if (!launcher.apps.open(app)) notice("This app cannot be opened", "Diese App lässt sich nicht öffnen")
+            val content = launcher.apps.at(place)
+            when {
+                // An empty place, or one whose app is gone, offers to choose one.
+                content == null -> if (standing()) openSystem("picker", place)
+                content.folder != null -> openSystem("folder", content.folder)
+                content.shortcut != null -> if (!Shortcuts.open(this, content.shortcut)) notice("This cannot be opened any more", "Das lässt sich nicht mehr öffnen")
+                content.app != null -> if (!launcher.apps.open(content.app)) notice("This app cannot be opened", "Diese App lässt sich nicht öffnen")
+            }
             return
         }
         val role = action.text("role")
@@ -331,7 +365,7 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
         action.text("theme")?.let { wanted ->
             val inUse = launcher.guard.active
             launcher.work {
-                val entry = launcher.themes.list(SystemScreens.builtInEntry(launcher), inUse).lastOrNull { it.id == wanted }
+                val entry = launcher.themes.list(launcher.builtIn, inUse).lastOrNull { it.id == wanted }
                 launcher.onMain {
                     if (entry == null) notice("This theme is not installed", "Dieses Theme ist nicht installiert") else launcher.useTheme(entry.file)
                 }
@@ -339,6 +373,39 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
         }
     }
 
-    /** A command for the car. There is no provider for one before Phase 6, and pretending would be worse. */
-    protected open fun command(key: String, value: String?) = notice("Not available on this device", "Auf diesem Gerät nicht verfügbar")
+    /** Arranging things takes the eyes off the road. Refused only if the car is known to be moving. */
+    protected fun standing(): Boolean {
+        if (!launcher.car.moving) return true
+        notice("Only while the car is standing", "Nur, während das Auto steht")
+        return false
+    }
+
+    /** A command for the car. It goes to the app that offers it, once the user has allowed this theme to send any. */
+    protected open fun command(key: String, value: Any?) {
+        val command = try {
+            launcher.car.command(key, value)
+        } catch (e: IllegalArgumentException) {
+            Log.w("OpenDashboard", "The theme sent a wrong value for $key: ${e.message}")
+            notice("This value is not possible", "Dieser Wert ist nicht möglich")
+            return
+        }
+        when {
+            // Values the launcher invents need no car to be told.
+            command == null || launcher.car.silent -> notice("Not available on this device", "Auf diesem Gerät nicht verfügbar")
+            launcher.car.approves(loaded?.file ?: "", command) -> send(command)
+            else -> {
+                launcher.car.asking = command
+                openSystem("allow")
+            }
+        }
+    }
+
+    protected fun send(command: CarData.Command) = launcher.car.send(command) { result, text ->
+        when {
+            result == Result.DONE -> Unit
+            text.isNotEmpty() -> Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+            result == Result.REFUSED -> notice("Not possible right now", "Gerade nicht möglich")
+            else -> notice("The car did not do it", "Das Auto hat es nicht ausgeführt")
+        }
+    }
 }

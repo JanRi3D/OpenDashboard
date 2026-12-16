@@ -95,6 +95,16 @@ export class ThemeDocument {
     return typeof s === 'string' ? s : (this.pages[0]?.id ?? '')
   }
 
+  /** The pages a swipe goes through. Those with a condition are in it only while that holds. */
+  get pager(): { page: string; when: string | null }[] {
+    const list = this.theme['pager']
+    if (!Array.isArray(list)) return []
+    return list.flatMap((p) => {
+      if (typeof p === 'string') return [{ page: p, when: null }]
+      return isObject(p) && typeof p['page'] === 'string' ? [{ page: p['page'], when: typeof p['when'] === 'string' ? p['when'] : null }] : []
+    })
+  }
+
   /** The file of a page for a screen class. */
   pageFile(id: string, screen: string): string | null {
     const i = this.pages.find((p) => p.id === id)

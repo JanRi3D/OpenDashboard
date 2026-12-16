@@ -1,0 +1,54 @@
+{
+  "id": "allow", "name": "A command for the car",
+  "root": {
+    "type": "frame", "id": "allow.root",
+    "children": [
+      {
+        "type": "frame", "id": "allow.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "allow.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "allow.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "Send this to the car?"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "allow.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "allow.what", "color": "$color.ink", "style": "$type.page", "maxLines": 3,
+            "text": "{{ launcher.command.what }}"
+          },
+          {
+            "type": "text", "id": "allow.who", "color": "$color.ink", "style": "$type.body", "maxLines": 3,
+            "text": "The theme “{{ launcher.command.theme }}” wants to do this through “{{ launcher.command.source }}”."
+          },
+          {
+            "type": "text", "id": "allow.all", "style": "$type.body", "color": "$color.dim", "maxLines": 6,
+            "text": "If you allow it, this theme can send all commands of that app without asking again: {{ launcher.command.all }}."
+          },
+          {
+            "type": "frame", "id": "allow.buttons", "layout": { "type": "row", "gap": 16, "align": "center" },
+            "children": [
+              {
+                "type": "use", "id": "allow.yes", "component": "button",
+                "props": { "label": "Allow and send", "strong": true, "tap": {"do": "command", "key": "launcher.command.allow"} }
+              },
+              {
+                "type": "use", "id": "allow.no", "component": "button",
+                "props": { "label": "Don't send", "tap": {"do": "nav.back"} }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

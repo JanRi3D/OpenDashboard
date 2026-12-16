@@ -1,0 +1,19 @@
+{
+  "kind": "module", "name": "App pads", "category": "apps", "description": "Six apps on six-sided pads.",
+  "size": { "min": [380, 128], "default": [420, 270] },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "grid", "columns": 3, "gap": 14 },
+    "variants": { "tall": { "layout": { "type": "grid", "columns": 5, "gap": 8 } } },
+    "children": [
+      { "type": "use", "id": "pad1", "component": "pad", "props": { "place": "home.1" } },
+      { "type": "use", "id": "pad2", "component": "pad", "props": { "place": "home.2" } },
+      { "type": "use", "id": "pad3", "component": "pad", "props": { "place": "home.3" } },
+      { "type": "use", "id": "pad4", "component": "pad", "props": { "place": "home.4" } },
+      { "type": "use", "id": "pad5", "component": "pad", "props": { "place": "home.5" } },
+      {
+        "type": "use", "id": "pad6", "component": "pad", "props": { "place": "home.6" },
+        "variants": { "tall": { "visibleWhen": "false" } }
+      }
+    ]
+  }
+}

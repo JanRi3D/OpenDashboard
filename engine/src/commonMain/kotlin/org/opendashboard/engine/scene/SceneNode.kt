@@ -95,6 +95,9 @@ class Action internal constructor(val name: String, private val args: Map<String
     fun boolean(arg: String): Boolean = args[arg] as? Boolean ?: false
 
     fun has(arg: String): Boolean = args.containsKey(arg)
+
+    /** The parameter [arg] as a text, a number or a boolean, or null. */
+    fun value(arg: String): Any? = args[arg]
 }
 
 /** A property on its way from one value to another. */
@@ -246,6 +249,9 @@ class SceneNode internal constructor(val type: Int, val id: String) {
     // ---- interaction ----
     internal var onTap: Array<ActionDef>? = null
     internal var onLongPress: Array<ActionDef>? = null
+
+    /** Enter on the keyboard, in an `input`. */
+    internal var onSubmit: Array<ActionDef>? = null
 
     // ---- motion ----
     /** Indexed like [Dyn]: how the property changes. Null where it changes at once. */

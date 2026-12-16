@@ -1,0 +1,27 @@
+{
+  "name": "Switch",
+  "params": {
+    "label": { "type": "text", "label": "Label" }, "active": { "type": "condition", "label": "On when" },
+    "tap": { "type": "action", "label": "On tap" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "minHeight": 88 },
+    "layout": { "type": "row", "gap": 16, "align": "center" }, "padding": [0, 20], "fill": "$color.surface",
+    "stroke": { "color": "$color.line", "width": 1 }, "on": { "tap": "{{ props.tap }}" },
+    "rules": [
+      { "if": "props.active", "set": { "stroke": { "color": "$color.accent" } } },
+      { "if": "pressed", "set": { "stroke": { "color": "$color.ink" } } }
+    ],
+    "children": [
+      {
+        "type": "shape", "id": "lamp", "box": { "width": 10, "height": 36 }, "shape": "rect", "fill": "$color.line",
+        "rules": [{ "if": "props.active", "set": { "fill": "$color.accent" } }],
+        "transitions": { "fill": "$motion.quick" }
+      },
+      {
+        "type": "text", "id": "label", "box": { "grow": 1 }, "style": "$type.body", "color": "$color.dim",
+        "text": "{{ props.label }}", "rules": [{ "if": "props.active", "set": { "color": "$color.ink" } }]
+      }
+    ]
+  }
+}

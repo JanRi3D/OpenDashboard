@@ -65,7 +65,7 @@ object ThemeValidator {
             for (component in theme.componentMap.values) {
                 SceneCompiler(theme, tokens, screen.id, diagnostics, DataStore()).compileAlone(component)
             }
-            val reached = reachable(theme.startPage, actions)
+            val reached = reachable(theme, actions)
             if (reached.none { it.name == "apps.openDrawer" }) reachesApps = false
             if (reached.none { it.name == "system.open" && (it.args["target"] ?: "menu") in SETTINGS }) reachesSettings = false
         }
@@ -78,16 +78,18 @@ object ThemeValidator {
         return ThemeUse(keys, classes, slots, reachesApps, reachesSettings)
     }
 
-    /** The actions of every page one can get to from [start]. */
-    private fun reachable(start: String, actions: Map<String, List<ActionDef>>): List<ActionDef> {
+    /** The actions of every page one can get to from the start page, by a button or by a swipe that is always possible. */
+    private fun reachable(theme: Theme, actions: Map<String, List<ActionDef>>): List<ActionDef> {
+        val stops = theme.pagerStops
         val seen = LinkedHashSet<String>()
         val open = ArrayList<String>()
         val out = ArrayList<ActionDef>()
-        open.add(start)
+        open.add(theme.startPage)
         var i = 0
         while (i < open.size) {
             val page = open[i++]
             if (!seen.add(page)) continue
+            if (stops.any { it.page == page }) for (s in stops) if (s.condition == null) open.add(s.page)
             for (a in actions[page] ?: continue) {
                 out.add(a)
                 val target = a.args["page"]

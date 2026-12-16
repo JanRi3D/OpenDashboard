@@ -1,0 +1,41 @@
+{
+  "kind": "module", "name": "Small ring", "category": "vehicle", "description": "A value in the middle of a ring.",
+  "size": { "min": [160, 160], "default": [208, 208], "resize": "proportional" },
+  "params": {
+    "caption": { "type": "text", "label": "Caption", "default": "Fuel" },
+    "value": { "type": "text", "label": "Value", "default": "{{ format(vehicle.fuel.level, 'percent') }}" },
+    "unit": { "type": "text", "label": "Unit", "default": "{{ unit(vehicle.fuel.level) }}" },
+    "level": { "type": "expression", "label": "Ring, 0 to 1", "optional": true },
+    "warn": { "type": "condition", "label": "Warn when", "optional": true }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 208, "height": 208 },
+    "children": [
+      {
+        "type": "gauge", "id": "level", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "value": "{{ props.level ?? 0 }}", "startAngle": -130, "endAngle": 130, "thickness": "$stroke.ring",
+        "cap": "round", "track": "$color.line", "fill": "$color.accent",
+        "rules": [{ "if": "props.warn", "set": { "fill": "$color.warn" } }],
+        "transitions": { "value": "$motion.level" }
+      },
+      {
+        "type": "frame", "id": "middle", "box": { "centerX": 0, "centerY": -4 },
+        "layout": { "type": "column", "gap": 0, "align": "center" },
+        "children": [
+          {
+            "type": "text", "id": "value", "style": "$type.large", "color": "$color.ink", "text": "{{ props.value }}",
+            "rules": [{ "if": "props.warn", "set": { "color": "$color.warn" } }]
+          },
+          {
+            "type": "text", "id": "unit", "style": "$type.body", "color": "$color.dim", "text": "{{ props.unit }}",
+            "fallback": ""
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "caption", "box": { "centerX": 0, "bottom": 0 }, "style": "$type.body",
+        "color": "$color.ink", "text": "{{ props.caption }}"
+      }
+    ]
+  }
+}

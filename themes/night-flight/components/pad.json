@@ -1,0 +1,35 @@
+{
+  "name": "App pad", "params": { "place": { "type": "text", "label": "Place" } },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 124 }, "layout": { "type": "column", "gap": 6, "align": "center" },
+    "on": {
+      "tap": [{ "do": "app.launch", "slot": "{{ props.place }}" }],
+      "longPress": [{ "do": "edit.open", "app": "{{ props.place }}" }]
+    },
+    "children": [
+      {
+        "type": "frame", "id": "face", "box": { "width": 112, "height": 98 },
+        "children": [
+          {
+            "type": "shape", "id": "hex", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+            "path": "M25 1L75 1L99 50L75 99L25 99L1 50Z", "pathSize": [100, 100], "fill": "$color.surface",
+            "stroke": { "color": "$color.line", "width": "$stroke.thin" },
+            "rules": [{ "if": "pressed", "set": { "stroke": { "color": "$color.accent" } } }]
+          },
+          {
+            "type": "icon", "id": "app", "box": { "centerX": 0, "centerY": 0 }, "icon": "{{ app(props.place).icon }}",
+            "size": 54, "radius": 10, "visibleWhen": "app(props.place).assigned ?? false"
+          },
+          {
+            "type": "icon", "id": "empty", "box": { "centerX": 0, "centerY": 0 }, "icon": "assets/icons/plus.svg",
+            "size": 30, "color": "$color.dim", "visibleWhen": "!(app(props.place).assigned ?? false)"
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "label", "box": { "maxWidth": 124 }, "style": "$type.label", "color": "$color.dim",
+        "text": "{{ app(props.place).label }}", "align": "center", "fallback": "Choose app"
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "name": "Dial to set",
+  "params": {
+    "value": { "type": "text", "label": "Value" }, "unit": { "type": "text", "label": "Unit", "default": "" },
+    "caption": { "type": "text", "label": "Caption" },
+    "level": { "type": "expression", "label": "Needle, 0 to 1", "optional": true },
+    "can": { "type": "condition", "label": "Can be changed", "default": false },
+    "less": { "type": "action", "label": "On minus" }, "more": { "type": "action", "label": "On plus" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "height": 206 },
+    "children": [
+      {
+        "type": "frame", "id": "dial", "box": { "centerX": 0, "top": 0, "width": 172, "height": 172 },
+        "children": [
+          {
+            "type": "shape", "id": "bezel", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "ellipse",
+            "fill": {
+              "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+              "stops": [
+                { "at": 0, "color": "$color.chrome" },
+                { "at": 0.35, "color": "$color.chrome2" },
+                { "at": 1, "color": "$color.chrome3" }
+              ]
+            }
+          },
+          {
+            "type": "shape", "id": "face", "box": { "left": 7, "right": 7, "top": 7, "bottom": 7 }, "shape": "ellipse",
+            "fill": {
+              "gradient": "radial",
+              "stops": [
+                { "at": 0, "color": "$color.face" },
+                { "at": 0.7, "color": "$color.face" },
+                { "at": 1, "color": "$color.face2" }
+              ]
+            }
+          },
+          {
+            "type": "shape", "id": "marks", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+            "pathSize": [172, 172],
+            "path": "M30.08 132.92L36.97 127.14M18.05 112.67L26.42 109.38M13.09 89.64L22.08 89.19M15.73 66.23L24.39 68.67M25.68 44.88L33.12 49.95M41.92 27.81L47.36 34.98M62.75 16.8L65.62 25.33M86 13L86 22M109.25 16.8L106.38 25.33M130.08 27.81L124.64 34.98M146.32 44.88L138.88 49.95M156.27 66.23L147.61 68.67M158.91 89.64L149.92 89.19M153.95 112.67L145.58 109.38M141.92 132.92L135.03 127.14",
+            "stroke": { "color": "$color.dim", "width": "$stroke.tick" }
+          },
+          {
+            "type": "shape", "id": "needle", "box": { "left": 82, "top": 15, "width": 8, "height": 22 },
+            "shape": "rect", "radius": 3, "fill": "$color.needle",
+            "rotate": "{{ mapRange(props.level ?? 0, 0, 1, -130, 130) }}", "pivot": [0.5, 3.2273],
+            "transitions": { "rotate": "$motion.needle" }
+          },
+          {
+            "type": "frame", "id": "middle", "box": { "centerX": 0, "centerY": 0 },
+            "layout": { "type": "column", "gap": 0, "align": "center" },
+            "children": [
+              {
+                "type": "text", "id": "value", "style": "$type.reading", "color": "$color.ink",
+                "text": "{{ props.value }}"
+              },
+              {
+                "type": "text", "id": "unit", "style": "$type.small", "color": "$color.dim", "text": "{{ props.unit }}",
+                "fallback": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "use", "id": "less", "box": { "centerX": -140, "top": 42 }, "component": "knob",
+        "visibleWhen": "props.can",
+        "props": { "icon": "assets/icons/minus.svg", "size": 88, "tap": "{{ props.less }}" }
+      },
+      {
+        "type": "use", "id": "more", "box": { "centerX": 140, "top": 42 }, "component": "knob",
+        "visibleWhen": "props.can", "props": { "icon": "assets/icons/plus.svg", "size": 88, "tap": "{{ props.more }}" }
+      },
+      {
+        "type": "text", "id": "caption", "box": { "centerX": 0, "bottom": 0 }, "style": "$type.key",
+        "color": "$color.dim", "text": "{{ props.caption }}"
+      }
+    ]
+  }
+}

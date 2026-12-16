@@ -1,0 +1,26 @@
+{
+  "interface": 1,
+  "id": "obd",
+  "keys": [
+    "vehicle.speed",
+    "vehicle.rpm",
+    "vehicle.running",
+    "vehicle.fuel.level",
+    "vehicle.consumption",
+    "vehicle.battery.level",
+    "vehicle.battery.voltage",
+    "vehicle.odometer",
+    "vehicle.temperature.outside",
+    "vehicle.temperature.coolant",
+    "vehicle.temperature.oil",
+    "vehicle.warnings",
+    { "key": "ext.obd.load", "label": { "en": "Engine load", "de": "Motorlast" }, "quantity": "fraction" },
+    { "key": "ext.obd.throttle", "label": { "en": "Throttle", "de": "Drosselklappe" }, "quantity": "fraction" },
+    { "key": "ext.obd.manifold", "label": { "en": "Intake pressure", "de": "Saugrohrdruck" }, "quantity": "pressure", "min": 0, "max": 255 },
+    { "key": "ext.obd.barometer", "label": { "en": "Air pressure", "de": "Luftdruck" }, "quantity": "pressure", "min": 0, "max": 255, "lifetime": 60 },
+    { "key": "ext.obd.intake", "label": { "en": "Intake air temperature", "de": "Ansauglufttemperatur" }, "quantity": "temperature", "min": -40, "max": 215 },
+    { "key": "ext.obd.air", "label": { "en": "Air intake, grams per second", "de": "Luftmasse, Gramm pro Sekunde" }, "min": 0, "max": 656 },
+    { "key": "ext.obd.fuelRate", "label": { "en": "Fuel, litres per hour", "de": "Kraftstoff, Liter pro Stunde" }, "min": 0, "max": 3277 },
+    { "key": "ext.obd.runtime", "label": { "en": "Engine running for", "de": "Motor läuft seit" }, "quantity": "duration", "min": 0, "max": 65535 }
+  ]
+}

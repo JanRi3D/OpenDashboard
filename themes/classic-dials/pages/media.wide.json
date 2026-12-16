@@ -1,0 +1,90 @@
+{
+  "id": "media", "name": "Music",
+  "root": {
+    "type": "frame", "id": "media.root", "padding": [0, "$space.page"],
+    "children": [
+      {
+        "type": "frame", "id": "media.content", "box": { "centerX": 0, "centerY": 0, "width": 1180 },
+        "layout": { "type": "row", "gap": 60, "align": "center" },
+        "children": [
+          {
+            "type": "frame", "id": "media.cover", "box": { "width": 360, "height": 360 },
+            "children": [
+              {
+                "type": "shape", "id": "media.cover.rim", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+                "shape": "rect", "radius": 8,
+                "fill": {
+                  "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+                  "stops": [
+                    { "at": 0, "color": "$color.chrome" },
+                    { "at": 0.4, "color": "$color.chrome2" },
+                    { "at": 1, "color": "$color.chrome3" }
+                  ]
+                }
+              },
+              {
+                "type": "shape", "id": "media.cover.back", "box": { "left": 5, "right": 5, "top": 5, "bottom": 5 },
+                "shape": "rect", "radius": 5, "fill": "$color.face2"
+              },
+              {
+                "type": "icon", "id": "media.cover.note", "box": { "centerX": 0, "centerY": 0 },
+                "icon": "assets/icons/music.svg", "size": 120, "color": "$color.dim"
+              },
+              {
+                "type": "image", "id": "media.cover.art", "box": { "left": 5, "right": 5, "top": 5, "bottom": 5 },
+                "src": "{{ media.albumArt }}", "fit": "cover", "radius": 5
+              }
+            ]
+          },
+          {
+            "type": "frame", "id": "media.side", "box": { "width": 760 },
+            "layout": { "type": "column", "gap": 30, "align": "stretch" },
+            "children": [
+              {
+                "type": "frame", "id": "media.names", "layout": { "type": "column", "gap": 6, "align": "stretch" },
+                "children": [
+                  {
+                    "type": "text", "id": "media.title", "style": "$type.headline", "color": "$color.ink",
+                    "text": "{{ media.title ?? ((media.state ?? 'stopped') == 'playing' ? 'Music is playing' : 'Nothing is playing') }}",
+                    "maxLines": 2
+                  },
+                  {
+                    "type": "text", "id": "media.artist", "style": "$type.name", "color": "$color.dim",
+                    "text": "{{ media.artist ?? (status(media.title) == 'denied' ? 'Allow access in the settings to see the title' : '') }}",
+                    "fallback": ""
+                  },
+                  {
+                    "type": "text", "id": "media.album", "style": "$type.body", "color": "$color.dim",
+                    "text": "{{ media.album }}", "fallback": ""
+                  }
+                ]
+              },
+              { "type": "use", "id": "media.tuner", "component": "tuner-short", "box": { "width": 660 } },
+              {
+                "type": "frame", "id": "media.controls", "box": { "width": "hug" },
+                "layout": { "type": "row", "gap": 36, "align": "center" },
+                "children": [
+                  {
+                    "type": "use", "id": "media.previous", "component": "knob",
+                    "props": { "icon": "assets/icons/previous.svg", "size": 108, "tap": { "do": "media.previous" } }
+                  },
+                  {
+                    "type": "use", "id": "media.play", "component": "knob",
+                    "props": {
+                      "icon": "{{ (media.state ?? 'stopped') == 'playing' ? 'assets/icons/pause.svg' : 'assets/icons/play.svg' }}",
+                      "size": 140, "tap": { "do": "media.playPause" }, "lit": "(media.state ?? 'stopped') == 'playing'"
+                    }
+                  },
+                  {
+                    "type": "use", "id": "media.next", "component": "knob",
+                    "props": { "icon": "assets/icons/next.svg", "size": 108, "tap": { "do": "media.next" } }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

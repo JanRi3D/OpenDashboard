@@ -1,0 +1,70 @@
+{
+  "id": "car", "name": "Car data",
+  "root": {
+    "type": "frame", "id": "car.root",
+    "children": [
+      {
+        "type": "frame", "id": "car.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "car.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "car.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "Car data"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "car.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "car.about", "style": "$type.body", "color": "$color.dim", "maxLines": 4,
+            "text": "What OpenDashboard knows about the car comes from other apps. If several know the same, the first one counts."
+          },
+          {
+            "type": "repeat", "id": "car.list", "source": "launcher.sources", "as": "source", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "car.row", "component": "row",
+              "props": {
+                "title": "{{ source.name }}", "detail": "{{ source.state }}", "icon": "assets/icons/car.svg",
+                "tap": { "do": "command", "key": "launcher.source", "value": "{{ source.id }}" }
+              }
+            }
+          },
+          {
+            "type": "text", "id": "car.more", "style": "$type.label", "color": "$color.dim",
+            "visibleWhen": "count(launcher.sources.more) > 0", "text": "Not connected"
+          },
+          {
+            "type": "repeat", "id": "car.others", "source": "launcher.sources.more", "as": "source", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "car.other", "component": "row",
+              "props": {
+                "title": "{{ source.name }}", "detail": "{{ source.about }}", "icon": "assets/icons/plus.svg",
+                "tap": { "do": "command", "key": "launcher.source", "value": "{{ source.id }}" }
+              }
+            }
+          },
+          {
+            "type": "text", "id": "car.none", "color": "$color.ink", "style": "$type.body", "maxLines": 5,
+            "visibleWhen": "count(launcher.sources) == 0 && count(launcher.sources.more) == 0",
+            "text": "No app on this device offers car data. “OpenDashboard Car Data” reads it from an OBD adapter and from the position. It is installed separately."
+          }
+        ]
+      }
+    ]
+  }
+}

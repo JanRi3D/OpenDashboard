@@ -1,0 +1,20 @@
+{
+  "name": "Warning lamp",
+  "params": {
+    "icon": { "type": "icon", "label": "Sign" }, "lit": { "type": "condition", "label": "Lit when" },
+    "colour": { "type": "color", "label": "Colour", "default": "$color.lamp" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 84, "height": 84 },
+    "children": [
+      {
+        "type": "shape", "id": "back", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "ellipse",
+        "fill": "$color.face2", "stroke": { "color": "$color.line", "width": 3 }
+      },
+      {
+        "type": "icon", "id": "icon", "box": { "centerX": 0, "centerY": 0 }, "icon": "{{ props.icon }}", "size": 42,
+        "color": "$color.chrome2", "rules": [{ "if": "props.lit", "set": { "color": "{{ props.colour }}" } }]
+      }
+    ]
+  }
+}

@@ -1,58 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { expect, test, type Page } from '@playwright/test'
-import { chosenApps, importPackage, type JsonObject, type ThemeDocument } from '@opendashboard/studio-core'
+import { expect, test } from '@playwright/test'
+import { chosenApps, importPackage, type JsonObject } from '@opendashboard/studio-core'
+import { at, begin, click, drag, exported, name, node, picture, watch } from './support.ts'
 
-test.beforeEach(async ({ page }) => {
-  // Nothing may go wrong unseen.
-  page.on('pageerror', (e) => {
-    throw e
-  })
-  page.on('console', (m) => {
-    if (m.type() === 'error') throw new Error(m.text())
-  })
-})
-
-async function begin(page: Page, start = 'Start with Minimal Black') {
-  await page.goto('/')
-  await page.getByText(start).click()
-  await expect(page.getByTestId('picture')).toBeVisible()
-}
-
-/** A point of the dashboard, in its own pixels, on the page. */
-async function at(page: Page, x: number, y: number, width = 1920) {
-  const b = (await page.getByTestId('picture').boundingBox())!
-  const k = b.width / width
-  return { x: b.x + x * k, y: b.y + y * k, k }
-}
-
-async function click(page: Page, x: number, y: number) {
-  const p = await at(page, x, y)
-  await page.mouse.click(p.x, p.y)
-}
-
-async function drag(page: Page, from: readonly [number, number], to: readonly [number, number]) {
-  const a = await at(page, ...from)
-  const b = await at(page, ...to)
-  await page.mouse.move(a.x, a.y)
-  await page.mouse.down()
-  await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 4 })
-  await page.mouse.move(b.x, b.y, { steps: 4 })
-  await page.mouse.up()
-}
-
-async function exported(page: Page): Promise<{ doc: ThemeDocument; path: string }> {
-  const wait = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'Export' }).click()
-  const file = await wait
-  const path = await file.path()
-  const { doc, problems } = importPackage(new Uint8Array(readFileSync(path)))
-  expect(problems).toEqual([])
-  return { doc: doc!, path }
-}
-
-const node = (doc: ThemeDocument, id: string, file = 'pages/home.json'): JsonObject => doc.nodes(file).get(id)!.node
-const picture = (page: Page) => page.getByTestId('picture').evaluate((c) => (c as HTMLCanvasElement).toDataURL())
-const name = (page: Page) => page.getByTestId('properties').getByLabel('Name', { exact: true })
+test.beforeEach(watch)
 
 test('the way from the default theme to an own dashboard and back', async ({ page }) => {
   await begin(page)
@@ -136,9 +87,9 @@ test('undo, redo and what is kept after a reload', async ({ page }) => {
 
 test('every screen size shows the whole dashboard', async ({ page }) => {
   await begin(page)
-  for (const [id, screen] of [['1024x600', 'wide'], ['1280x720', 'wide'], ['1280x800', 'wide'], ['1920x1080', 'wide'], ['1920x1200', 'wide'], ['1080x1920', 'tall'], ['1920x720', 'ultrawide']] as const) {
+  for (const [id, screen] of [['1024x600', 'Wide'], ['1280x720', 'Wide'], ['1280x800', 'Wide'], ['1920x1080', 'Wide'], ['1920x1200', 'Wide'], ['1080x1920', 'Upright'], ['1920x720', 'Ultrawide']] as const) {
     await page.getByLabel('Screen', { exact: true }).selectOption(id)
-    await expect(page.locator('.screen-class')).toHaveText(screen)
+    await expect(page.getByRole('radiogroup', { name: 'Changes are for' })).toContainText(`Only ${screen}`)
     const size = await page.getByTestId('picture').evaluate((c) => `${(c as HTMLCanvasElement).width}x${(c as HTMLCanvasElement).height}`)
     expect(size).toBe(id)
     const b = (await page.getByTestId('picture').boundingBox())!
@@ -150,7 +101,7 @@ test('every screen size shows the whole dashboard', async ({ page }) => {
   await page.getByLabel('Width in pixels').fill('1600')
   await page.getByLabel('Height in pixels').fill('480')
   await page.getByRole('button', { name: 'Use this size' }).click()
-  await expect(page.locator('.screen-class')).toHaveText('ultrawide')
+  await expect(page.getByRole('radiogroup', { name: 'Changes are for' })).toContainText('Only Ultrawide')
 })
 
 test('dragging from the library fills places and empty room', async ({ page }) => {
@@ -192,11 +143,11 @@ test('the keyboard can do what the mouse can', async ({ page }) => {
   await expect(page.getByTestId('properties').getByText('home.status-2')).toBeVisible()
   await page.keyboard.press('Delete')
   await page.keyboard.press('Control+a')
-  await expect(page.getByText('5 selected')).toBeVisible()
+  await expect(page.getByText('6 selected')).toBeVisible()
   await page.keyboard.press('Control+g')
   await expect(page.getByTestId('properties').getByText('home.group')).toBeVisible()
   await page.keyboard.press('Control+Shift+g')
-  await expect(page.getByText('5 selected')).toBeVisible()
+  await expect(page.getByText('6 selected')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('theme-settings')).toBeVisible()
 })
@@ -212,7 +163,7 @@ test('layers are listed and moved the way they are seen', async ({ page }) => {
   await page.getByRole('tab', { name: 'Layers' }).click()
   // Over each other: the first in the list is in front, the last one in the file.
   await item('Status row').dragTo(item('Bottom right'), { targetPosition: { x: 120, y: 3 } })
-  expect(await order('pages/home.json')).toEqual(['home.topLeft', 'home.warning', 'home.topRight', 'home.bottomLeft', 'home.bottomRight', 'home.status'])
+  expect(await order('pages/home.json')).toEqual(['home.topLeft', 'home.topRight', 'home.middle', 'home.bottomLeft', 'home.bottomRight', 'home.status', 'home.warning'])
   await item('Status row').dragTo(item('Top left'), { targetPosition: { x: 120, y: 23 } })
   expect((await order('pages/home.json'))[0]).toBe('home.status')
   // One after the other: the order of the list is the order on the screen.
@@ -250,15 +201,21 @@ test('data, conditions and actions without writing code', async ({ page }) => {
   await page.getByRole('button', { name: 'Shown when: choose data' }).click()
   await page.getByLabel('Search data').fill('fuel')
   await page.getByRole('button', { name: /Fuel level/ }).click()
-  await page.getByLabel('Compared with').fill('0.7')
+  // At first it is shown if there is a value at all.
+  await expect(page.getByLabel('Comparison', { exact: true })).toHaveValue('available')
+  await page.getByLabel('Comparison', { exact: true }).selectOption({ label: 'is at most' })
+  await page.getByLabel('Compared with').fill('70')
   await page.getByRole('button', { name: 'When pressed' }).click()
   await page.getByRole('button', { name: 'Add an action' }).first().click()
   await page.getByLabel('Page', { exact: true }).selectOption('media')
+  await page.getByRole('button', { name: 'Add an action' }).first().click()
+  await page.getByLabel(/action 2$/).first().selectOption('command')
+  await page.getByLabel('What', { exact: true }).selectOption('vehicle.climate.cooling.set')
   const { doc } = await exported(page)
   expect(node(doc, 'text')).toMatchObject({
     text: "{{ format(vehicle.temperature.outside, 'temperature') }}",
     visibleWhen: 'vehicle.fuel.level <= 0.7',
-    on: { tap: [{ do: 'nav.open', page: 'media' }] },
+    on: { tap: [{ do: 'nav.open', page: 'media' }, { do: 'command', key: 'vehicle.climate.cooling.set', value: '{{ !vehicle.climate.cooling }}' }] },
   })
 })
 
@@ -281,6 +238,40 @@ test('trying a theme out: pages, pressing, and nothing outside happens', async (
   await expect(page.getByTestId('picture')).toBeVisible()
 })
 
+test('a swipe leads to the pages the theme names for it', async ({ page }) => {
+  await begin(page)
+  await page.getByRole('tab', { name: 'Pages' }).click()
+  await expect(page.getByRole('button', { name: 'A swipe leads to this page' })).toHaveCount(4)
+  await page.getByRole('button', { name: 'Try it' }).click()
+  const canvas = page.getByTestId('try').locator('canvas')
+  const b = (await canvas.boundingBox())!
+  const swipe = async (from: number, to: number) => {
+    await page.mouse.move(b.x + from * b.width, b.y + b.height * 0.4)
+    await page.mouse.down()
+    await page.mouse.move(b.x + to * b.width, b.y + b.height * 0.42, { steps: 8 })
+    await page.mouse.up()
+  }
+  await swipe(0.7, 0.3)
+  await expect(canvas).toHaveAttribute('data-page', 'media')
+  // The example data has a speed, so the page for the car takes part.
+  await swipe(0.7, 0.3)
+  await expect(canvas).toHaveAttribute('data-page', 'vehicle')
+  await swipe(0.7, 0.3)
+  await expect(canvas).toHaveAttribute('data-page', 'climate')
+  await swipe(0.7, 0.3)
+  await expect(canvas).toHaveAttribute('data-page', 'climate')
+  for (let i = 0; i < 3; i++) await swipe(0.3, 0.7)
+  await expect(canvas).toHaveAttribute('data-page', 'home')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'A swipe leads to this page' }).nth(1).click()
+  const { doc } = await exported(page)
+  expect(doc.theme['pager']).toEqual([
+    'home',
+    { page: 'vehicle', when: 'available(vehicle.speed) || available(vehicle.fuel.level)' },
+    { page: 'climate', when: 'available(vehicle.climate.temperature.driver) || available(vehicle.climate.fan)' },
+  ])
+})
+
 test('files are added, used and refused with a reason', async ({ page }) => {
   await begin(page, 'Start with an empty page')
   await page.getByRole('tab', { name: 'Assets' }).click()
@@ -289,6 +280,8 @@ test('files are added, used and refused with a reason', async ({ page }) => {
   await expect(page.getByText('My-dot.svg')).toBeVisible()
   await page.getByLabel('Add images, file').setInputFiles({ name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') })
   await expect(page.getByRole('alert')).toContainText('fake.png cannot be added')
+  await page.getByLabel('Add licences, file').setInputFiles({ name: 'My font, licence.txt', mimeType: 'text/plain', buffer: Buffer.from('Free for all') })
+  await expect(page.getByText('My-font-licence.txt')).toBeVisible()
   await page.getByRole('tab', { name: 'Elements' }).click()
   await page.getByRole('button', { name: 'Icon', exact: true }).click()
   await page.getByTestId('properties').getByRole('button', { name: 'Icon', exact: true }).last().click()
@@ -318,9 +311,9 @@ test('what is not a theme is turned away, and a device file sets the screen', as
   await page.getByText('Start with Minimal Black').click()
   await expect(page.getByTestId('picture')).toBeVisible()
   const device = { format: 1, kind: 'device', name: 'Test unit', screen: { width: 1024, height: 600 }, data: { 'system.time': 'ok' } }
-  await page.getByLabel('Open a theme or device file, file').setInputFiles({ name: 'device.oddevice', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(device)) })
+  await page.getByLabel('Open a theme, module or device file, file').setInputFiles({ name: 'device.oddevice', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(device)) })
   await expect(page.getByLabel('Screen', { exact: true })).toHaveValue('device:Test unit')
-  await expect(page.locator('.screen-class')).toHaveText('wide')
+  await expect(page.getByRole('radiogroup', { name: 'Changes are for' })).toContainText('Only Wide')
 })
 
 test('apps of the own device are chosen here and go along only if wanted', async ({ page }) => {
@@ -389,3 +382,18 @@ test('a file for the launcher', async ({ page }) => {
   const png = await picture(page)
   writeFileSync(`${to}.png`, Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'))
 })
+
+for (const t of ['Night Flight', 'Classic Dials']) {
+  test(`${t} for the launcher`, async ({ page }) => {
+    const to = process.env['STUDIO_EXPORT_TO']
+    test.skip(!to)
+    await begin(page, `Start with ${t}`)
+    const file = `${to}-${t.toLowerCase().replace(' ', '-')}`
+    writeFileSync(`${file}.odtheme`, readFileSync((await exported(page)).path))
+    const wait = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Module files' }).click()
+    await page.getByRole('button', { name: 'Save modules as a file' }).click()
+    await page.getByRole('dialog', { name: 'Save modules as a file' }).getByRole('button', { name: 'Save', exact: true }).click()
+    writeFileSync(`${file}.odmodule`, readFileSync(await (await wait).path()))
+  })
+}

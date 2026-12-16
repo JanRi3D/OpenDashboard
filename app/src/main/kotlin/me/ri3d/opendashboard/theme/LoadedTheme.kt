@@ -1,7 +1,7 @@
 package me.ri3d.opendashboard.theme
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.graphics.Paint
 import android.graphics.Typeface
 import me.ri3d.opendashboard.render.Painter
 import me.ri3d.opendashboard.render.Pictures
@@ -22,12 +22,16 @@ class LoadedTheme(
     files: ThemeFiles,
     fontFolder: File,
     hostPictures: (Int) -> Bitmap?,
-    maxPictureSide: Int,
+    /** Turns the bytes of a picture into one. */
+    decode: (ByteArray) -> Bitmap?,
 ) {
     val tokens = TokenTable(theme)
     val state = UiState(theme)
 
     private val pictures = arrayOfNulls<Bitmap>(theme.images.size)
+
+    /** Pictures this device cannot show. They are left out. */
+    val unreadable = ArrayList<String>()
 
     private val fonts: Array<Typeface> = Array(theme.fonts.size) {
         val entry = theme.fonts[it]
@@ -54,14 +58,17 @@ class LoadedTheme(
     })
 
     init {
+        theme.fonts.forEachIndexed { i, font ->
+            val paint = Paint()
+            paint.typeface = fonts[i]
+            paint.textSize = 100f
+            font.file.foreignWidth = { paint.measureText(String(Character.toChars(it))) / 100.0 }
+        }
         for (i in theme.images.indices) {
             val image = theme.images[i]
             val bytes = files.bytes(image.path) ?: continue
-            val options = BitmapFactory.Options()
-            options.inSampleSize = 1
-            // Nothing larger than the screen is kept; old devices have a few dozen megabytes for everything.
-            while (image.info.width / (options.inSampleSize * 2) >= maxPictureSide || image.info.height / (options.inSampleSize * 2) >= maxPictureSide) options.inSampleSize *= 2
-            pictures[i] = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
+            pictures[i] = decode(bytes)
+            if (pictures[i] == null) unreadable.add(image.path)
         }
     }
 }

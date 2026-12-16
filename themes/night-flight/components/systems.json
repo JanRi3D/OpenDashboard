@@ -1,0 +1,45 @@
+{
+  "kind": "module", "name": "Car at a glance", "category": "vehicle",
+  "description": "Fuel, range and coolant as lines, as far as the car tells them.",
+  "size": { "min": [300, 130], "default": [420, 220], "resize": "horizontal" },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 420 },
+    "layout": { "type": "column", "gap": 16, "align": "stretch" },
+    "variants": {
+      "wide": { "layout": { "type": "grid", "columns": 2, "gap": 28 } },
+      "tall": { "layout": { "type": "grid", "columns": 2, "gap": 36 } }
+    },
+    "children": [
+      {
+        "type": "use", "id": "fuel", "component": "line", "visibleWhen": "available(vehicle.fuel.level)",
+        "props": {
+          "caption": "Fuel", "value": "{{ format(vehicle.fuel.level, 'percent') }}",
+          "unit": "{{ unit(vehicle.fuel.level) }}", "level": "vehicle.fuel.level", "warn": "vehicle.fuel.level < 0.12"
+        }
+      },
+      {
+        "type": "use", "id": "battery", "component": "line", "visibleWhen": "available(vehicle.battery.level)",
+        "props": {
+          "caption": "Battery", "value": "{{ format(vehicle.battery.level, 'percent') }}",
+          "unit": "{{ unit(vehicle.battery.level) }}", "level": "vehicle.battery.level",
+          "warn": "vehicle.battery.level < 0.12"
+        }
+      },
+      {
+        "type": "use", "id": "range", "component": "line", "visibleWhen": "available(vehicle.range)",
+        "props": {
+          "caption": "Range", "value": "{{ format(vehicle.range, 'distance') }}", "unit": "{{ unit(vehicle.range) }}",
+          "level": "clamp(vehicle.range / 800000, 0, 1)"
+        }
+      },
+      {
+        "type": "use", "id": "coolant", "component": "line", "visibleWhen": "available(vehicle.temperature.coolant)",
+        "props": {
+          "caption": "Coolant", "value": "{{ format(vehicle.temperature.coolant, 'temperature') }}",
+          "unit": "{{ unit(vehicle.temperature.coolant) }}",
+          "level": "mapRange(vehicle.temperature.coolant, 40, 130, 0, 1)", "warn": "vehicle.temperature.coolant > 110"
+        }
+      }
+    ]
+  }
+}

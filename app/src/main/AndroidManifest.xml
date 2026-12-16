@@ -2,7 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Connection symbols of the status row. Nothing in the launcher itself uses the network. -->
+    <!-- Only for the weather, which is off until the user chooses a place for it. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Connection symbols of the status row. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission
@@ -43,6 +46,13 @@
             <action android:name="android.intent.action.OPEN_DOCUMENT" />
             <category android:name="android.intent.category.OPENABLE" />
             <data android:mimeType="*/*" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.CREATE_SHORTCUT" />
+        </intent>
+        <!-- Apps that know something about the car. -->
+        <intent>
+            <action android:name="me.ri3d.opendashboard.provider.PROVIDE" />
         </intent>
     </queries>
 
@@ -127,6 +137,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Decodes pictures from theme files. Without permissions, files or network, whatever a picture does to it. -->
+        <service
+            android:name=".platform.DecoderService"
+            android:exported="false"
+            android:isolatedProcess="true"
+            android:process=":decoder" />
 
         <!-- Only there so that the user can grant the access Android ties media information to. -->
         <service

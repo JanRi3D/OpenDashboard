@@ -1,0 +1,100 @@
+{
+  "tokens": {
+    "color": {
+      "ground": "#1D1510", "ground2": "#0C0806", "ink": "#F6ECD6", "dim": "#C2B08F", "line": "#4A3A2B",
+      "edge": "#4A3A2B", "surface": "#2A2019", "warn": "#FFB340", "face": "#241C16", "face2": "#0B0806",
+      "chrome": "#F3EEE3", "chrome2": "#79705F", "chrome3": "#C9C0AE", "key": "#3B2F25", "key2": "#1C1510",
+      "needle": "#F2542D", "lamp": "#FFB340", "accent": "#F2542D", "onAccent": "#1A0500", "crit": "#FF6A55",
+      "glass": "#FFFFFF14", "radio": "#FFE9C2", "radioGlow": "#7A4308", "radioDark": "#2A1704",
+      "radioNeedle": "#FF4A2E"
+    },
+    "type": {
+      "numeral": { "font": "Carrois Gothic SC", "weight": 400, "size": 32, "lineHeight": 1 },
+      "reading": { "font": "Carrois Gothic SC", "weight": 400, "size": 52, "lineHeight": 1 },
+      "key": { "font": "Carrois Gothic SC", "weight": 400, "size": 25, "lineHeight": 1.1, "tracking": 0.01 },
+      "name": { "font": "Droid Serif", "weight": 400, "size": 34, "lineHeight": 1.2 },
+      "headline": { "font": "Droid Serif", "weight": 400, "size": 54, "lineHeight": 1.15 },
+      "body": { "font": "Droid Serif", "weight": 400, "size": 24, "lineHeight": 1.3 },
+      "small": { "font": "Carrois Gothic SC", "weight": 400, "size": 22, "lineHeight": 1.1 }
+    },
+    "size": { "control": 88, "key": 84 }, "space": { "page": 40 }, "radius": { "key": 10 },
+    "stroke": { "tick": 2, "mark": 5 },
+    "motion": {
+      "quick": { "duration": 90, "easing": "ease-out" }, "calm": { "duration": 260, "easing": "ease-out" },
+      "needle": { "duration": 700, "easing": [0.3, 0, 0.2, 1] }
+    }
+  },
+  "palettes": {
+    "walnut": { "label": "Walnut", "scheme": "dark" },
+    "racing": {
+      "label": "Racing green", "scheme": "dark",
+      "color": {
+        "ground": "#12281D", "ground2": "#06110B", "line": "#2C4A39", "edge": "#2C4A39", "surface": "#1B3728",
+        "face": "#171714", "face2": "#080807", "key": "#2A3B30", "key2": "#111C16", "dim": "#B9BFA6"
+      }
+    },
+    "navy": {
+      "label": "Navy", "scheme": "dark",
+      "color": {
+        "ground": "#152235", "ground2": "#070C14", "line": "#33455F", "edge": "#33455F", "surface": "#1F2F47",
+        "face": "#161A20", "face2": "#06080B", "key": "#2B3A50", "key2": "#121A26", "dim": "#B0B9C6"
+      }
+    },
+    "ivory": {
+      "label": "Ivory", "scheme": "light",
+      "color": {
+        "ground": "#D9CCB4", "ground2": "#B9A888", "ink": "#1E140B", "dim": "#4F3F2A", "line": "#93815F",
+        "edge": "#93815F", "surface": "#EADFC9", "warn": "#8A4500", "face": "#FBF6EA", "face2": "#E9DFC8",
+        "chrome": "#FFFFFF", "chrome2": "#6B6252", "chrome3": "#B8AE9B", "key": "#F3EAD6", "key2": "#D8CAAD",
+        "needle": "#B3200C", "lamp": "#9A5300", "accent": "#B3200C", "onAccent": "#FFFFFF", "crit": "#A80F1F",
+        "glass": "#FFFFFF59"
+      }
+    }
+  },
+  "modes": { "day": "walnut", "night": "walnut" },
+  "options": [
+    {
+      "id": "needles", "label": "Needles", "default": "orange",
+      "choices": [
+        { "id": "orange", "label": "Orange" },
+        {
+          "id": "cream", "label": "Like the numerals",
+          "set": { "dark": { "color.needle": "#F6ECD6" }, "light": { "color.needle": "#1E140B" } }
+        },
+        {
+          "id": "yellow", "label": "Yellow",
+          "set": { "dark": { "color.needle": "#FFCF3D" }, "light": { "color.needle": "#7A5600" } }
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    { "family": "Carrois Gothic SC", "weight": 400, "src": "assets/fonts/CarroisGothicSC-Regular.ttf" },
+    { "family": "Droid Serif", "weight": 400, "src": "assets/fonts/DroidSerif-Regular.ttf" }
+  ],
+  "screens": [
+    { "id": "ultrawide", "when": "aspect >= 2.2", "reference": [1920, 720] },
+    { "id": "wide", "when": "aspect >= 1.2", "reference": [1280, 720] },
+    { "id": "tall", "when": "aspect < 1.2", "reference": [720, 1280] }
+  ],
+  "state": {}, "shell": "shell.json",
+  "pages": [
+    { "id": "home", "src": "pages/home.json" },
+    {
+      "id": "media", "src": "pages/media.json",
+      "variants": { "wide": "pages/media.wide.json", "tall": "pages/media.tall.json" }
+    },
+    { "id": "vehicle", "src": "pages/vehicle.json" },
+    { "id": "climate", "src": "pages/climate.json" }
+  ],
+  "start": "home",
+  "pager": [
+    "home",
+    "media",
+    {
+      "page": "vehicle",
+      "when": "available(vehicle.speed) || available(vehicle.fuel.level) || available(vehicle.battery.level)"
+    },
+    { "page": "climate", "when": "available(vehicle.climate.temperature.driver) || available(vehicle.climate.fan)" }
+  ]
+}

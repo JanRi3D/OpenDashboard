@@ -11,8 +11,8 @@
       "headline": { "font": "Outfit", "weight": 200, "size": 64, "lineHeight": 1.1, "tracking": -0.01 },
       "title": { "font": "Outfit", "weight": 400, "size": 36, "lineHeight": 1.2 },
       "body": { "font": "Outfit", "weight": 400, "size": 24, "lineHeight": 1.25 },
-      "caption": { "font": "Outfit", "weight": 400, "size": 20, "lineHeight": 1.25 },
-      "label": { "font": "Outfit", "weight": 500, "size": 18, "lineHeight": 1.25 }
+      "caption": { "font": "Outfit", "weight": 400, "size": 21, "lineHeight": 1.25 },
+      "label": { "font": "Outfit", "weight": 500, "size": 21, "lineHeight": 1.25 }
     },
     "size": { "control": 88, "icon": 30 }, "space": { "page": 56, "grid": 28 }, "radius": { "card": 24 },
     "motion": {
@@ -54,7 +54,7 @@
     "contrast": {
       "label": "High contrast", "scheme": "dark",
       "color": {
-        "dim": "#E0E0E0", "line": "#808080", "edge": "#B0B0B0", "surface": "#000000", "warn": "#FFD000",
+        "dim": "#E0E0E0", "line": "#808080", "edge": "#8A8A8A", "surface": "#000000", "warn": "#FFD000",
         "crit": "#FF8080", "info": "#9AD0FF"
       }
     }
@@ -107,7 +107,11 @@
   "pages": [
     { "id": "home", "src": "pages/home.json" },
     { "id": "media", "src": "pages/media.json" },
-    { "id": "vehicle", "src": "pages/vehicle.json" }
+    { "id": "vehicle", "src": "pages/vehicle.json" }, { "id": "climate", "src": "pages/climate.json" }
   ],
-  "start": "home"
+  "start": "home",
+  "pager": [
+    "home", "media", { "page": "vehicle", "when": "available(vehicle.speed) || available(vehicle.fuel.level)" },
+    { "page": "climate", "when": "available(vehicle.climate.temperature.driver) || available(vehicle.climate.fan)" }
+  ]
 }

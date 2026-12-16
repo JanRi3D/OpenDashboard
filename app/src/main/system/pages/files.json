@@ -1,5 +1,5 @@
 {
-  "id": "files", "name": "Theme files",
+  "id": "files", "name": "Files",
   "root": {
     "type": "frame", "id": "files.root",
     "children": [
@@ -11,7 +11,10 @@
             "type": "use", "id": "files.back", "component": "icon-button",
             "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
           },
-          { "type": "text", "id": "files.title", "color": "$color.ink", "style": "$type.page", "box": {"grow": 1}, "text": "Theme files" }
+          {
+            "type": "text", "id": "files.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "{{ launcher.files.title }}"
+          }
         ]
       },
       {
@@ -26,8 +29,7 @@
           },
           {
             "type": "text", "id": "files.none", "style": "$type.body", "color": "$color.dim", "maxLines": 3,
-            "visibleWhen": "count(launcher.files) == 0",
-            "text": "No theme files were found. Put one on a USB stick or into the folder Download."
+            "visibleWhen": "count(launcher.files) == 0", "text": "{{ launcher.files.none }}"
           },
           {
             "type": "repeat", "id": "files.list", "source": "launcher.files", "as": "file",
@@ -39,8 +41,8 @@
             "template": {
               "type": "use", "id": "files.row", "component": "row",
               "props": {
-                "title": "{{ file.name }}", "detail": "{{ file.folder }}", "icon": "assets/icons/theme.svg",
-                "tap": { "do": "command", "key": "launcher.import.file", "value": "{{ file.path }}" }
+                "title": "{{ file.name }}", "detail": "{{ file.folder }}", "icon": "assets/icons/import.svg",
+                "tap": { "do": "command", "key": "launcher.file", "value": "{{ file.path }}" }
               }
             }
           }

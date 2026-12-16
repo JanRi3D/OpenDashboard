@@ -1,0 +1,31 @@
+{
+  "kind": "module", "name": "Small instruments", "category": "vehicle",
+  "description": "Fuel, coolant and drive battery, as far as the car tells them.",
+  "size": { "min": [190, 186], "default": [620, 190] },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "row", "gap": 28, "align": "center" },
+    "children": [
+      {
+        "type": "use", "id": "fuel", "component": "gauge", "visibleWhen": "available(vehicle.fuel.level)",
+        "props": {
+          "icon": "assets/icons/fuel.svg", "level": "vehicle.fuel.level", "low": "0", "high": "1",
+          "warn": "vehicle.fuel.level < 0.12"
+        }
+      },
+      {
+        "type": "use", "id": "coolant", "component": "gauge", "visibleWhen": "available(vehicle.temperature.coolant)",
+        "props": {
+          "icon": "assets/icons/coolant.svg", "level": "mapRange(vehicle.temperature.coolant, 50, 130, 0, 1)",
+          "low": "C", "high": "H", "warn": "vehicle.temperature.coolant > 110"
+        }
+      },
+      {
+        "type": "use", "id": "charge", "component": "gauge", "visibleWhen": "available(vehicle.battery.level)",
+        "props": {
+          "icon": "assets/icons/battery.svg", "level": "vehicle.battery.level", "low": "0", "high": "1",
+          "warn": "vehicle.battery.level < 0.12"
+        }
+      }
+    ]
+  }
+}

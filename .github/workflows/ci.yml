@@ -39,6 +39,12 @@ jobs:
       - name: App tests, lint and debug build
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 
+      - name: Interface for car data and the apps that use it
+        run: >
+          ./gradlew :provider-sdk:testDebugUnitTest :provider-sdk:lintDebug
+          :integrations:obd:testDebugUnitTest :integrations:obd:lintDebug :integrations:obd:assembleDebug
+          :integrations:demo-provider:lintDebug :integrations:demo-provider:assembleDebug
+
       # The Studio uses the engine as a package, so it has to exist before npm looks for it.
       - name: Engine as a JavaScript package
         run: ./gradlew :engine:jsNodeProductionLibraryDistribution
@@ -63,4 +69,6 @@ jobs:
           path: |
             engine/build/reports
             app/build/reports
+            provider-sdk/build/reports
+            integrations/*/build/reports
             studio/apps/studio/node_modules/.e2e

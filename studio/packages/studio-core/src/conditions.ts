@@ -12,16 +12,23 @@ export interface SimpleCondition {
 
 const KEY = '[A-Za-z][A-Za-z0-9_-]*(?:\\.[A-Za-z][A-Za-z0-9_-]*)+'
 
+/** A number can also be compared with a setting of the module the condition is in. */
+const SETTING = 'props\\.[A-Za-z][A-Za-z0-9_]*'
+export const isSetting = (value: string) => new RegExp(`^${SETTING}$`).test(value)
+
 export function parseCondition(text: string): SimpleCondition | null {
   const t = text.trim()
   let m = new RegExp(`^(!?)\\s*available\\(\\s*(${KEY})\\s*\\)$`).exec(t)
   if (m) return { key: m[2]!, op: m[1] ? 'missing' : 'available', value: '' }
   m = new RegExp(`^(!?)\\s*\\(?\\s*(${KEY})\\s*(?:\\?\\?\\s*false)?\\s*\\)?$`).exec(t)
   if (m && balanced(t)) return { key: m[2]!, op: m[1] ? 'false' : 'true', value: '' }
-  m = new RegExp(`^(${KEY})\\s*(==|!=|<=|>=|<|>)\\s*(-?[0-9]+(?:\\.[0-9]+)?|'[^']*')$`).exec(t)
+  m = new RegExp(`^(${KEY})\\s*(==|!=|<=|>=|<|>)\\s*(-?[0-9]+(?:\\.[0-9]+)?|'[^']*'|${SETTING})$`).exec(t)
   if (m) return { key: m[1]!, op: m[2] as Operator, value: m[3]!.startsWith("'") ? m[3]!.slice(1, -1) : m[3]! }
   return null
 }
+
+/** What a condition first says about a key: that it is on, or that there is a value at all. */
+export const firstCondition = (key: string, kind: string): string => writeCondition({ key, op: kind === 'boolean' ? 'true' : 'available', value: '' }, false)
 
 function balanced(t: string): boolean {
   return (t.match(/\(/g)?.length ?? 0) === (t.match(/\)/g)?.length ?? 0)
@@ -40,7 +47,7 @@ export function writeCondition(c: SimpleCondition, text: boolean): string {
       return `!(${c.key} ?? false)`
     default: {
       const number = /^-?[0-9]+(\.[0-9]+)?$/.test(c.value)
-      return `${c.key} ${c.op} ${number && !text ? c.value : `'${c.value.replace(/'/g, '’')}'`}`
+      return `${c.key} ${c.op} ${(number || isSetting(c.value)) && !text ? c.value : `'${c.value.replace(/'/g, '’')}'`}`
     }
   }
 }

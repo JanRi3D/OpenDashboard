@@ -1,0 +1,49 @@
+{
+  "kind": "module", "name": "Level line", "category": "vehicle",
+  "description": "A value with a caption and a line that fills up.",
+  "size": { "min": [240, 60], "default": [420, 66], "resize": "horizontal" },
+  "params": {
+    "caption": { "type": "text", "label": "Caption", "default": "Fuel" },
+    "value": { "type": "text", "label": "Value", "default": "{{ format(vehicle.fuel.level, 'percent') }}" },
+    "unit": { "type": "text", "label": "Unit", "default": "{{ unit(vehicle.fuel.level) }}" },
+    "level": { "type": "expression", "label": "Line, 0 to 1", "optional": true },
+    "warn": { "type": "condition", "label": "Warn when", "optional": true }
+  },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "column", "gap": 4, "align": "stretch" },
+    "children": [
+      {
+        "type": "frame", "id": "head", "layout": { "type": "row", "gap": 8, "align": "baseline" },
+        "children": [
+          {
+            "type": "text", "id": "caption", "box": { "grow": 1 }, "style": "$type.body", "color": "$color.dim",
+            "text": "{{ props.caption }}"
+          },
+          {
+            "type": "text", "id": "value", "style": "$type.value", "color": "$color.ink", "text": "{{ props.value }}",
+            "rules": [{ "if": "props.warn", "set": { "color": "$color.warn" } }]
+          },
+          {
+            "type": "text", "id": "unit", "style": "$type.body", "color": "$color.dim", "text": "{{ props.unit }}",
+            "fallback": ""
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "rail", "box": { "height": 6 },
+        "children": [
+          {
+            "type": "shape", "id": "thin", "box": { "left": 0, "right": 0, "centerY": 0, "height": 1 }, "shape": "rect",
+            "fill": "$color.line"
+          },
+          {
+            "type": "progress", "id": "level", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+            "value": "{{ props.level ?? 0 }}", "track": "#00000000", "fill": "$color.accent",
+            "rules": [{ "if": "props.warn", "set": { "fill": "$color.warn" } }],
+            "visibleWhen": "(props.level ?? -1) >= 0", "transitions": { "value": "$motion.level" }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "id": "weather", "name": "Weather",
+  "root": {
+    "type": "frame", "id": "weather.root",
+    "children": [
+      {
+        "type": "frame", "id": "weather.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "weather.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "weather.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "Weather"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "weather.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "frame", "id": "weather.now", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "weather.place", "component": "row",
+                "visibleWhen": "available(launcher.weather.place)",
+                "props": {
+                  "title": "{{ launcher.weather.place }}", "icon": "assets/icons/places.svg", "kind": "choice",
+                  "on": true
+                }
+              },
+              {
+                "type": "use", "id": "weather.off", "component": "row",
+                "visibleWhen": "available(launcher.weather.place)",
+                "props": {
+                  "title": "No weather", "icon": "assets/icons/close.svg",
+                  "detail": "Then nothing is sent over the network.", "kind": "plain",
+                  "tap": { "do": "command", "key": "launcher.weather.off" }
+                }
+              },
+              {
+                "type": "use", "id": "weather.show", "component": "row",
+                "visibleWhen": "available(launcher.weather.place)",
+                "props": {
+                  "title": "On the home screen", "icon": "assets/icons/launcher.svg",
+                  "detail": "The module Weather goes into any place.",
+                  "tap": { "do": "command", "key": "launcher.open", "value": "places" }
+                }
+              }
+            ]
+          },
+          {
+            "type": "text", "id": "weather.value", "style": "$type.page", "color": "$color.ink",
+            "visibleWhen": "available(launcher.weather.place) && available(weather.temperature)", "maxLines": 1,
+            "text": "{{ format(weather.temperature, 'temperature') }}{{ unit(weather.temperature) }}  {{ weather.condition }}"
+          },
+          {
+            "type": "text", "id": "weather.about", "style": "$type.body", "color": "$color.dim", "maxLines": 4,
+            "text": "For the weather, the launcher asks Open-Meteo.com about twice an hour. The service learns the place you choose, to about a kilometre, and the address of your connection."
+          },
+          {
+            "type": "text", "id": "weather.open", "style": "$type.body", "color": "$color.warn",
+            "visibleWhen": "!(launcher.weather.private ?? true)", "maxLines": 4,
+            "text": "This Android is too old for the encryption the service wants. Whoever runs the network you are in can read the place you choose."
+          },
+          {
+            "type": "frame", "id": "weather.asking", "layout": { "type": "row", "gap": 16, "align": "center" },
+            "variants": { "tall": {"layout": {"type": "column", "gap": 16, "align": "start"}} },
+            "children": [
+              {
+                "type": "frame", "id": "weather.town", "box": { "width": 560, "height": 72 },
+                "padding": [0, 0, 0, 24], "layout": { "type": "row", "gap": 14, "align": "center" },
+                "fill": "$color.surface", "radius": 36, "variants": { "tall": {"box": {"width": 560, "height": 72}} },
+                "children": [
+                  {
+                    "type": "icon", "id": "weather.town.sign", "icon": "assets/icons/search.svg", "size": 26,
+                    "color": "$color.dim"
+                  },
+                  {
+                    "type": "input", "id": "weather.town.input", "value": "state.town",
+                    "placeholder": "Town or postal code", "placeholderColor": "$color.dim", "style": "$type.title",
+                    "color": "$color.ink", "box": { "grow": 1 },
+                    "on": { "submit": [{"do": "command", "key": "launcher.weather.search", "value": "{{ state.town }}"}] }
+                  },
+                  {
+                    "type": "use", "id": "weather.town.erase", "component": "icon-button",
+                    "visibleWhen": "state.town != ''",
+                    "props": { "icon": "assets/icons/close.svg", "tap": {"do": "state.set", "name": "town", "value": ""} }
+                  }
+                ]
+              },
+              {
+                "type": "use", "id": "weather.search", "component": "button", "visibleWhen": "state.town != ''",
+                "props": {
+                  "label": "Search", "strong": true,
+                  "tap": { "do": "command", "key": "launcher.weather.search", "value": "{{ state.town }}" }
+                }
+              }
+            ]
+          },
+          {
+            "type": "text", "id": "weather.searching", "style": "$type.label", "color": "$color.dim",
+            "visibleWhen": "launcher.weather.search == 'searching'", "maxLines": 3, "text": "Searching …"
+          },
+          {
+            "type": "text", "id": "weather.failed", "style": "$type.body", "color": "$color.dim",
+            "visibleWhen": "launcher.weather.search == 'failed'", "maxLines": 3,
+            "text": "The service did not answer. Is this device connected to the internet?"
+          },
+          {
+            "type": "text", "id": "weather.nothing", "style": "$type.body", "color": "$color.dim",
+            "visibleWhen": "launcher.weather.search == '' && count(launcher.weather.found) == 0", "maxLines": 3,
+            "text": "No place with this name was found."
+          },
+          {
+            "type": "repeat", "id": "weather.list", "source": "launcher.weather.found", "as": "spot",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "weather.row", "component": "row",
+              "props": {
+                "title": "{{ spot.name }}", "icon": "assets/icons/places.svg", "detail": "{{ spot.region }}",
+                "kind": "choice", "on": "spot.active",
+                "tap": { "do": "command", "key": "launcher.weather.choose", "value": "{{ spot.id }}" }
+              }
+            }
+          },
+          {
+            "type": "text", "id": "weather.credit", "style": "$type.caption", "color": "$color.dim", "maxLines": 3,
+            "text": "Weather data by Open-Meteo.com. Location data based on GeoNames."
+          }
+        ]
+      }
+    ]
+  }
+}

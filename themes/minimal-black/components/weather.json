@@ -1,17 +1,37 @@
 {
   "kind": "module", "name": "Weather", "category": "weather",
-  "description": "Temperature and conditions, when something on this device provides them.",
-  "size": { "min": [200, 100], "default": [320, 120] },
+  "description": "Conditions and temperature. The launcher brings the weather once a place was chosen for it.",
+  "size": { "min": [200, 100], "default": [360, 150] },
   "root": {
     "type": "frame", "id": "root", "layout": { "type": "column", "gap": 6 },
+    "on": { "tap": [{"do": "system.open", "target": "weather"}] },
     "children": [
       {
-        "type": "text", "id": "temperature", "color": "$color.ink", "style": "$type.reading",
-        "text": "{{ format(weather.temperature, 'temperature') }}{{ unit(weather.temperature) }}"
+        "type": "frame", "id": "now", "layout": { "type": "row", "gap": 18, "align": "center" },
+        "children": [
+          {
+            "type": "icon", "id": "sign",
+            "icon": "{{ weather.kind == 'rain' ? 'assets/icons/rain.svg' : weather.kind == 'snow' ? 'assets/icons/snow.svg' : weather.kind == 'fog' ? 'assets/icons/fog.svg' : weather.kind == 'thunder' ? 'assets/icons/thunder.svg' : weather.kind == 'cloudy' ? 'assets/icons/cloud.svg' : weather.day ? 'assets/icons/sun.svg' : 'assets/icons/moon.svg' }}",
+            "size": 60, "color": "$color.ink", "visibleWhen": "available(weather.kind)"
+          },
+          {
+            "type": "text", "id": "temperature", "color": "$color.ink", "style": "$type.reading",
+            "text": "{{ format(weather.temperature, 'temperature') }}{{ unit(weather.temperature) }}"
+          }
+        ]
       },
       {
-        "type": "text", "id": "condition", "style": "$type.body", "color": "$color.dim",
+        "type": "text", "id": "condition", "style": "$type.body", "color": "$color.ink",
         "fallback": "No weather data", "text": "{{ weather.condition }}"
+      },
+      {
+        "type": "text", "id": "range", "style": "$type.caption", "color": "$color.dim",
+        "visibleWhen": "available(weather.high)",
+        "text": "{{ weather.place }}, {{ format(weather.low, 'temperature') }} – {{ format(weather.high, 'temperature') }}{{ unit(weather.high) }}"
+      },
+      {
+        "type": "text", "id": "source", "style": "$type.label", "color": "$color.dim",
+        "visibleWhen": "available(weather.source)", "text": "{{ weather.source }}"
       }
     ]
   }

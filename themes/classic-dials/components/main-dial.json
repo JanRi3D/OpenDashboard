@@ -1,0 +1,19 @@
+{
+  "kind": "module", "name": "Speed, weather or music", "category": "vehicle",
+  "description": "The speed while the car tells it. Otherwise the weather, or the song that is playing.",
+  "size": { "min": [300, 300], "default": [500, 500], "resize": "proportional" },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 500, "height": 500 },
+    "children": [
+      { "type": "use", "id": "speed", "component": "speedometer", "visibleWhen": "available(vehicle.speed)" },
+      {
+        "type": "use", "id": "weather", "component": "thermometer",
+        "visibleWhen": "!available(vehicle.speed) && available(weather.temperature)"
+      },
+      {
+        "type": "use", "id": "music", "component": "music-dial",
+        "visibleWhen": "!available(vehicle.speed) && !available(weather.temperature)"
+      }
+    ]
+  }
+}

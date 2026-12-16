@@ -53,9 +53,18 @@
                       }
                     },
                     {
-                      "type": "use", "id": "theme.delete", "component": "row", "visibleWhen": "!theme.builtIn",
+                      "type": "use", "id": "theme.delete", "component": "row",
+                      "visibleWhen": "!theme.builtIn && !state.sure",
                       "props": {
                         "title": "Remove", "icon": "assets/icons/trash.svg",
+                        "tap": { "do": "state.set", "name": "sure", "value": true }
+                      }
+                    },
+                    {
+                      "type": "use", "id": "theme.deleteNow", "component": "row",
+                      "visibleWhen": "!theme.builtIn && state.sure",
+                      "props": {
+                        "title": "Really remove?", "icon": "assets/icons/trash.svg", "detail": "This cannot be undone.",
                         "tap": { "do": "command", "key": "launcher.theme.delete", "value": "{{ theme.file }}" }
                       }
                     }

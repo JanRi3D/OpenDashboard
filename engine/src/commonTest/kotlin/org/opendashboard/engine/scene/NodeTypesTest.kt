@@ -2,6 +2,7 @@ package org.opendashboard.engine.scene
 
 import org.opendashboard.engine.expr.Formats
 import org.opendashboard.engine.expr.FormatSettings
+import org.opendashboard.engine.expr.Quantity
 import org.opendashboard.engine.model.Diagnostics
 import org.opendashboard.engine.theme.TokenTable
 import kotlin.test.Test
@@ -253,6 +254,8 @@ class NodeTypesTest {
         t.files.putText("strings/de.json", """{"Left":"Links","a":"falsch"}""")
         assertEquals(listOf("Links", "Links"), scene(t, "de").let { listOf(it.find("t")!!.text, it.find("u")!!.text) })
         assertEquals("Left", scene(t, "fr").find("t")!!.text)
+        // The names of palettes and modules, which the launcher shows.
+        assertEquals(listOf("Links", "Left", "Unknown"), listOf(t.theme.name("Left", "de"), t.theme.name("Left", "fr"), t.theme.name("Unknown", "de")))
     }
 
     @Test
@@ -291,5 +294,95 @@ class NodeTypesTest {
         assertEquals(1.0, s.find("host")!!.curOpacity)
         s.update(100.0)
         assertFalse(s.isMoving)
+    }
+
+    private fun pager(pager: String): TestTheme {
+        val t = TestTheme("""{"type":"shape","id":"root","fill":"#FFFFFF"}""")
+        t.theme("""[{"id":"left","src":"pages/left.json"},{"id":"main","src":"pages/main.json"},{"id":"car","src":"pages/car.json"},{"id":"right","src":"pages/right.json"}],"start":"main","pager":$pager""")
+        for (p in listOf("left", "car", "right")) t.files.putText("pages/$p.json", """{"id":"$p","root":{"type":"frame","id":"$p.root"}}""")
+        return t
+    }
+
+    private val withCar = """["left","main",{"page":"car","when":"available(vehicle.speed)"},"right"]"""
+
+    @Test
+    fun aSwipeSkipsPagesWhoseConditionDoesNotHold() {
+        val t = pager(withCar)
+        val s = t.scene()
+        assertEquals(emptyList(), t.findings())
+        assertEquals("left", s.neighbour(-1))
+        assertEquals("right", s.neighbour(1))
+        t.data.setNumber("vehicle.speed", 10.0, Quantity.SPEED)
+        assertEquals("car", s.neighbour(1))
+        assertTrue("vehicle.speed" in s.usedKeys)
+    }
+
+    @Test
+    fun aPageFollowsTheFingerAndGoesBack() {
+        val s = pager("""["main","right"]""").scene()
+        s.update(0.0)
+        s.dragPage(-100.0)
+        s.update(10.0)
+        assertEquals(-100.0, s.find("root")!!.curMoveX)
+        // Too short and too slow.
+        assertNull(s.endSwipe(-100.0, -50.0))
+        s.update(20.0)
+        assertEquals(-100.0, s.find("root")!!.curMoveX)
+        s.update(400.0)
+        assertEquals(0.0, s.find("root")!!.curMoveX)
+        assertEquals(1.0, s.find("root")!!.curOpacity)
+        assertFalse(s.isMoving)
+        // There is nothing on the left, so the page gives way only a little.
+        s.dragPage(100.0)
+        s.update(410.0)
+        assertEquals(20.0, s.find("root")!!.curMoveX)
+        assertNull(s.endSwipe(900.0, 5000.0))
+    }
+
+    @Test
+    fun aSwipeChangesThePageByItsLengthOrItsSpeed() {
+        val s = pager("""["left","main","right"]""").scene()
+        assertEquals("right", s.endSwipe(-200.0, 0.0))
+        assertEquals("left", s.endSwipe(200.0, 0.0))
+        assertEquals("right", s.endSwipe(-30.0, -900.0))
+        // The finger was moving back when it left the screen.
+        assertNull(s.endSwipe(-200.0, 900.0))
+        s.enterFromSide(1)
+        s.update(1000.0)
+        assertEquals(150.0, s.find("root")!!.curMoveX)
+        assertEquals(0.0, s.find("root")!!.curOpacity)
+        s.update(1300.0)
+        assertEquals(0.0, s.find("root")!!.curMoveX)
+        assertEquals(1.0, s.find("root")!!.curOpacity)
+    }
+
+    @Test
+    fun withoutAPagerNothingCanBeSwiped() {
+        val s = TestTheme("""{"type":"frame","id":"root"}""").scene()
+        assertFalse(s.canSwipe)
+        assertNull(s.endSwipe(-900.0, -5000.0))
+    }
+
+    @Test
+    fun faultsInAPager() {
+        assertEquals(listOf("page.unknown", "pager.duplicate"), pager("""["main","gone","main"]""").codes())
+        assertEquals(listOf("pager.single"), pager("""["main"]""").codes())
+        assertEquals(1, pager("""["main",{"page":"car","when":"1 +"}]""").codes().size)
+    }
+
+    @Test
+    fun enterInATextFieldCanDoSomething() {
+        val t = TestTheme("""{"type":"frame","id":"root","children":[{"type":"input","id":"in","value":"state.search","style":"${'$'}type.body","on":{"submit":[{"do":"command","key":"find","value":"{{ state.search }}"}]}}]}""")
+        val s = t.scene()
+        t.state.setText("search", "Berlin")
+        val sent = ArrayList<Action>()
+        val host = object : ActionHost {
+            override fun perform(action: Action) {
+                sent.add(action)
+            }
+        }
+        assertTrue(s.submit(s.find("in")!!, host))
+        assertEquals("Berlin", sent.single().text("value"))
+        assertEquals(1, TestTheme("""{"type":"frame","id":"root","on":{"submit":[]}}""").codes().size)
     }
 }

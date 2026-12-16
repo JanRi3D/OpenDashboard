@@ -72,14 +72,23 @@ export function dropAt(t: DropTarget) {
     return
   }
   const inner = frame.measure(t.parent)!.inner
-  insertNode(e, t.parent, t.layout === 'free' ? placed(make(item), t.x - inner.x, t.y - inner.y) : make(item), t.index)
+  insertNode(e, t.parent, t.layout === 'free' ? placed(make(item), t.x - inner.x, t.y - inner.y, inner) : make(item), t.index)
 }
 
-/** The node with its middle at a point, as far as its size is known, and not outside at the top or left. */
-function placed(node: JsonObject, x: number, y: number): JsonObject {
+/**
+ * The node with its middle at a point, as far as its size is known. It holds on to the nearest edge, or to the middle:
+ * that is where it should be on other screens as well.
+ */
+function placed(node: JsonObject, x: number, y: number, inner: { width: number; height: number }): JsonObject {
   const box = boxOf(node)
-  const half = (v: unknown) => (typeof v === 'number' ? v / 2 : 0)
-  return { ...node, box: { left: Math.max(0, round(x - half(box['width']))), top: Math.max(0, round(y - half(box['height']))), ...box } }
+  const size = (v: unknown) => (typeof v === 'number' ? v : 0)
+  const hold = (at: number, own: number, all: number, [start, centre, end]: readonly [string, string, string]): JsonObject => {
+    const from = Math.max(0, round(at - own / 2))
+    // Something whose size only its content knows cannot be measured from its far side.
+    if (own === 0 || at < all / 3) return { [start]: from }
+    return at > (all * 2) / 3 ? { [end]: Math.max(0, round(all - from - own)) } : { [centre]: round(from + own / 2 - all / 2) }
+  }
+  return { ...node, box: { ...hold(x, size(box['width']), inner.width, ['left', 'centerX', 'right']), ...hold(y, size(box['height']), inner.height, ['top', 'centerY', 'bottom']), ...box } }
 }
 
 /** A click in the library: into the selected place, or into the middle of what is being edited. */
@@ -96,5 +105,7 @@ export function addFromLibrary(item: LibraryItem) {
   const parent = only && holdsChildren(only) ? only.id : studio.insertionParent()
   const m = parent ? frame.measure(parent) : null
   if (!parent || !m) return
-  insertNode(e, parent, m.layout === 'free' ? placed(make(item), m.inner.width / 2, m.inner.height / 2) : make(item))
+  const node = make(item)
+  // The middle is the middle on every screen; a distance from an edge could lead off a smaller one.
+  insertNode(e, parent, m.layout === 'free' ? { ...node, box: { centerX: 0, centerY: 0, ...boxOf(node) } } : node)
 }

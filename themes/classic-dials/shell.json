@@ -1,0 +1,14 @@
+{
+  "type": "frame", "id": "shell",
+  "fill": {
+    "gradient": "linear", "from": [0, 0], "to": [0, 1],
+    "stops": [{ "at": 0, "color": "$color.ground" }, { "at": 1, "color": "$color.ground2" }]
+  },
+  "children": [
+    {
+      "type": "pageHost", "id": "page", "box": { "left": 0, "right": 0, "top": 0, "bottom": 112 },
+      "transition": { "kind": "slide", "motion": "$motion.calm", "distance": 60 }
+    },
+    { "type": "use", "id": "keys", "box": { "left": 0, "right": 0, "bottom": 0, "height": 112 }, "component": "keys" }
+  ]
+}

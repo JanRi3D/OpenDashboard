@@ -33,12 +33,17 @@ jobs:
             "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
 
       - name: Test, lint and build
-        run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+        run: >
+          ./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleRelease
+          :provider-sdk:testDebugUnitTest :integrations:obd:testDebugUnitTest
+          :integrations:obd:assembleRelease :integrations:demo-provider:assembleRelease
 
-      - name: Name the APK after the version
+      - name: Name the APKs after the version
         run: |
           version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
           cp app/build/outputs/apk/release/app-release.apk "opendashboard-$version-release.apk"
+          cp integrations/obd/build/outputs/apk/release/obd-release.apk "opendashboard-car-data-$version-release.apk"
+          cp integrations/demo-provider/build/outputs/apk/release/demo-provider-release.apk "opendashboard-example-car-$version-release.apk"
 
       - uses: actions/upload-artifact@v4
         with:

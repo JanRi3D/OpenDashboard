@@ -242,7 +242,7 @@ class TextLayouter {
             if (g == 0) out.missingGlyphs++
             cp[n] = c
             glyph[n] = g
-            val own = font.advance(g).toDouble()
+            val own = (if (g == 0) font.foreignAdvance(c) else font.advance(g)).toDouble()
             if (style.tabularDigits && c in 0x30..0x39) {
                 // The digit keeps its shape and is centred in a cell as wide as the widest digit.
                 advance[n] = cell

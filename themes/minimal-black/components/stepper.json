@@ -1,0 +1,30 @@
+{
+  "name": "Stepper",
+  "params": {
+    "value": { "type": "text", "label": "Value" }, "unit": { "type": "text", "label": "Unit", "default": "" },
+    "caption": { "type": "text", "label": "Caption" },
+    "level": { "type": "expression", "label": "Bar, 0 to 1", "optional": true },
+    "can": { "type": "condition", "label": "Can be changed", "default": false },
+    "less": { "type": "action", "label": "On minus" }, "more": { "type": "action", "label": "On plus" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "padding": 24, "fill": "$color.surface", "radius": "$radius.card",
+    "layout": { "type": "row", "gap": 16, "align": "center" }, "box": { "minHeight": 164 },
+    "children": [
+      {
+        "type": "use", "id": "reading", "component": "reading", "box": { "grow": 1 },
+        "props": {
+          "value": "{{ props.value }}", "unit": "{{ props.unit }}", "caption": "{{ props.caption }}", "level": "props.level"
+        }
+      },
+      {
+        "type": "use", "id": "less", "component": "button", "visibleWhen": "props.can",
+        "props": { "icon": "assets/icons/minus.svg", "size": 76, "raised": true, "tap": "{{ props.less }}" }
+      },
+      {
+        "type": "use", "id": "more", "component": "button", "visibleWhen": "props.can",
+        "props": { "icon": "assets/icons/plus.svg", "size": 76, "raised": true, "tap": "{{ props.more }}" }
+      }
+    ]
+  }
+}

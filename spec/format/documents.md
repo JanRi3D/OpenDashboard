@@ -9,11 +9,11 @@ How the files of a theme are read, what may stand in them, and how faults are re
 | File | Content |
 |---|---|
 | `manifest.json` | `format`, `kind` (`theme`), `id`, `name`, `version` are required. A `format` above 1 is refused with the advice to update. Each entry of `requires` is refused today, because the engine offers no optional capability yet |
-| `theme.json` | `tokens`, `palettes`, `modes`, `options`, `fonts`, `screens`, `state`, `shell`, `pages`, `start` |
+| `theme.json` | `tokens`, `palettes`, `modes`, `options`, `fonts`, `screens`, `state`, `shell`, `pages`, `start`, `pager` |
 | the shell | A node. It must contain one `pageHost` |
-| each page | `id`, `name`, `root`: a node |
-| `components/<name>.json` | `params` and `root`. The file name is the component's name. With `"kind": "module"` it is offered for slots, with `name`, `category`, `description` and `size` |
-| `strings/<language>.json` | Translations: `{ "Outside": "Außen" }`. The theme is written in one language; a text that has no translation stays as it is. Texts that come from data are never translated |
+| each page | `id`, `name`, `root`: a node. `pages` in `theme.json` lists them as `{ "id", "src", "variants" }`, where `variants` names another file for a screen class: `{ "wide": "pages/media.wide.json" }` |
+| `components/<name>.json` | `params` and `root`. The file name is the component's name. With `"kind": "module"` it is offered for slots, with `name`, `category`, `description` and `size`: `default`, the width and height an editor starts with, and `min`, the smallest at which it still looks right. The engine does not use either; an editor can point out a slot that is smaller |
+| `strings/<language>.json` | Translations: `{ "Outside": "Außen" }`. The theme is written in one language; a text that has no translation stays as it is. The names of palettes, options, choices, modules and places, and the descriptions of modules, are found in the same table when the launcher shows them. Texts that come from data are never translated |
 | `assets/icons/*.svg`, `assets/images/*.png`, `*.jpg`, `assets/fonts/*.ttf`, `*.otf` | Pictures and fonts. Fonts are also listed in `theme.json` under `fonts` with `family`, `weight` and `src` |
 
 JSON is read strictly: no comments, no trailing commas, no name twice in one object. Paths are relative to the package, use `/`, and cannot lead out of it.
@@ -44,7 +44,7 @@ Changing a palette or an accent only changes colours and takes effect in the run
 |---|---|---|
 | `32`, `"#101010"`, `"row"` | The value itself | everything |
 | `"$color.ink"`, `"$space.m"` | A token. The group must fit: a colour where a colour is needed, one of the four number groups where a number is needed | colours, numbers, `style` |
-| `"{{ … }}"` | A binding ([expressions](expressions.md)) | colours, `opacity`, the `value` of a level, `text` |
+| `"{{ … }}"` | A binding ([expressions](expressions.md)) | colours, `opacity`, the `value` of a level, `text`, `rotate`, `scale`, `translate` |
 | `"vehicle.speed > 30"` | A bare expression | `visibleWhen`, the `if` of a rule, parameters of type `expression` and `condition` |
 
 A colour binding gives a text: `#RRGGBB` or the name of a colour token, as in `{{ state.open ? '$color.accent' : '$color.dim' }}`. Such texts are checked when the theme is loaded.
@@ -52,6 +52,8 @@ A colour binding gives a text: `#RRGGBB` or the name of a colour token, as in `{
 **Boxes never depend on data.** Positions, sizes, gaps, padding, radii and line widths are numbers or tokens. What changes a layout while the theme runs is a text that gets longer and a node that appears or disappears, nothing else.
 
 **No value.** A colour without a value is transparent, or for a text the default text colour; an opacity is 1; a level is 0; a text shows its `fallback`.
+
+**Old values.** A text with a value that nobody has confirmed for a while (status `stale`) is drawn at half its opacity, in every theme. `status(name) == 'stale'` lets a theme say more.
 
 ## 4. Nodes
 
@@ -95,7 +97,9 @@ Common properties: `name`, `label`, `locked`, `box`, `opacity`, `visibleWhen`, `
 
 **Motion.** `transitions` says how long a change of a property takes: `{ "fill": "$motion.quick", "translate": { "duration": 200 } }`. Colours, opacity, levels, rotation, scale and translation can change gradually; boxes, texts and pictures cannot. `enter` is played when a node appears: `{ "from": { "opacity": 0, "scale": 0.96, "translate": [0, 12] }, "motion": "$motion.enter", "delay": 0 }`. With `stagger` in a container, its children enter one after the other by that many milliseconds, up to the twentieth. The page host's `transition` is `{ "kind": "none" | "fade" | "slide" | "rise", "motion", "distance" }`. With "reduce motion" nothing turns, grows or moves: those changes happen at once. Colours, opacity and levels still change gradually.
 
-**Variants.** `variants` gives properties other values on one screen class. A property is replaced as a whole: a variant's `box` is the complete box. A variant cannot change `type`, `id`, `children`, `default`, `component`, `rules` or `on`. Where the arrangement differs that much, the page names another file for the class.
+**Swiping.** `pager` in `theme.json` lists pages that lie side by side, from left to right: `["home", "media", { "page": "vehicle", "when": "available(vehicle.speed)" }]`. A sideways swipe leads to the next one; a page whose `when` does not hold is left out. The page follows the finger. It changes when it was moved by 15 % of the width or faster than 600 units a second, unless the finger was moving back at the end. A `scroll` node that moves sideways under the finger comes first. Pages not in the list, and themes without one, cannot be swiped. For the rule that the settings and the apps must be reachable, pages without a condition count as reachable from each other.
+
+**Variants.** `variants` gives properties other values on one screen class. A property is replaced as a whole: a variant's `box` is the complete box. A variant cannot change `type`, `id`, `children`, `default`, `component`, `rules` or `on`. Where the arrangement differs that much, the page names another file for the class (section 1).
 
 **Rules.** Each rule has an `if` and a `set`. A rule can set `fill`, `stroke` (its colour), `color`, `track`, `opacity`, `value`, `text`, `icon` or `src`, `rotate`, `scale` and `translate`, where the node has them. If several conditions hold, the last rule in the list that sets a property decides it.
 
@@ -103,7 +107,7 @@ Common properties: `name`, `label`, `locked`, `box`, `opacity`, `visibleWhen`, `
 
 ## 5. Actions
 
-`on.tap` and `on.longPress` hold lists of actions, carried out in their order. The names are the fixed catalogue of [architecture 5.5](../../docs/blueprint/01-architecture.md); any other name is an error. The engine itself carries out two:
+`on.tap` and `on.longPress` hold lists of actions, carried out in their order. An `input` also has `on.submit`, for Enter on the keyboard. The names are the fixed catalogue of [architecture 5.5](../../docs/blueprint/01-architecture.md); any other name is an error. The engine itself carries out two:
 
 - `state.set` with `name` and `value`.
 - `state.toggle` with `name`: true becomes false and back. A choice also needs a `value`: it goes there, or back to its default if it is already there.
@@ -120,9 +124,9 @@ All others are handed to the launcher. Arguments are checked when the theme is l
 | `media.seek` | `position` in seconds, or `by` |
 | `theme.setOption` | `option`, `choice` |
 | `theme.switch` | exactly one of `theme`, `palette`, `mode` |
-| `system.open` | `target`; without it the launcher's menu |
+| `system.open` | `target`; without it the launcher's menu. Besides Android's settings, the launcher's own pages can be named, such as `weather`, `car`, `profiles` and `backup` |
 | `edit.open` | `slot` or `app`: what the user is asked to choose |
-| `command` | `key`, `value`: a command for the car. No provider exists before Phase 6, so the launcher says that it is not available |
+| `command` | `key`, `value`: a command for the car, carried out by a [car data app](providers.md). The launcher asks the user before a theme sends the first one to an app. `value` is left out for a command without an argument |
 
 Every action belongs to a class: `navigation` (`nav`, `state`), `launch` (`app`, `apps`), `media`, `appearance` (`theme`), `control` (`command`) and `system` (the rest). If the manifest lists classes under `uses.actions`, using any other is an error.
 
@@ -158,7 +162,7 @@ Errors (the theme is refused):
 | `palette.unknown`, `option.default`, `state.default`, `param.type` | `theme.json` and parameters |
 | `font.invalid`, `font.duplicate`, `style.noFont` | Fonts |
 | `asset.unknown`, `image.invalid`, `icon.invalid`, `path.invalid` | Pictures and paths |
-| `theme.noScreens`, `theme.noPages`, `screen.unknown`, `page.unknown` | Screens and pages |
+| `theme.noScreens`, `theme.noPages`, `screen.unknown`, `page.unknown`, `pager.duplicate` | Screens and pages |
 | `node.type`, `id.invalid`, `id.duplicate`, `input.state`, `repeat.name` | Nodes |
 | `box.conflict`, `variant.property`, `rule.property`, `transition.property`, `enter.stagger` | Boxes, variants, rules, motion |
 | `value.fixed` | Data where only a fixed value or a parameter is possible |
@@ -169,7 +173,7 @@ Errors (the theme is refused):
 | `expr.*` | Expressions ([chapter](expressions.md)) |
 | `limit.*` | Section 8 |
 
-Warnings (the theme works): `property.unknown`, `property.notImplemented`, `box.ignored`, `use.unknownProp`, `icon.ignored`, `icon.empty`, `overlay.invalid`, `personal.invalid`.
+Warnings (the theme works): `property.unknown`, `property.notImplemented`, `box.ignored`, `use.unknownProp`, `icon.ignored`, `icon.empty`, `overlay.invalid`, `personal.invalid`, `pager.single`.
 
 The launcher adds errors of its own before it accepts a theme: `theme.apps` and `theme.settings` if the list of all apps or the settings cannot be reached from the start page on every screen class, and `theme.screen`, `theme.trial` and `theme.memory` if drawing every page once fails on the device.
 
@@ -187,7 +191,11 @@ They bound what a hostile or broken theme can cost. A real theme stays far below
 | Parts of all expressions of one page | 200,000 |
 | Findings kept | 200; the rest are counted |
 
-## 9. Decided while building
+## 9. Colours the launcher borrows
+
+The launcher's own pages take over the colours of the active theme by name: `ground`, `surface`, `ink`, `dim`, `accent`, `onAccent`, and if they are there `line`, `edge`, `warn`, `crit` and `info`. They do so only if the first six exist, are opaque, and can be read in the palette in use: `ink` on `ground` and on `surface` at least 4 to 1, `dim` on both at least 2.5 to 1, `onAccent` on `accent` at least 3 to 1, measured as in WCAG 2. Otherwise the pages keep their own colours. A theme is never refused for this.
+
+## 10. Decided while building
 
 Not in the blueprint; stated above as if settled, listed here for review.
 
@@ -204,3 +212,4 @@ Not in the blueprint; stated above as if settled, listed here for review.
 11. An SVG icon has one colour, which comes from the theme.
 12. Boxes do not change gradually, because that would lay out the page again for every frame.
 13. A translation replaces whole texts of the theme, found by their wording.
+14. After a swipe, going back leads to where the user was before the first swipe, not through every page.

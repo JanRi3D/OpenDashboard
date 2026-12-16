@@ -85,6 +85,9 @@ object Quantity {
 
     /** Seconds. */
     const val DURATION = 6
+
+    /** Kilopascals. */
+    const val PRESSURE = 7
 }
 
 /**

@@ -1,0 +1,52 @@
+{
+  "kind": "module", "name": "Speed ring", "category": "vehicle",
+  "description": "Speed on the outer ring, engine speed on the inner one, and the time.",
+  "size": { "min": [300, 300], "default": [560, 560], "resize": "proportional" },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 560, "height": 560 },
+    "children": [
+      {
+        "type": "shape", "id": "ticks", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "path": "M118.02 473.04L124.45 465.38M101.81 458.19L108.88 451.12M86.96 441.98L94.62 435.55M73.57 424.54L81.77 418.81M61.76 406L70.42 401M51.61 386.5L60.67 382.27M43.2 366.19L52.59 362.77M36.59 345.22L46.25 342.63M31.83 323.76L41.68 322.02M28.96 301.96L38.92 301.09M28 280L38 280M28.96 258.04L38.92 258.91M31.83 236.24L41.68 237.98M36.59 214.78L46.25 217.37M43.2 193.81L52.59 197.23M51.61 173.5L60.67 177.73M61.76 154L70.42 159M73.57 135.46L81.77 141.19M86.96 118.02L94.62 124.45M101.81 101.81L108.88 108.88M118.02 86.96L124.45 94.62M135.46 73.57L141.19 81.77M154 61.76L159 70.42M173.5 51.61L177.73 60.67M193.81 43.2L197.23 52.59M214.78 36.59L217.37 46.25M236.24 31.83L237.98 41.68M258.04 28.96L258.91 38.92M280 28L280 38M301.96 28.96L301.09 38.92M323.76 31.83L322.02 41.68M345.22 36.59L342.63 46.25M366.19 43.2L362.77 52.59M386.5 51.61L382.27 60.67M406 61.76L401 70.42M424.54 73.57L418.81 81.77M441.98 86.96L435.55 94.62M458.19 101.81L451.12 108.88M473.04 118.02L465.38 124.45M486.43 135.46L478.23 141.19M498.24 154L489.58 159M508.39 173.5L499.33 177.73M516.8 193.81L507.41 197.23M523.41 214.78L513.75 217.37M528.17 236.24L518.32 237.98M531.04 258.04L521.08 258.91M532 280L522 280M531.04 301.96L521.08 301.09M528.17 323.76L518.32 322.02M523.41 345.22L513.75 342.63M516.8 366.19L507.41 362.77M508.39 386.5L499.33 382.27M498.24 406L489.58 401M486.43 424.54L478.23 418.81M473.04 441.98L465.38 435.55M458.19 458.19L451.12 451.12M441.98 473.04L435.55 465.38",
+        "pathSize": [560, 560], "stroke": { "color": "$color.line", "width": 2 }
+      },
+      {
+        "type": "shape", "id": "marks", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "path": "M118.02 473.04L130.87 457.72M61.76 406L79.08 396M31.83 323.76L51.52 320.29M31.83 236.24L51.52 239.71M61.76 154L79.08 164M118.02 86.96L130.87 102.28M193.81 43.2L200.65 61.99M280 28L280 48M366.19 43.2L359.35 61.99M441.98 86.96L429.13 102.28M498.24 154L480.92 164M528.17 236.24L508.48 239.71M528.17 323.76L508.48 320.29M498.24 406L480.92 396M441.98 473.04L429.13 457.72",
+        "pathSize": [560, 560], "stroke": { "color": "$color.dim", "width": 2 }
+      },
+      {
+        "type": "gauge", "id": "speed", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "value": "{{ mapRange(vehicle.speed ?? 0, 0, 77.778, 0, 1) }}", "startAngle": -140, "endAngle": 140,
+        "thickness": "$stroke.ring", "cap": "round", "track": "$color.line", "fill": "$color.accent",
+        "transitions": { "value": "$motion.level" }
+      },
+      {
+        "type": "gauge", "id": "engine", "box": { "left": 54, "right": 54, "top": 54, "bottom": 54 },
+        "value": "{{ mapRange(vehicle.rpm, 0, 8000, 0, 1) }}", "startAngle": -140, "endAngle": 140,
+        "thickness": "$stroke.thin", "track": "#00000000", "fill": "$color.ink",
+        "visibleWhen": "available(vehicle.rpm)",
+        "rules": [{ "if": "vehicle.rpm > 6000", "set": { "fill": "$color.warn" } }],
+        "transitions": { "value": "$motion.quick" }
+      },
+      {
+        "type": "frame", "id": "middle", "box": { "centerX": 0, "centerY": -6 },
+        "layout": { "type": "column", "gap": 0, "align": "center" },
+        "children": [
+          {
+            "type": "text", "id": "value", "style": "$type.orbit", "color": "$color.ink",
+            "text": "{{ format(vehicle.speed, 'speed') }}"
+          },
+          {
+            "type": "text", "id": "unit", "style": "$type.title", "color": "$color.dim",
+            "text": "{{ unit(vehicle.speed) }}", "fallback": ""
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "time", "box": { "centerX": 0, "bottom": 24 }, "style": "$type.value",
+        "color": "$color.ink", "text": "{{ format(system.time, 'time') }}"
+      }
+    ]
+  }
+}

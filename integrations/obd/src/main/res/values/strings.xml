@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">OpenDashboard Car Data</string>
+    <string name="obd_name">OBD adapter</string>
+    <string name="obd_about">Reads speed, engine and fuel from an ELM327 adapter in the car\'s diagnostic socket. It only reads.</string>
+    <string name="gps_name">Speed from the position</string>
+    <string name="gps_about">For cars that tell nothing else. The position itself stays in this app.</string>
+
+    <string name="choose_adapter">Choose your adapter in the settings</string>
+    <string name="needs_permission">Allow access in the settings</string>
+    <string name="bluetooth_off">Bluetooth is off</string>
+    <string name="connecting">Looking for the adapter …</string>
+    <string name="asking_car">%1$s found. Asking the car …</string>
+    <string name="no_adapter">The adapter does not answer</string>
+    <string name="no_car">The car does not answer. Is the ignition on?</string>
+    <string name="ready">Connected: %1$s, the car knows %2$d of these values</string>
+    <string name="engine_fault">The engine\'s fault light is on</string>
+    <string name="no_gps">This device cannot find its position</string>
+    <string name="gps_off">Location is off in Android\'s settings</string>
+    <string name="no_fix">Looking for satellites …</string>
+
+    <string name="setup_adapter">Adapter</string>
+    <string name="setup_help">Plug an ELM327 adapter into the diagnostic socket and pair it in Android\'s Bluetooth settings, or connect this device to the adapter\'s Wi-Fi. Adapters that only know Bluetooth Low Energy do not work.</string>
+    <string name="setup_none">No paired devices. Some head units keep their Bluetooth to themselves; an adapter with Wi-Fi helps then.</string>
+    <string name="setup_bluetooth">Open Bluetooth settings</string>
+    <string name="setup_allow_bluetooth">Allow Bluetooth</string>
+    <string name="setup_wifi">Adapter with Wi-Fi</string>
+    <string name="setup_address">Address</string>
+    <string name="setup_port">Port</string>
+    <string name="setup_use">Use this one</string>
+    <string name="setup_chosen">Chosen: %1$s</string>
+    <string name="setup_wrong">This is not an address with a port</string>
+    <string name="setup_position">Position</string>
+    <string name="setup_allow_position">Allow access to the position</string>
+    <string name="setup_position_allowed">Access to the position is allowed.</string>
+    <string name="setup_unplug">Unplug the adapter if the car stands for many days: it lives on the car\'s battery.</string>
+</resources>

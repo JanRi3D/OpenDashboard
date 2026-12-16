@@ -1,0 +1,11 @@
+{
+  "format": 1, "kind": "theme", "id": "me.ri3d.opendashboard.classic-dials", "name": "Classic Dials",
+  "version": "0.1.0",
+  "description": "Round instruments with needles, a clock with hands, and push buttons with a small lamp.",
+  "authors": [{ "name": "OpenDashboard contributors" }], "license": "Apache-2.0", "engine": ">=1.0", "requires": [],
+  "uses": {
+    "data": ["system", "media", "weather", "vehicle"],
+    "actions": ["navigation", "launch", "media", "control", "system"]
+  },
+  "screens": ["ultrawide", "wide", "tall"]
+}

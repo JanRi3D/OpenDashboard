@@ -156,14 +156,18 @@ object Fn {
      */
     const val APP = 16
 
+    /** The whole hour from 0 to 23 and the whole minute of a time, for the hands of a clock. */
+    const val HOUR = 17
+    const val MINUTE = 18
+
     private val NAMES = arrayOf(
         "format", "round", "floor", "ceil", "clamp", "min", "max", "mapRange",
-        "upper", "lower", "available", "status", "unit", "count", "first", "contains", "app",
+        "upper", "lower", "available", "status", "unit", "count", "first", "contains", "app", "hour", "minute",
     )
 
     /** Fewest and most arguments; -1 for "any number". */
-    private val MIN_ARGS = intArrayOf(2, 1, 1, 1, 3, 2, 2, 5, 1, 1, 1, 1, 1, 1, 1, 2, 1)
-    private val MAX_ARGS = intArrayOf(2, 1, 1, 1, 3, -1, -1, 5, 1, 1, 1, 1, 1, 1, 1, 2, 1)
+    private val MIN_ARGS = intArrayOf(2, 1, 1, 1, 3, 2, 2, 5, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1)
+    private val MAX_ARGS = intArrayOf(2, 1, 1, 1, 3, -1, -1, 5, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1)
 
     fun byName(name: String): Int = NAMES.indexOf(name)
 

@@ -1,7 +1,7 @@
 {
   "kind": "module", "name": "Car at a glance", "category": "vehicle",
   "description": "Speed, range and fuel, as far as the car tells them.",
-  "size": { "min": [300, 130], "default": [620, 136] },
+  "size": { "min": [300, 116], "default": [620, 136] },
   "root": {
     "type": "frame", "id": "root", "layout": { "type": "row", "gap": 64, "align": "start" },
     "on": { "tap": [{"do": "nav.open", "page": "vehicle"}] }, "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],

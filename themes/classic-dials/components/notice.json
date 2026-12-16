@@ -1,0 +1,19 @@
+{
+  "name": "Warning",
+  "root": {
+    "type": "frame", "id": "root", "box": { "height": 60 }, "layout": { "type": "row", "gap": 14, "align": "center" },
+    "padding": [0, 22], "radius": "$radius.key", "fill": "$color.face2",
+    "stroke": { "color": "$color.line", "width": 2 }, "on": { "tap": [{ "do": "nav.open", "page": "vehicle" }] },
+    "enter": { "from": { "opacity": 0 }, "motion": "$motion.calm" },
+    "children": [
+      {
+        "type": "shape", "id": "lamp", "box": { "width": 18, "height": 18 }, "shape": "ellipse",
+        "fill": "{{ first(vehicle.warnings).severity == 'crit' ? '$color.crit' : '$color.lamp' }}"
+      },
+      {
+        "type": "text", "id": "text", "style": "$type.body", "color": "$color.ink",
+        "text": "{{ first(vehicle.warnings).text }}"
+      }
+    ]
+  }
+}

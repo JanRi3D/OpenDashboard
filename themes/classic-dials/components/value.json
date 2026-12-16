@@ -1,0 +1,28 @@
+{
+  "kind": "module", "name": "Reading", "category": "vehicle",
+  "description": "A caption, a value and its unit in one line.",
+  "size": { "min": [280, 52], "default": [460, 52], "resize": "horizontal" },
+  "params": {
+    "caption": { "type": "text", "label": "Caption", "default": "Range" },
+    "value": { "type": "text", "label": "Value", "default": "{{ format(vehicle.range, 'distance') }}" },
+    "unit": { "type": "text", "label": "Unit", "default": "{{ unit(vehicle.range) }}" },
+    "warn": { "type": "condition", "label": "Warn when", "optional": true }
+  },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "row", "gap": 12, "align": "baseline" },
+    "children": [
+      {
+        "type": "text", "id": "caption", "box": { "grow": 1 }, "style": "$type.body", "color": "$color.dim",
+        "text": "{{ props.caption }}"
+      },
+      {
+        "type": "text", "id": "value", "style": "$type.reading", "color": "$color.ink", "text": "{{ props.value }}",
+        "rules": [{ "if": "props.warn", "set": { "color": "$color.crit" } }]
+      },
+      {
+        "type": "text", "id": "unit", "box": { "width": 92 }, "style": "$type.small", "color": "$color.dim",
+        "text": "{{ props.unit }}", "fallback": ""
+      }
+    ]
+  }
+}

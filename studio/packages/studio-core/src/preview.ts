@@ -3,7 +3,7 @@ import type { Content, NodeEntry, ThemeDocument } from './document.ts'
 import { targetFiles, type Target } from './editor.ts'
 import type { Rect } from './geometry.ts'
 import { formatJson, getIn, isObject, setIn, type Json, type JsonObject } from './json.ts'
-import { neededProps, type Measured } from './operations.ts'
+import { holdsChildren, neededProps, usualBox, type Measured } from './operations.ts'
 import { EngineFiles, problems, type Problem } from './packages.ts'
 import { chosenApps, type App } from './personal.ts'
 import { nodeAtOffset } from './source.ts'
@@ -21,6 +21,8 @@ export interface PreviewSettings {
   choices: readonly string[]
   /** A scenario of the engine, or empty: a device that offers nothing. */
   scenario: string
+  /** Values the author set by hand; null is a value the device does not offer. They win over the scenario. */
+  values: Readonly<Record<string, number | string | boolean | null>>
   language: string
   clock24: boolean
   miles: boolean
@@ -96,12 +98,17 @@ export class Preview {
   private chosen: ReadonlyMap<string, App> = new Map()
   private theme: EngineTheme | null = null
   private session: EngineSession | null = null
+  private valueKeys = ''
   private drawn: { doc: ThemeDocument; target: Target; hidden: ReadonlySet<string> } | null = null
 
   /** Builds the frame for [target]. Null if the theme cannot be read or has no such page. */
   frame(doc: ThemeDocument, target: Target, hidden: ReadonlySet<string>, settings: PreviewSettings, seconds: number, time: number): Frame | null {
     const t = this.load(doc, target, hidden)
     if (!t) return null
+    // A value that is no longer set by hand has to go back to what it was before.
+    const keys = Object.keys(settings.values).sort().join()
+    if (keys !== this.valueKeys) this.session = null
+    this.valueKeys = keys
     const s = (this.session ??= new EngineSession(t))
     this.chosen = chosenApps(doc)
     this.setUp(s, settings)
@@ -144,6 +151,12 @@ export class Preview {
   tick(s: EngineSession, settings: PreviewSettings, seconds: number, time: number) {
     s.demo(settings.scenario, seconds)
     s.setTime(time)
+    for (const [key, v] of Object.entries(settings.values)) {
+      if (v === null) s.setMissing(key)
+      else if (typeof v === 'number') s.setValue(key, v)
+      else if (typeof v === 'boolean') s.setBoolean(key, v)
+      else s.setText(key, v)
+    }
   }
 
   /** Builds every page for every screen and reports what is wrong with the theme. */
@@ -181,9 +194,7 @@ export class Preview {
     if (this.stage && this.stage.doc === doc && this.stage.name === name) return this.stage.contents
     const def = doc.json(doc.componentFile(name)) ?? {}
     const props = neededProps(doc, name, this.places[0] ?? 'place')
-    const size = getIn(def, ['size', 'default'])
-    const box: JsonObject = { centerX: 0, centerY: 0 }
-    if (def['kind'] === 'module' && Array.isArray(size) && typeof size[0] === 'number') box['width'] = size[0]
+    const box: JsonObject = { centerX: 0, centerY: 0, ...(def['kind'] === 'module' ? usualBox(doc, name) : {}) }
     const use: JsonObject = { type: 'use', id: STAGE, component: name, box }
     if (Object.keys(props).length > 0) use['props'] = props
     const ground = getIn(doc.theme, ['tokens', 'color', 'ground']) === undefined ? '#000000' : '$color.ground'
@@ -191,6 +202,9 @@ export class Preview {
     const theme: JsonObject = { ...doc.theme, pages: [{ id: STAGE, src: `pages/${STAGE}.json` }], start: STAGE }
     delete theme['shell']
     const contents = new Map(doc.files)
+    // A module file is not a whole theme. To be drawn it needs what one has.
+    theme['screens'] ??= [{ id: 'any', when: 'aspect > 0', reference: [1280, 720] }]
+    if (doc.manifest['kind'] !== 'theme') contents.set('manifest.json', { ...doc.manifest, kind: 'theme' })
     for (const p of doc.files.keys()) if (p.startsWith('pages/') || p === doc.shellFile) contents.delete(p)
     contents.set('theme.json', theme)
     contents.set(`pages/${STAGE}.json`, page)
@@ -308,6 +322,26 @@ export function chainAt(doc: ThemeDocument, target: Target, frame: Frame, x: num
   return best
 }
 
+/**
+ * The container under a point that something dragged there would go into: the one on top, in the same file, and not
+ * part of what is being dragged. Where there is none it is the page itself.
+ */
+export function containerAt(doc: ThemeDocument, file: string, frame: Frame, x: number, y: number, dragged: ReadonlySet<string>): string | null {
+  let best: string | null = null
+  for (const e of doc.nodes(file).values()) {
+    if (e.holder === 'root') {
+      best = holdsChildren(e) ? e.id : null
+      continue
+    }
+    const p = frame.placed.get(e.id)
+    if (!p?.shown || !contains(p, x, y) || !holdsChildren(e)) continue
+    const chain = ancestors(doc, file, e)
+    if (chain.some((id) => dragged.has(id) || doc.nodes(file).get(id)?.node['locked'] === true)) continue
+    if (visibleAt(doc, file, e, frame, x, y)) best = e.id
+  }
+  return best
+}
+
 /** Whether nothing around the node cuts it off at this point. */
 function visibleAt(doc: ThemeDocument, file: string, e: NodeEntry, frame: Frame, x: number, y: number): boolean {
   for (let p = e.parent; p; p = doc.nodes(file).get(p)?.parent ?? null) {
@@ -345,14 +379,16 @@ export function pick(chain: readonly string[], scope: string | null): string | n
 }
 
 /** The node a problem is about, and what to open to see it. */
-export function locate(doc: ThemeDocument, p: Problem): { target: Target; node: string | null } | null {
+export function locate(doc: ThemeDocument, p: Problem): { target: Target; node: string | null; screen?: string } | null {
   if (!p.file) return null
-  const text = new TextDecoder().decode(doc.encoded(p.file))
-  const node = nodeAtOffset(text, p.offset)
+  const node = p.node ?? nodeAtOffset(new TextDecoder().decode(doc.encoded(p.file)), p.offset)
   const component = /^components\/([^/]+)\.json$/.exec(p.file)
   if (component) return { target: { kind: 'component', name: component[1]! }, node }
   const page = doc.pages.find((x) => x.src === p.file)
   if (page) return { target: { kind: 'page', id: page.id }, node }
+  for (const x of doc.pages) {
+    for (const s of doc.screens) if (doc.pageFile(x.id, s.id) === p.file) return { target: { kind: 'page', id: x.id }, node, screen: s.id }
+  }
   if (p.file === doc.shellFile) return { target: { kind: 'page', id: doc.start }, node }
   return null
 }

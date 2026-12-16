@@ -1,0 +1,3 @@
+<resources>
+    <style name="Provider.Question" parent="android:Theme.DeviceDefault.Dialog" />
+</resources>

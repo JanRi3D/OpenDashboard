@@ -1,0 +1,10 @@
+{
+  "format": 1, "kind": "theme", "id": "me.ri3d.opendashboard.night-flight", "name": "Night Flight", "version": "0.1.0",
+  "description": "Thin lines of light on dark blue: rings, level lines and six-sided buttons.",
+  "authors": [{ "name": "OpenDashboard contributors" }], "license": "Apache-2.0", "engine": ">=1.0", "requires": [],
+  "uses": {
+    "data": ["system", "media", "weather", "vehicle"],
+    "actions": ["navigation", "launch", "media", "control", "system"]
+  },
+  "screens": ["ultrawide", "wide", "tall"]
+}

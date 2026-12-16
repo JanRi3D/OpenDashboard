@@ -29,7 +29,7 @@ Line `n` (counted from 0) has its baseline at `firstBaseline + n × lineHeight` 
 One glyph per character, from left to right. This version applies no ligatures and no contextual forms.
 
 - A tab counts as a space. A line feed breaks the line. A carriage return and all other control characters are dropped.
-- A character the font has no glyph for is set with the font's "missing" glyph and counted, so the validator can name it.
+- A character the font has no glyph for is drawn by the platform with a font of the device. Its width is what the platform measures, so nothing overlaps, but launcher and Studio may differ. It is counted, so the validator can name it. An engine without a platform to ask uses the font's "missing" glyph.
 - A text with Hebrew, Arabic, Syriac, Thaana, Indic, Thai, Lao, Tibetan, Myanmar or Khmer characters is flagged. Such text is handed to the platform's text engine and is outside the promise that Studio and car match.
 - The case setting of the style (capitals or small letters) is applied first, with the engine's own table ([expressions, section 7](expressions.md#7-capital-and-small-letters)).
 
@@ -83,7 +83,7 @@ Laying out a text reuses the arrays of the previous result, so a value that chan
 ## 9. Not in this version
 
 - Glyph outlines in the main engine. Whether the painters need them depends on how text is drawn, which waits for the head unit (Phase 0 report, section 5.7).
-- A chain of fallback fonts for characters the theme's font lacks.
+- A chain of fallback fonts in the theme for characters its first font lacks.
 - Right-to-left text and scripts that need shaping, beyond flagging them.
 - Ligatures and other substitutions (`GSUB`), kerning by class against marks, vertical text.
 

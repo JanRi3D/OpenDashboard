@@ -1,0 +1,167 @@
+{
+  "id": "climate", "name": "Climate",
+  "root": {
+    "type": "frame", "id": "climate.root", "padding": [0, 90],
+    "variants": { "wide": { "padding": [0, 30] }, "tall": { "padding": [0, 40] } },
+    "children": [
+      {
+        "type": "text", "id": "climate.none", "box": { "centerX": 0, "centerY": 0 }, "style": "$type.name",
+        "color": "$color.dim", "text": "No data from the car",
+        "visibleWhen": "!available(vehicle.climate.temperature.driver) && !available(vehicle.climate.fan) && status(vehicle.climate.fan) != 'loading'"
+      },
+      {
+        "type": "scroll", "id": "climate.scroll", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "children": [
+          {
+            "type": "frame", "id": "climate.values", "layout": { "type": "grid", "columns": 3, "gap": 14 },
+            "variants": {
+              "wide": { "layout": { "type": "grid", "columns": 3, "gap": 14 } },
+              "tall": { "layout": { "type": "grid", "columns": 1, "gap": 20 } }
+            },
+            "children": [
+              {
+                "type": "use", "id": "climate.driver", "component": "dial-set",
+                "visibleWhen": "available(vehicle.climate.temperature.driver)",
+                "props": {
+                  "value": "{{ format(vehicle.climate.temperature.driver, 'temperature-fine') }}",
+                  "unit": "{{ unit(vehicle.climate.temperature.driver) }}", "caption": "Driver",
+                  "level": "mapRange(vehicle.climate.temperature.driver, 16, 30, 0, 1)",
+                  "can": "available(vehicle.climate.temperature.driver.set)",
+                  "less": {
+                    "do": "command", "key": "vehicle.climate.temperature.driver.set",
+                    "value": "{{ clamp(round((vehicle.climate.temperature.driver - 0.5) * 2) / 2, 16, 30) }}"
+                  },
+                  "more": {
+                    "do": "command", "key": "vehicle.climate.temperature.driver.set",
+                    "value": "{{ clamp(round((vehicle.climate.temperature.driver + 0.5) * 2) / 2, 16, 30) }}"
+                  }
+                }
+              },
+              {
+                "type": "use", "id": "climate.fan", "component": "dial-set",
+                "visibleWhen": "available(vehicle.climate.fan)",
+                "props": {
+                  "value": "{{ format(vehicle.climate.fan, 'percent') }}", "unit": "{{ unit(vehicle.climate.fan) }}",
+                  "caption": "Fan", "level": "vehicle.climate.fan", "can": "available(vehicle.climate.fan.set)",
+                  "less": {
+                    "do": "command", "key": "vehicle.climate.fan.set",
+                    "value": "{{ clamp(round((vehicle.climate.fan - 0.1) * 10) / 10, 0, 1) }}"
+                  },
+                  "more": {
+                    "do": "command", "key": "vehicle.climate.fan.set",
+                    "value": "{{ clamp(round((vehicle.climate.fan + 0.1) * 10) / 10, 0, 1) }}"
+                  }
+                }
+              },
+              {
+                "type": "use", "id": "climate.passenger", "component": "dial-set",
+                "visibleWhen": "available(vehicle.climate.temperature.passenger)",
+                "props": {
+                  "value": "{{ format(vehicle.climate.temperature.passenger, 'temperature-fine') }}",
+                  "unit": "{{ unit(vehicle.climate.temperature.passenger) }}", "caption": "Passenger",
+                  "level": "mapRange(vehicle.climate.temperature.passenger, 16, 30, 0, 1)",
+                  "can": "available(vehicle.climate.temperature.passenger.set)",
+                  "less": {
+                    "do": "command", "key": "vehicle.climate.temperature.passenger.set",
+                    "value": "{{ clamp(round((vehicle.climate.temperature.passenger - 0.5) * 2) / 2, 16, 30) }}"
+                  },
+                  "more": {
+                    "do": "command", "key": "vehicle.climate.temperature.passenger.set",
+                    "value": "{{ clamp(round((vehicle.climate.temperature.passenger + 0.5) * 2) / 2, 16, 30) }}"
+                  }
+                }
+              },
+              {
+                "type": "use", "id": "climate.seat.driver", "component": "dial-set",
+                "visibleWhen": "available(vehicle.climate.seat.driver)",
+                "props": {
+                  "value": "{{ format(vehicle.climate.seat.driver, 'percent') }}",
+                  "unit": "{{ unit(vehicle.climate.seat.driver) }}", "caption": "Seat heating, driver",
+                  "level": "vehicle.climate.seat.driver", "can": "available(vehicle.climate.seat.driver.set)",
+                  "less": {
+                    "do": "command", "key": "vehicle.climate.seat.driver.set",
+                    "value": "{{ clamp(round((vehicle.climate.seat.driver - 0.34) * 3) / 3, 0, 1) }}"
+                  },
+                  "more": {
+                    "do": "command", "key": "vehicle.climate.seat.driver.set",
+                    "value": "{{ clamp(round((vehicle.climate.seat.driver + 0.34) * 3) / 3, 0, 1) }}"
+                  }
+                }
+              },
+              {
+                "type": "use", "id": "climate.seat.passenger", "component": "dial-set",
+                "visibleWhen": "available(vehicle.climate.seat.passenger)",
+                "props": {
+                  "value": "{{ format(vehicle.climate.seat.passenger, 'percent') }}",
+                  "unit": "{{ unit(vehicle.climate.seat.passenger) }}", "caption": "Seat heating, passenger",
+                  "level": "vehicle.climate.seat.passenger", "can": "available(vehicle.climate.seat.passenger.set)",
+                  "less": {
+                    "do": "command", "key": "vehicle.climate.seat.passenger.set",
+                    "value": "{{ clamp(round((vehicle.climate.seat.passenger - 0.34) * 3) / 3, 0, 1) }}"
+                  },
+                  "more": {
+                    "do": "command", "key": "vehicle.climate.seat.passenger.set",
+                    "value": "{{ clamp(round((vehicle.climate.seat.passenger + 0.34) * 3) / 3, 0, 1) }}"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "type": "frame", "id": "climate.switches", "layout": { "type": "grid", "columns": 4, "gap": 14 },
+            "variants": {
+              "wide": { "layout": { "type": "grid", "columns": 2, "gap": 14 } },
+              "tall": { "layout": { "type": "grid", "columns": 1, "gap": 12 } }
+            },
+            "children": [
+              {
+                "type": "use", "id": "climate.cooling", "component": "key",
+                "visibleWhen": "available(vehicle.climate.cooling)",
+                "props": {
+                  "label": "Air conditioning", "active": "vehicle.climate.cooling",
+                  "tap": {
+                    "do": "command", "key": "vehicle.climate.cooling.set", "value": "{{ !vehicle.climate.cooling }}"
+                  }
+                }
+              },
+              {
+                "type": "use", "id": "climate.front", "component": "key",
+                "visibleWhen": "available(vehicle.climate.defrost.front)",
+                "props": {
+                  "label": "Clear the windscreen", "active": "vehicle.climate.defrost.front",
+                  "tap": {
+                    "do": "command", "key": "vehicle.climate.defrost.front.set",
+                    "value": "{{ !vehicle.climate.defrost.front }}"
+                  }
+                }
+              },
+              {
+                "type": "use", "id": "climate.rear", "component": "key",
+                "visibleWhen": "available(vehicle.climate.defrost.rear)",
+                "props": {
+                  "label": "Rear window heating", "active": "vehicle.climate.defrost.rear",
+                  "tap": {
+                    "do": "command", "key": "vehicle.climate.defrost.rear.set",
+                    "value": "{{ !vehicle.climate.defrost.rear }}"
+                  }
+                }
+              },
+              {
+                "type": "use", "id": "climate.recirculation", "component": "key",
+                "visibleWhen": "available(vehicle.climate.recirculation)",
+                "props": {
+                  "label": "Recirculate air", "active": "vehicle.climate.recirculation",
+                  "tap": {
+                    "do": "command", "key": "vehicle.climate.recirculation.set",
+                    "value": "{{ !vehicle.climate.recirculation }}"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "layout": { "type": "column", "gap": 20, "align": "stretch" }, "padding": [24, 0, 16, 0]
+      }
+    ]
+  }
+}

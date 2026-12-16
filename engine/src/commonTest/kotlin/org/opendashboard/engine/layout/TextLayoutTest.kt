@@ -254,6 +254,19 @@ class TextLayoutTest {
     }
 
     @Test
+    fun takesTheWidthOfForeignCharactersFromThePlatform() {
+        val own = FontFile(readFixture("fonts/Outfit-Regular.ttf"))
+        val asked = ArrayList<Int>()
+        own.foreignWidth = { asked.add(it); if (it == 0x6771) 1.0 else Double.NaN }
+        val text = layout("東東a", TextStyle(own, 100.0)).width
+        assertEquals(listOf(0x6771), asked)
+        assertNear(200.0 + layout("a", TextStyle(own, 100.0)).width, text)
+        // What the platform cannot tell keeps the width of the font's "missing" glyph.
+        val unknown = layout("京", TextStyle(own, 100.0)).width
+        assertNear(layout("京", TextStyle(regular, 100.0)).width, unknown)
+    }
+
+    @Test
     fun flagsScriptsItCannotShape() {
         assertTrue(layout("مرحبا").needsPlatformShaping)
         assertTrue(layout("שלום").needsPlatformShaping)

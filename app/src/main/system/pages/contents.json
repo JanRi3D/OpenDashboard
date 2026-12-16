@@ -1,0 +1,102 @@
+{
+  "id": "contents", "name": "Apps in this folder",
+  "root": {
+    "type": "frame", "id": "contents.root",
+    "children": [
+      {
+        "type": "frame", "id": "contents.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "contents.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "contents.title", "color": "$color.ink", "style": "$type.page",
+            "box": { "grow": 1 }, "text": "{{ launcher.folder.label }}"
+          },
+          {
+            "type": "frame", "id": "contents.search", "box": { "width": 420, "height": 72 }, "padding": [0, 0, 0, 24],
+            "layout": { "type": "row", "gap": 14, "align": "center" }, "fill": "$color.surface", "radius": 36,
+            "variants": { "tall": {"box": {"width": 300, "height": 72}} },
+            "children": [
+              {
+                "type": "icon", "id": "contents.search.sign", "icon": "assets/icons/search.svg", "size": 26,
+                "color": "$color.dim"
+              },
+              {
+                "type": "input", "id": "contents.search.input", "value": "state.search", "placeholder": "Search",
+                "placeholderColor": "$color.dim", "style": "$type.title", "color": "$color.ink", "box": { "grow": 1 }
+              },
+              {
+                "type": "use", "id": "contents.search.erase", "component": "icon-button",
+                "visibleWhen": "state.search != ''",
+                "props": { "icon": "assets/icons/close.svg", "tap": {"do": "state.set", "name": "search", "value": ""} }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "contents.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "frame", "id": "contents.naming", "layout": { "type": "row", "gap": 16, "align": "center" },
+            "variants": { "tall": {"layout": {"type": "column", "gap": 16, "align": "start"}} },
+            "children": [
+              {
+                "type": "frame", "id": "contents.name", "box": { "width": 560, "height": 72 },
+                "padding": [0, 0, 0, 24], "layout": { "type": "row", "gap": 14, "align": "center" },
+                "fill": "$color.surface", "radius": 36, "variants": { "tall": {"box": {"width": 560, "height": 72}} },
+                "children": [
+                  {
+                    "type": "input", "id": "contents.name.input", "value": "state.name",
+                    "placeholder": "Name of the folder", "placeholderColor": "$color.dim", "style": "$type.title",
+                    "color": "$color.ink", "box": { "grow": 1 },
+                    "on": { "submit": [{"do": "command", "key": "launcher.folder.rename", "value": "{{ state.name }}"}] }
+                  },
+                  {
+                    "type": "use", "id": "contents.name.erase", "component": "icon-button",
+                    "visibleWhen": "state.name != ''",
+                    "props": { "icon": "assets/icons/close.svg", "tap": {"do": "state.set", "name": "name", "value": ""} }
+                  }
+                ]
+              },
+              {
+                "type": "use", "id": "contents.rename", "component": "button",
+                "visibleWhen": "state.name != '' && state.name != launcher.folder.label",
+                "props": {
+                  "label": "Use this name",
+                  "tap": { "do": "command", "key": "launcher.folder.rename", "value": "{{ state.name }}" }
+                }
+              },
+              {
+                "type": "use", "id": "contents.done", "component": "button",
+                "props": { "label": "Done", "strong": true, "tap": {"do": "command", "key": "launcher.folder.done"} }
+              }
+            ]
+          },
+          {
+            "type": "repeat", "id": "contents.list", "source": "launcher.folder.choices", "as": "app",
+            "where": "contains(app.label, state.search)",
+            "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "template": {
+              "type": "use", "id": "contents.row", "component": "row",
+              "props": {
+                "title": "{{ app.label }}", "icon": "{{ app.icon }}", "tint": false, "kind": "choice",
+                "on": "app.inside",
+                "tap": { "do": "command", "key": "launcher.folder.toggle", "value": "{{ app.package }}" }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

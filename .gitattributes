@@ -1,0 +1,4 @@
+# The same bytes on every computer. Themes are packed from these files and tests compare them,
+# so Git must not change line endings on Windows.
+* text=auto eol=lf
+*.bat text eol=crlf

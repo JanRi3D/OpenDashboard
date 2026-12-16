@@ -2,12 +2,13 @@
   "name": "Round button",
   "params": {
     "icon": { "type": "icon", "label": "Icon" }, "size": { "type": "number", "label": "Size", "default": 72 },
+    "raised": { "type": "condition", "label": "On a surface", "default": false },
     "filled": { "type": "condition", "label": "Filled", "default": false },
     "tap": { "type": "action", "label": "On tap" }
   },
   "root": {
     "type": "frame", "id": "root", "box": { "width": "{{ props.size }}", "height": "{{ props.size }}" },
-    "radius": 999, "fill": "{{ props.filled ? '$color.accent' : '$color.surface' }}",
+    "radius": 999, "fill": "{{ props.filled ? '$color.accent' : props.raised ? '$color.edge' : '$color.surface' }}",
     "on": { "tap": "{{ props.tap }}" }, "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
     "children": [
       {

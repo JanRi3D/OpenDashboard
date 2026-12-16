@@ -1,0 +1,97 @@
+{
+  "id": "home", "name": "Home",
+  "root": {
+    "type": "frame", "id": "home.root", "padding": [0, "$space.page"], "variants": { "tall": { "padding": [0, 20] } },
+    "children": [
+      {
+        "type": "slot", "id": "home.left", "name": "Left dial",
+        "box": { "left": 0, "centerY": 0, "width": 500, "height": 500 },
+        "variants": { "tall": { "box": { "centerX": 0, "top": 88, "width": 500, "height": 500 } } },
+        "default": {
+          "type": "use", "id": "home.dial", "component": "main-dial",
+          "variants": {
+            "wide": { "visibleWhen": "available(vehicle.speed)" },
+            "tall": { "visibleWhen": "available(vehicle.speed)" }
+          }
+        }
+      },
+      {
+        "type": "slot", "id": "home.right", "name": "Right dial",
+        "box": { "right": 0, "centerY": 0, "width": 500, "height": 500 },
+        "variants": {
+          "wide": { "box": { "left": 0, "centerY": 0, "width": 500, "height": 500 } },
+          "tall": { "box": { "centerX": 0, "top": 88, "width": 500, "height": 500 } }
+        },
+        "default": {
+          "type": "use", "id": "home.clock", "component": "clock",
+          "variants": {
+            "wide": { "visibleWhen": "!available(vehicle.speed)" },
+            "tall": { "visibleWhen": "!available(vehicle.speed)" }
+          }
+        }
+      },
+      {
+        "type": "use", "id": "home.status", "box": { "centerX": 0, "top": 40, "width": "hug", "height": 44 },
+        "component": "status",
+        "variants": {
+          "wide": { "box": { "left": 590, "top": 36, "width": "hug", "height": 44 } },
+          "tall": { "box": { "centerX": 0, "top": 24, "width": "hug", "height": 44 } }
+        }
+      },
+      {
+        "type": "slot", "id": "home.middle", "name": "Middle",
+        "box": { "centerX": 0, "top": 108, "width": "hug", "height": 188 },
+        "variants": {
+          "wide": { "box": { "left": 590, "top": 100, "width": "hug", "height": 188 } },
+          "tall": { "box": { "centerX": 0, "top": 612, "width": "hug", "height": 188 } }
+        },
+        "default": { "type": "use", "id": "home.gauges", "component": "gauges" }
+      },
+      {
+        "type": "frame", "id": "home.plate", "box": { "centerX": 0, "top": 132 },
+        "layout": { "type": "column", "gap": 4, "align": "center" },
+        "visibleWhen": "!available(vehicle.fuel.level) && !available(vehicle.temperature.coolant) && !available(vehicle.battery.level)",
+        "variants": {
+          "wide": { "box": { "left": 590, "top": 128 }, "layout": { "type": "column", "gap": 4, "align": "start" } },
+          "tall": { "box": { "centerX": 0, "top": 640 } }
+        },
+        "children": [
+          {
+            "type": "text", "id": "home.plate.day", "style": "$type.headline", "color": "$color.ink",
+            "text": "{{ format(system.time, 'weekday') }}"
+          },
+          {
+            "type": "text", "id": "home.plate.date", "style": "$type.name", "color": "$color.dim",
+            "text": "{{ format(system.time, 'day-month') }}"
+          }
+        ]
+      },
+      {
+        "type": "slot", "id": "home.music", "name": "Music",
+        "box": { "centerX": 0, "top": 322, "width": 720, "height": "hug" },
+        "variants": {
+          "wide": { "box": { "left": 590, "right": 0, "top": 312, "height": "hug" } },
+          "tall": { "box": { "left": 0, "right": 0, "top": 824, "height": "hug" } }
+        },
+        "default": { "type": "use", "id": "home.player", "component": "player" }
+      },
+      {
+        "type": "slot", "id": "home.apps", "name": "Apps",
+        "box": { "centerX": 0, "bottom": 22, "width": 720, "height": "hug" },
+        "variants": {
+          "wide": { "box": { "left": 590, "right": 0, "bottom": 22, "height": "hug" } },
+          "tall": { "box": { "left": 0, "right": 0, "bottom": 40, "height": "hug" } }
+        },
+        "default": { "type": "use", "id": "home.shortcuts", "component": "shortcuts" }
+      },
+      {
+        "type": "use", "id": "home.notice", "box": { "centerX": 0, "top": 262, "width": "hug" }, "component": "notice",
+        "visibleWhen": "count(vehicle.warnings) > 0",
+        "variants": {
+          "wide": { "box": { "left": 590, "top": 250, "width": "hug" } },
+          "tall": { "box": { "centerX": 0, "top": 560, "width": "hug" } }
+        }
+      }
+    ]
+  }
+}

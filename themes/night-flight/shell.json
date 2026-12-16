@@ -1,0 +1,26 @@
+{
+  "type": "frame", "id": "shell",
+  "fill": {
+    "gradient": "linear", "from": [0, 0], "to": [0, 1],
+    "stops": [{ "at": 0, "color": "$color.ground" }, { "at": 1, "color": "$color.sky" }]
+  },
+  "children": [
+    {
+      "type": "shape", "id": "horizon", "box": { "centerX": 52, "bottom": -520, "width": 2300, "height": 900 },
+      "shape": "ellipse",
+      "fill": {
+        "gradient": "radial", "stops": [{ "at": 0, "color": "$color.glow" }, { "at": 1, "color": "$color.fade" }]
+      },
+      "variants": { "tall": { "box": { "centerX": 0, "bottom": -300, "width": 1400, "height": 900 } } }
+    },
+    {
+      "type": "pageHost", "id": "page", "box": { "left": 104, "right": 0, "top": 0, "bottom": 0 },
+      "variants": { "tall": { "box": { "left": 0, "right": 0, "top": 0, "bottom": 104 } } },
+      "transition": { "kind": "fade", "motion": "$motion.glide" }
+    },
+    {
+      "type": "use", "id": "rail", "box": { "left": 0, "top": 0, "bottom": 0, "width": 104 }, "component": "rail",
+      "variants": { "tall": { "box": { "left": 0, "right": 0, "bottom": 0, "height": 104 } } }
+    }
+  ]
+}

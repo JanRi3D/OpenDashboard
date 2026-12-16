@@ -1,5 +1,6 @@
 import type { ThemeDocument } from './document.ts'
 import { isObject, type JsonObject } from './json.ts'
+import { dialStrokes } from './layouts.ts'
 
 /** A screen to look at a theme on. Sizes are device pixels. */
 export interface Device {
@@ -7,23 +8,25 @@ export interface Device {
   label: string
   width: number
   height: number
+  /** The screen's diagonal. For the sizes everybody offers it is what such screens usually have. */
+  inches: number
 }
 
 export const DEVICES: readonly Device[] = [
-  { id: '1920x720', label: '1920 × 720', width: 1920, height: 720 },
-  { id: '1280x720', label: '1280 × 720', width: 1280, height: 720 },
-  { id: '1024x600', label: '1024 × 600', width: 1024, height: 600 },
-  { id: '1280x800', label: '1280 × 800', width: 1280, height: 800 },
-  { id: '1920x1080', label: '1920 × 1080', width: 1920, height: 1080 },
-  { id: '1920x1200', label: '1920 × 1200', width: 1920, height: 1200 },
-  { id: '1080x1920', label: '1080 × 1920, upright', width: 1080, height: 1920 },
+  { id: '1920x720', label: '1920 × 720', width: 1920, height: 720, inches: 12.3 },
+  { id: '1280x720', label: '1280 × 720', width: 1280, height: 720, inches: 9 },
+  { id: '1024x600', label: '1024 × 600', width: 1024, height: 600, inches: 7 },
+  { id: '1280x800', label: '1280 × 800', width: 1280, height: 800, inches: 10.1 },
+  { id: '1920x1080', label: '1920 × 1080', width: 1920, height: 1080, inches: 10.1 },
+  { id: '1920x1200', label: '1920 × 1200', width: 1920, height: 1200, inches: 10.1 },
+  { id: '1080x1920', label: '1080 × 1920, upright', width: 1080, height: 1920, inches: 12.1 },
 ]
 
 /** One thing an action can do, with the parameters the interface asks for. */
 export interface ActionKind {
   name: string
   label: string
-  params: { name: string; label: string; kind: 'page' | 'place' | 'package' | 'state' | 'text' | 'option' | 'target' }[]
+  params: { name: string; label: string; kind: 'page' | 'place' | 'package' | 'state' | 'text' | 'option' | 'target' | 'command' }[]
 }
 
 export const ACTIONS: readonly ActionKind[] = [
@@ -38,12 +41,25 @@ export const ACTIONS: readonly ActionKind[] = [
   { name: 'media.previous', label: 'Previous track', params: [] },
   { name: 'state.set', label: 'Set a state', params: [{ name: 'name', label: 'State', kind: 'state' }, { name: 'value', label: 'Value', kind: 'text' }] },
   { name: 'state.toggle', label: 'Switch a state', params: [{ name: 'name', label: 'State', kind: 'state' }] },
+  { name: 'command', label: 'Set something in the car', params: [{ name: 'key', label: 'What', kind: 'command' }, { name: 'value', label: 'To', kind: 'text' }] },
   { name: 'system.open', label: 'Open settings', params: [{ name: 'target', label: 'Which', kind: 'target' }] },
 ]
+
+/**
+ * What a button first sets a value of the car to: the other way round for something that is on or off, a step more
+ * for anything else. With '-' in place of '+' it is the button beside it.
+ */
+export function commandValue(key: string, kind: string): string {
+  if (kind === 'boolean') return `{{ !${key} }}`
+  return key.includes('.temperature.') ? `{{ clamp(${key} + 0.5, 16, 30) }}` : `{{ clamp(${key} + 0.1, 0, 1) }}`
+}
 
 export const SYSTEM_TARGETS: readonly { id: string; label: string }[] = [
   { id: 'menu', label: 'OpenDashboard’s menu' },
   { id: 'settings', label: 'OpenDashboard’s settings' },
+  { id: 'car', label: 'Car data' },
+  { id: 'weather', label: 'Weather' },
+  { id: 'profiles', label: 'Profiles' },
   { id: 'android', label: 'Android’s settings' },
   { id: 'wifi', label: 'Wi-Fi' },
   { id: 'bluetooth', label: 'Bluetooth' },
@@ -66,6 +82,7 @@ function token(doc: ThemeDocument, group: string, names: readonly string[], othe
   return name ? `$${group}.${name}` : otherwise
 }
 
+const FULL = { left: 0, right: 0, top: 0, bottom: 0 }
 const ink = (d: ThemeDocument) => token(d, 'color', ['ink', 'text', 'foreground'], '#FFFFFF')
 const surface = (d: ThemeDocument) => token(d, 'color', ['surface', 'card'], '#222222')
 const accent = (d: ThemeDocument) => token(d, 'color', ['accent', 'primary'], '#FFFFFF')
@@ -147,6 +164,33 @@ export const ELEMENTS: readonly Element[] = [
       value: '{{ vehicle.fuel.level ?? 0 }}',
       track: edge(d),
       fill: accent(d),
+    }),
+  },
+  {
+    id: 'dial',
+    label: 'Dial with a needle',
+    about: 'A round scale with a hand that turns',
+    make: (d) => ({
+      type: 'frame',
+      id: 'dial',
+      box: { width: 280, height: 280 },
+      children: [
+        { type: 'shape', id: 'dial.fine', shape: 'path', path: dialStrokes(41, -130, 130, 88, 94), pathSize: [200, 200], stroke: { color: edge(d), width: 2 }, box: FULL },
+        { type: 'shape', id: 'dial.scale', shape: 'path', path: dialStrokes(9, -130, 130, 80, 94), pathSize: [200, 200], stroke: { color: ink(d), width: 4 }, box: FULL },
+        {
+          type: 'shape',
+          id: 'dial.needle',
+          shape: 'path',
+          path: 'M97 116L99 22L101 22L103 116Z',
+          pathSize: [200, 200],
+          fill: accent(d),
+          box: FULL,
+          rotate: '{{ mapRange(vehicle.speed ?? 0, 0, 66.67, -130, 130) }}',
+          transitions: { rotate: { duration: 300, easing: 'ease-out' } },
+        },
+        { type: 'shape', id: 'dial.hub', shape: 'ellipse', fill: ink(d), box: { centerX: 0, centerY: 0, width: 28, height: 28 } },
+        { type: 'text', id: 'dial.value', style: body(d), color: ink(d), text: "{{ format(vehicle.speed, 'speed') }}", box: { centerX: 0, bottom: 24 } },
+      ] as JsonObject[],
     }),
   },
   {

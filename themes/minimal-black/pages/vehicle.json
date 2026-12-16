@@ -9,7 +9,7 @@
       },
       {
         "type": "frame", "id": "vehicle.none", "box": { "centerX": 0, "centerY": 0 },
-        "visibleWhen": "!available(vehicle.speed) && !available(vehicle.fuel.level) && !available(vehicle.battery.level) && !available(vehicle.range)",
+        "visibleWhen": "!available(vehicle.speed) && !available(vehicle.fuel.level) && !available(vehicle.battery.level) && !available(vehicle.range) && !available(vehicle.rpm) && status(vehicle.speed) != 'loading'",
         "layout": { "type": "column", "gap": 12, "align": "center" },
         "children": [
           {
@@ -19,7 +19,15 @@
           { "type": "text", "id": "vehicle.none.title", "color": "$color.ink", "style": "$type.title", "text": "No data from the car" },
           {
             "type": "text", "id": "vehicle.none.text", "style": "$type.body", "color": "$color.dim",
-            "text": "Nothing on this device provides it. Everything else works without."
+            "text": "Everything else works without. An app for the car can be connected in the options."
+          },
+          {
+            "type": "frame", "id": "vehicle.none.connect", "padding": [0, 32], "radius": 999, "fill": "$color.surface",
+            "box": { "height": 72 }, "layout": { "type": "row", "align": "center" },
+            "on": { "tap": {"do": "system.open", "target": "car"} }, "rules": [{"if": "pressed", "set": {"opacity": 0.55}}],
+            "children": [
+              { "type": "text", "id": "vehicle.none.label", "color": "$color.ink", "style": "$type.body", "text": "Car data" }
+            ]
           }
         ]
       },
@@ -131,8 +139,67 @@
                   "value": "{{ format(vehicle.odometer, 'distance') }}", "unit": "{{ unit(vehicle.odometer) }}",
                   "caption": "Odometer"
                 }
+              },
+              {
+                "type": "use", "id": "vehicle.open.doors", "component": "reading", "visibleWhen": "vehicle.doors.open",
+                "props": { "value": "Open", "unit": "", "caption": "Door", "warn": "true" }
+              },
+              {
+                "type": "use", "id": "vehicle.open.trunk", "component": "reading", "visibleWhen": "vehicle.trunk",
+                "props": { "value": "Open", "unit": "", "caption": "Boot", "warn": "true" }
+              },
+              {
+                "type": "use", "id": "vehicle.open.hood", "component": "reading", "visibleWhen": "vehicle.hood",
+                "props": { "value": "Open", "unit": "", "caption": "Bonnet", "warn": "true" }
+              },
+              {
+                "type": "use", "id": "vehicle.oil", "component": "reading",
+                "visibleWhen": "available(vehicle.temperature.oil)",
+                "props": {
+                  "value": "{{ format(vehicle.temperature.oil, 'temperature') }}",
+                  "unit": "{{ unit(vehicle.temperature.oil) }}", "caption": "Oil", "warn": "vehicle.temperature.oil > 140"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.tyre.frontLeft", "component": "reading",
+                "visibleWhen": "available(vehicle.tyres.frontLeft)",
+                "props": {
+                  "value": "{{ format(vehicle.tyres.frontLeft, 'pressure') }}", "unit": "{{ unit(vehicle.tyres.frontLeft) }}",
+                  "caption": "Tyre, front left", "warn": "vehicle.tyres.frontLeft < 180"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.tyre.frontRight", "component": "reading",
+                "visibleWhen": "available(vehicle.tyres.frontRight)",
+                "props": {
+                  "value": "{{ format(vehicle.tyres.frontRight, 'pressure') }}", "unit": "{{ unit(vehicle.tyres.frontRight) }}",
+                  "caption": "Tyre, front right", "warn": "vehicle.tyres.frontRight < 180"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.tyre.rearLeft", "component": "reading",
+                "visibleWhen": "available(vehicle.tyres.rearLeft)",
+                "props": {
+                  "value": "{{ format(vehicle.tyres.rearLeft, 'pressure') }}", "unit": "{{ unit(vehicle.tyres.rearLeft) }}",
+                  "caption": "Tyre, rear left", "warn": "vehicle.tyres.rearLeft < 180"
+                }
+              },
+              {
+                "type": "use", "id": "vehicle.tyre.rearRight", "component": "reading",
+                "visibleWhen": "available(vehicle.tyres.rearRight)",
+                "props": {
+                  "value": "{{ format(vehicle.tyres.rearRight, 'pressure') }}", "unit": "{{ unit(vehicle.tyres.rearRight) }}",
+                  "caption": "Tyre, rear right", "warn": "vehicle.tyres.rearRight < 180"
+                }
               }
             ]
+          },
+          {
+            "type": "use", "id": "vehicle.signals", "component": "signals", "visibleWhen": "count(signals.picked) > 0"
+          },
+          {
+            "type": "use", "id": "vehicle.parking", "component": "parking",
+            "visibleWhen": "available(vehicle.parking.rear.left) || available(vehicle.parking.rear.centre) || available(vehicle.parking.rear.right) || available(vehicle.parking.front.left) || available(vehicle.parking.front.centre) || available(vehicle.parking.front.right)"
           }
         ]
       }

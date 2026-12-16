@@ -87,6 +87,9 @@ class PageRef internal constructor(
     val name: String,
 )
 
+/** One of the pages a swipe goes through; with a [condition] only while that holds. */
+internal class PagerStop(val page: String, val condition: JsonValue?)
+
 class ParamDef internal constructor(
     val name: String,
     val type: Int,
@@ -198,6 +201,9 @@ class Theme internal constructor(val source: SourceFile) {
     internal val screenList = ArrayList<ScreenClass>()
     internal val stateList = ArrayList<StateDef>()
     internal val pageList = ArrayList<PageRef>()
+
+    /** The pages a sideways swipe goes through, from left to right. */
+    internal val pagerStops = ArrayList<PagerStop>()
     internal val componentMap = HashMap<String, ComponentDef>()
     internal var shell: Document? = null
 
@@ -231,6 +237,9 @@ class Theme internal constructor(val source: SourceFile) {
     fun page(id: String): PageRef? = pageList.firstOrNull { it.id == id }
 
     fun component(name: String): ComponentDef? = componentMap[name]
+
+    /** A name the theme gives something, such as a palette or a module, in this language if the theme knows it. */
+    fun name(text: String, language: String): String = stringTables[language]?.get(text) ?: text
 
     internal fun fontIndex(family: String, weight: Int): Int {
         for (i in fontList.indices) if (fontList[i].weight == weight && fontList[i].family == family) return i

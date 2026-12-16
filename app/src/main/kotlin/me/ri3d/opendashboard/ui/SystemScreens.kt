@@ -7,13 +7,22 @@ import android.os.Build
 import me.ri3d.opendashboard.BuildConfig
 import me.ri3d.opendashboard.Launcher
 import me.ri3d.opendashboard.data.App
+import me.ri3d.opendashboard.data.Backup
+import me.ri3d.opendashboard.data.CarData
+import me.ri3d.opendashboard.data.OfferedKey
+import me.ri3d.opendashboard.data.Profile
+import me.ri3d.opendashboard.data.WeatherData
+import me.ri3d.opendashboard.provider.State
 import me.ri3d.opendashboard.theme.Checked
-import me.ri3d.opendashboard.theme.ThemeEntry
 import org.json.JSONArray
 import org.json.JSONObject
 import org.opendashboard.engine.data.DataCatalog
 import org.opendashboard.engine.data.DemoData
+import org.opendashboard.engine.expr.Cell
+import org.opendashboard.engine.expr.Formats
 import org.opendashboard.engine.expr.Kind
+import org.opendashboard.engine.expr.ListValue
+import org.opendashboard.engine.expr.Quantity
 import org.opendashboard.engine.expr.Status
 import org.opendashboard.engine.model.Diagnostics
 import org.opendashboard.engine.pack.PersonalApp
@@ -22,6 +31,9 @@ import org.opendashboard.engine.scene.Item
 import org.opendashboard.engine.scene.ItemList
 import org.opendashboard.engine.scene.Scene
 import java.io.File
+import java.text.DateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * What the launcher's own pages show, as data under `launcher.`. How they look is written in the documents under
@@ -36,6 +48,30 @@ class SystemScreens(private val launcher: Launcher) {
 
     /** The app whose page is open. */
     var app: App? = null
+
+    /** The folder that is open, or being filled. */
+    var folder: String? = null
+
+    /** The source of car data whose page is open. */
+    var source: String? = null
+
+    /** The profile whose page is open. */
+    var profile: String? = null
+
+    /** What a file is being chosen for: a `theme`, a `backup` or a `picture`. */
+    var purpose = "theme"
+
+    /** The backup that was chosen. */
+    var backup: Backup? = null
+
+    /** The screens of other apps that make shortcuts, once they have been looked for. */
+    var makers: List<Shortcuts.Maker>? = null
+
+    /** The result of the last search for a place: null before one, empty if there was none. */
+    var spots: List<Profile.Spot>? = null
+
+    /** `searching`, `failed`, or empty. */
+    var search = ""
 
     /** The package somebody wants to import. */
     var checked: Checked? = null
@@ -70,14 +106,19 @@ class SystemScreens(private val launcher: Launcher) {
         list("scenarios", listOf(mapOf("id" to "off", "label" to t("Off", "Aus"))) + DemoData.scenarios.map { mapOf("id" to it.id, "label" to it.label) })
         theme()
         content()
+        folder()
         app()
+        profiles()
+        backup()
+        weather()
+        refreshCar()
         imported()
         info()
     }
 
     /** The themes on this device. Reads files; [then] runs on the main thread. */
     fun refreshThemes() {
-        val builtIn = builtInEntry(launcher)
+        val builtIn = launcher.builtIn
         val active = launcher.guard.active
         launcher.work {
             val entries = launcher.themes.list(builtIn, active)
@@ -101,12 +142,12 @@ class SystemScreens(private val launcher: Launcher) {
         store.setText("launcher.theme.name", h.theme.name)
         fun palettes(chosen: String?): List<Map<String, Any>> =
             listOf(mapOf<String, Any>("id" to "", "label" to t("As designed", "Wie entworfen"), "active" to (chosen == null))) +
-                h.theme.palettes.map { mapOf("id" to it.id, "label" to it.label, "active" to (it.id == chosen)) }
+                h.theme.palettes.map { mapOf("id" to it.id, "label" to h.theme.name(it.label, launcher.language), "active" to (it.id == chosen)) }
         list("palettes.day", palettes(mine.day))
         list("palettes.night", palettes(mine.night))
         list("options", h.theme.options.map { o ->
             val now = mine.options[o.id] ?: o.default
-            mapOf("label" to o.label, "choices" to ItemList(o.choices.map { Item(mapOf("id" to "${o.id}/${it.id}", "label" to it.label, "active" to (it.id == now))) }))
+            mapOf("label" to h.theme.name(o.label, launcher.language), "choices" to ItemList(o.choices.map { Item(mapOf("id" to "${o.id}/${it.id}", "label" to h.theme.name(it.label, launcher.language), "active" to (it.id == now))) }))
         })
     }
 
@@ -114,13 +155,13 @@ class SystemScreens(private val launcher: Launcher) {
     private fun content() {
         val h = launcher.home ?: return
         list("places", h.use.appSlots.sorted().map { place ->
-            val found = launcher.profile.places[place]?.let { launcher.apps.find(it) }
+            val found = launcher.apps.at(place)
             val out = HashMap<String, Any>()
             out["id"] = place
             out["label"] = readable(place)
             out["app"] = found?.label ?: t("Empty", "Leer")
             out["filled"] = found != null
-            if (found != null) out["icon"] = launcher.pictures.icon(found.component)
+            if (found != null) out["icon"] = launcher.pictures.icon(found.icon)
             out
         })
         val mine = launcher.profile.forTheme(h.theme.id).slots
@@ -128,20 +169,27 @@ class SystemScreens(private val launcher: Launcher) {
             val module = mine[id]
             mapOf(
                 "id" to id, "label" to name,
-                "content" to if (module == null) t("As designed", "Wie entworfen") else if (module.isEmpty()) t("Empty", "Leer") else h.theme.component(module)?.label ?: module,
+                "content" to if (module == null) t("As designed", "Wie entworfen") else if (module.isEmpty()) t("Empty", "Leer") else h.theme.component(module)?.let { h.theme.name(it.label, launcher.language) } ?: module,
             )
         })
         val now = target
         store.setText("launcher.target", if (now == null) "" else slots().firstOrNull { it.first == now }?.second ?: readable(now))
         store.setBoolean("launcher.targetFilled", now != null && launcher.profile.places.containsKey(now))
+        store.setBoolean("launcher.targetFolder", now != null && launcher.profile.places[now].orEmpty().startsWith(Profile.FOLDER))
+        val found = makers
+        if (found == null) {
+            store.setMissing("launcher.makers", Status.LOADING)
+        } else {
+            list("makers", found.map { mapOf("id" to it.component, "label" to it.label, "app" to if (it.app == it.label) "" else it.app) })
+        }
         val chosen = if (now == null) null else mine[now]
         list(
             "modules",
             listOf(
                 mapOf("name" to "*", "label" to t("As designed", "Wie entworfen"), "about" to t("What the theme puts here", "Was das Theme hier vorsieht"), "active" to (chosen == null)),
                 mapOf("name" to "", "label" to t("Empty", "Leer"), "about" to t("Nothing", "Nichts"), "active" to (chosen == "")),
-            ) + h.theme.components.filter { it.isModule && it.standsAlone }.sortedBy { it.label }.map {
-                mapOf("name" to it.name, "label" to it.label, "about" to it.description, "active" to (chosen == it.name))
+            ) + h.theme.components.filter { it.isModule && it.standsAlone }.sortedBy { h.theme.name(it.label, launcher.language).lowercase() }.map {
+                mapOf("name" to it.name, "label" to h.theme.name(it.label, launcher.language), "about" to h.theme.name(it.description, launcher.language), "active" to (chosen == it.name))
             },
         )
     }
@@ -158,19 +206,146 @@ class SystemScreens(private val launcher: Launcher) {
         val found = LinkedHashMap<String, String>()
         for (page in h.theme.pages) {
             val scene = Scene.build(h.theme, page.id, match, DataStore(), h.state, h.tokens, launcher.formats, Diagnostics()) ?: continue
-            scene.forEachNode { if (it.typeName == "slot") found[it.id] = it.name.ifEmpty { readable(it.id) } }
+            scene.forEachNode { if (it.typeName == "slot") found[it.id] = if (it.name.isEmpty()) readable(it.id) else h.theme.name(it.name, launcher.language) }
         }
         slotsOf = h
         slotList = found.toList()
         return slotList
     }
 
+    private fun folder() {
+        val f = folder?.let { launcher.profile.folders[it] } ?: return
+        store.setText("launcher.folder.label", f.label)
+        list("folder.apps", f.apps.mapNotNull { launcher.apps.find(it) }.map { mapOf("label" to launcher.apps.label(it), "package" to it.packageName, "icon" to launcher.pictures.icon(launcher.apps.icon(it))) })
+        list("folder.choices", launcher.apps.sorted().map {
+            mapOf("label" to launcher.apps.label(it), "package" to it.packageName, "icon" to launcher.pictures.icon(launcher.apps.icon(it)), "inside" to (it.packageName in f.apps))
+        })
+    }
+
     private fun app() {
         val a = app ?: return
-        store.setText("launcher.app.label", a.label)
+        store.setText("launcher.app.label", launcher.apps.label(a))
         store.setText("launcher.app.package", a.packageName)
-        store.setImage("launcher.app.icon", launcher.pictures.icon(a.component))
+        store.setImage("launcher.app.icon", launcher.pictures.icon(launcher.apps.icon(a)))
         store.setBoolean("launcher.app.favorite", a.packageName in launcher.profile.favorites)
+        store.setBoolean("launcher.app.changed", a.packageName in launcher.profile.looks)
+    }
+
+    /** The first profile has no name until somebody gives it one. */
+    fun profileName(id: String): String = launcher.profiles.names[id].orEmpty().ifEmpty { t("Profile", "Profil") + " " + id }
+
+    private fun profiles() {
+        val p = launcher.profiles
+        list("profiles", p.names.keys.map { mapOf("id" to it, "name" to profileName(it), "active" to (it == p.active)) })
+        store.setText("launcher.profile.current", profileName(p.active))
+        val open = profile?.takeIf { it in p.names } ?: return
+        store.setText("launcher.profile.name", profileName(open))
+        store.setText("launcher.profile.id", open)
+        store.setBoolean("launcher.profile.active", open == p.active)
+    }
+
+    private fun backup() {
+        val b = backup
+        if (b == null) {
+            for (k in listOf("made", "version", "profiles", "themes")) store.setMissing("launcher.backup.$k", Status.UNAVAILABLE)
+            return
+        }
+        val locale = if (launcher.language == "de") Locale.GERMAN else Locale.ENGLISH
+        store.setText("launcher.backup.made", DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, locale).format(Date(b.made)))
+        store.setText("launcher.backup.version", "OpenDashboard " + b.version)
+        store.setText("launcher.backup.profiles", b.profiles.entries.joinToString { (id, p) -> p.first.ifEmpty { t("Profile", "Profil") + " " + id } })
+        store.setText("launcher.backup.themes", if (b.themes.isEmpty()) t("None", "Keine") else b.themes.size.toString())
+    }
+
+    private fun weather() {
+        val spot = launcher.profile.weather
+        if (spot == null) store.setMissing("launcher.weather.place", Status.UNAVAILABLE) else store.setText("launcher.weather.place", spot.name)
+        store.setBoolean("launcher.weather.private", WeatherData.isPrivate)
+        store.setText("launcher.weather.search", search)
+        val found = spots
+        if (found == null) {
+            store.setMissing("launcher.weather.found", Status.UNAVAILABLE)
+        } else {
+            list("weather.found", found.mapIndexed { i, s ->
+                mapOf("id" to i.toString(), "name" to s.name.substringBefore(", "), "region" to s.name.substringAfter(", ", ""), "active" to (s.latitude == spot?.latitude && s.longitude == spot.longitude))
+            })
+        }
+    }
+
+    /** The source whose page is open, as it was found on this device. */
+    fun found(): CarData.Found? = launcher.car.found?.firstOrNull { it.id == source }
+
+    /** The pages about car data. */
+    fun refreshCar() {
+        val car = launcher.car
+        val text = car.text
+        val here = car.found
+        val order = car.connected
+        if (here == null) {
+            store.setMissing("launcher.sources", Status.LOADING)
+            store.setMissing("launcher.sources.more", Status.LOADING)
+        } else {
+            list("sources", order.map { mapOf("id" to it.found.id, "name" to it.found.label, "state" to stateOf(it)) })
+            list("sources.more", here.filter { f -> order.none { it.found.id == f.id } }.map {
+                mapOf("id" to it.id, "name" to it.label, "about" to (if (it.offers == null) t("This app cannot be used", "Diese App lässt sich nicht verwenden") else it.about))
+            })
+        }
+        store.setText("launcher.sources.names", order.joinToString { it.found.label })
+        val asked = car.asking
+        if (asked != null) {
+            store.setText("launcher.command.theme", launcher.home?.theme?.name ?: "")
+            store.setText("launcher.command.source", asked.source.found.label)
+            store.setText("launcher.command.what", text.label(asked.offer.label) + if (asked.offer.kind == Kind.NONE) "" else ": " + text.value(asked.offer.kind, asked.offer.quantity, asked.number, asked.text ?: "", null))
+            store.setText("launcher.command.all", asked.source.found.offers!!.commands.values.joinToString(" · ") { text.label(it.label) })
+        }
+        val f = found() ?: return
+        val c = order.firstOrNull { it.found.id == f.id }
+        store.setText("launcher.source.name", f.label)
+        store.setText("launcher.source.about", f.about)
+        store.setBoolean("launcher.source.usable", f.offers != null)
+        store.setText("launcher.source.fault", f.fault ?: "")
+        store.setBoolean("launcher.source.connected", c != null)
+        store.setBoolean("launcher.source.refused", c?.source?.refuses ?: false)
+        store.setBoolean("launcher.source.first", c != null && order.first() === c)
+        store.setBoolean("launcher.source.settings", f.settings != null)
+        store.setBoolean("launcher.source.simulated", f.offers?.simulated ?: false)
+        store.setText("launcher.source.state", if (c == null) t("Not connected", "Nicht verbunden") else stateOf(c))
+        list("source.keys", f.offers?.keys?.values.orEmpty().map {
+            mapOf("key" to it.key, "name" to text.label(it.label), "value" to if (c == null) "" else text.value(c.statusOf(it.key), it, c.reading(it.key)), "picked" to car.isPicked(it.key))
+        })
+        store.setText("launcher.source.commands", f.offers?.commands?.values.orEmpty().joinToString(" · ") { text.label(it.label) })
+    }
+
+    private fun stateOf(c: CarData.Connected): String = c.words.ifEmpty {
+        when (c.state) {
+            State.READY -> t("Connected", "Verbunden")
+            State.CONNECTING -> t("Connecting …", "Verbindet …")
+            State.NEEDS_SETTINGS -> t("Needs something from you in its settings", "Braucht etwas von dir in den eigenen Einstellungen")
+            CarData.REFUSED -> t("The app no longer allows this. Connect it again.", "Die App erlaubt das nicht mehr. Verbinde sie neu.")
+            CarData.FLOODED -> t("The app sends too much and was paused", "Die App sendet zu viel und wurde angehalten")
+            CarData.LOST -> t("The app does not answer", "Die App antwortet nicht")
+            else -> t("No connection to the car", "Keine Verbindung zum Auto")
+        }
+    }
+
+    /** What the page with the list of files says. */
+    fun filesTexts() {
+        store.setText("launcher.files.title", when (purpose) {
+            "backup" -> t("Backups", "Sicherungen")
+            "picture" -> t("Pictures", "Bilder")
+            else -> t("Theme files", "Theme-Dateien")
+        })
+        store.setText("launcher.files.none", when (purpose) {
+            "backup" -> t("No backups were found. Put one on a USB stick or into the folder Download.", "Keine Sicherungen gefunden. Lege eine auf einen USB-Stick oder in den Ordner Download.")
+            "picture" -> t("No pictures were found. Put one on a USB stick or into the folder Download.", "Keine Bilder gefunden. Lege eines auf einen USB-Stick oder in den Ordner Download.")
+            else -> t("No theme files were found. Put one on a USB stick or into the folder Download.", "Keine Theme-Dateien gefunden. Lege eine auf einen USB-Stick oder in den Ordner Download.")
+        })
+    }
+
+    val endings: List<String> get() = when (purpose) {
+        "backup" -> listOf(".odbackup")
+        "picture" -> listOf(".png", ".jpg", ".jpeg", ".webp")
+        else -> listOf(".odtheme")
     }
 
     private fun imported() {
@@ -229,10 +404,7 @@ class SystemScreens(private val launcher: Launcher) {
     fun hasBluetooth(): Boolean =
         Build.VERSION.SDK_INT < 31 || context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
 
-    private fun isHome(): Boolean {
-        val home = context.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)
-        return home?.activityInfo?.packageName == context.packageName
-    }
+    private fun isHome(): Boolean = Launcher.isHome(context)
 
     /**
      * What the Studio needs to know about this device to design for it: its screen, its apps and which data it has.
@@ -266,10 +438,9 @@ class SystemScreens(private val launcher: Launcher) {
     }
 
     companion object {
+
         /** Measured by the home screen, shown on the diagnostics page. */
         var longestUpdate = 0.0
-
-        fun builtInEntry(launcher: Launcher): ThemeEntry = ThemeEntry(null, BuildConfig.DEFAULT_THEME, "Minimal Black", BuildConfig.VERSION_NAME)
 
         /** `dock.1` becomes "Dock 1". */
         fun readable(id: String): String = id.split('.', '-', '_').joinToString(" ").replaceFirstChar { it.uppercaseChar() }

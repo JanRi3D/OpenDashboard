@@ -1,0 +1,27 @@
+{
+  "name": "Corner brackets",
+  "root": {
+    "type": "frame", "id": "root", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+    "children": [
+      {
+        "type": "shape", "id": "tl", "box": { "left": 0, "top": 0, "width": 22, "height": 22 }, "shape": "path",
+        "path": "M0 22L0 0L22 0", "pathSize": [22, 22], "stroke": { "color": "$color.accent", "width": "$stroke.thin" }
+      },
+      {
+        "type": "shape", "id": "tr", "box": { "right": 0, "top": 0, "width": 22, "height": 22 }, "shape": "path",
+        "path": "M0 0L22 0L22 22", "pathSize": [22, 22],
+        "stroke": { "color": "$color.accent", "width": "$stroke.thin" }
+      },
+      {
+        "type": "shape", "id": "bl", "box": { "left": 0, "bottom": 0, "width": 22, "height": 22 }, "shape": "path",
+        "path": "M0 0L0 22L22 22", "pathSize": [22, 22],
+        "stroke": { "color": "$color.accent", "width": "$stroke.thin" }
+      },
+      {
+        "type": "shape", "id": "br", "box": { "right": 0, "bottom": 0, "width": 22, "height": 22 }, "shape": "path",
+        "path": "M22 0L22 22L0 22", "pathSize": [22, 22],
+        "stroke": { "color": "$color.accent", "width": "$stroke.thin" }
+      }
+    ]
+  }
+}

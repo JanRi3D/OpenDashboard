@@ -1,0 +1,7 @@
+<resources>
+    <string name="provider_connect">Fahrzeugdaten teilen?</string>
+    <string name="provider_question">%1$s möchte „%2$s“ verwenden. Die App kann dann lesen, was diese Quelle über das Auto weiß.</string>
+    <string name="provider_commands">Sie kann auch Befehle an das Auto weitergeben. Bevor ein Theme den ersten sendet, wirst du gefragt.</string>
+    <string name="provider_allow">Erlauben</string>
+    <string name="provider_deny">Nicht erlauben</string>
+</resources>

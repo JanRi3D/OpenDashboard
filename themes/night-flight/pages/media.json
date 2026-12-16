@@ -1,0 +1,110 @@
+{
+  "id": "media", "name": "Music",
+  "root": {
+    "type": "frame", "id": "media.root", "padding": [36, 96],
+    "variants": { "wide": { "padding": [36, 36] }, "tall": { "padding": [36, 48] } },
+    "children": [
+      {
+        "type": "frame", "id": "media.content", "box": { "left": 0, "right": 0, "centerY": 0, "height": "hug" },
+        "layout": { "type": "row", "gap": 80, "align": "center" },
+        "variants": {
+          "wide": { "layout": { "type": "row", "gap": 48, "align": "center" } },
+          "tall": { "layout": { "type": "column", "gap": 48, "align": "stretch" } }
+        },
+        "children": [
+          {
+            "type": "frame", "id": "media.cover", "box": { "width": 480, "height": 480 },
+            "children": [
+              {
+                "type": "icon", "id": "media.cover.note", "box": { "centerX": 0, "centerY": 0 },
+                "icon": "assets/icons/music.svg", "size": 120, "color": "$color.dim"
+              },
+              {
+                "type": "image", "id": "media.cover.art", "box": { "left": 8, "right": 8, "top": 8, "bottom": 8 },
+                "src": "{{ media.albumArt }}", "fit": "cover"
+              },
+              {
+                "type": "use", "id": "media.cover.brackets", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+                "component": "brackets"
+              }
+            ],
+            "variants": { "wide": { "box": { "width": 400, "height": 400 } } }
+          },
+          {
+            "type": "frame", "id": "media.side", "box": { "grow": 1 },
+            "layout": { "type": "column", "gap": 28, "align": "stretch" },
+            "children": [
+              {
+                "type": "text", "id": "media.app", "style": "$type.body", "color": "$color.accent",
+                "text": "{{ media.app }}", "fallback": ""
+              },
+              {
+                "type": "frame", "id": "media.names", "layout": { "type": "column", "gap": 8, "align": "stretch" },
+                "children": [
+                  {
+                    "type": "text", "id": "media.title", "style": "$type.large", "color": "$color.ink",
+                    "text": "{{ media.title ?? ((media.state ?? 'stopped') == 'playing' ? 'Music is playing' : 'Nothing is playing') }}",
+                    "maxLines": 2
+                  },
+                  {
+                    "type": "text", "id": "media.artist", "style": "$type.title", "color": "$color.dim",
+                    "text": "{{ media.artist ?? (status(media.title) == 'denied' ? 'Allow access in the settings to see the title' : '') }}",
+                    "fallback": ""
+                  },
+                  {
+                    "type": "text", "id": "media.album", "style": "$type.body", "color": "$color.dim",
+                    "text": "{{ media.album }}", "fallback": ""
+                  }
+                ]
+              },
+              {
+                "type": "frame", "id": "media.time", "layout": { "type": "column", "gap": 10, "align": "stretch" },
+                "visibleWhen": "available(media.progress)",
+                "children": [
+                  {
+                    "type": "progress", "id": "media.bar", "box": { "height": 4 }, "track": "$color.line",
+                    "fill": "$color.accent", "value": "{{ media.progress ?? 0 }}"
+                  },
+                  {
+                    "type": "frame", "id": "media.times",
+                    "layout": { "type": "row", "gap": 0, "align": "center", "justify": "between" },
+                    "children": [
+                      {
+                        "type": "text", "id": "media.position", "style": "$type.body", "color": "$color.dim",
+                        "text": "{{ format(media.position, 'duration') }}"
+                      },
+                      {
+                        "type": "text", "id": "media.duration", "style": "$type.body", "color": "$color.dim",
+                        "text": "{{ format(media.duration, 'duration') }}"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "frame", "id": "media.controls", "layout": { "type": "row", "gap": 20, "align": "center" },
+                "children": [
+                  {
+                    "type": "use", "id": "media.previous", "component": "hex-button",
+                    "props": { "icon": "assets/icons/previous.svg", "size": 116, "tap": { "do": "media.previous" } }
+                  },
+                  {
+                    "type": "use", "id": "media.play", "component": "hex-button",
+                    "props": {
+                      "icon": "{{ (media.state ?? 'stopped') == 'playing' ? 'assets/icons/pause.svg' : 'assets/icons/play.svg' }}",
+                      "size": 156, "filled": true, "tap": { "do": "media.playPause" }
+                    }
+                  },
+                  {
+                    "type": "use", "id": "media.next", "component": "hex-button",
+                    "props": { "icon": "assets/icons/next.svg", "size": 116, "tap": { "do": "media.next" } }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

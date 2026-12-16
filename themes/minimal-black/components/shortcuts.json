@@ -1,7 +1,7 @@
 {
   "kind": "module", "name": "Shortcuts", "category": "apps",
   "description": "Six places for apps. Press and hold one to choose another app.",
-  "size": { "min": [280, 270], "default": [780, 124] },
+  "size": { "min": [280, 120], "default": [780, 124] },
   "root": {
     "type": "frame", "id": "root", "layout": { "type": "grid", "columns": 6, "gap": "$space.grid" },
     "variants": {

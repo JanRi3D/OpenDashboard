@@ -1,5 +1,5 @@
 import { ThemeDocument, type Content, type NodeEntry } from './document.ts'
-import { getIn, isObject, setIn, type Json, type JsonObject, type Path } from './json.ts'
+import { getIn, isObject, sameJson, setIn, type Json, type JsonObject, type Path } from './json.ts'
 
 /** What is open on the canvas: a page together with the shell around it, or the inside of one component. */
 export type Target = { kind: 'page'; id: string } | { kind: 'component'; name: string }
@@ -10,6 +10,8 @@ export interface EditorState {
   target: Target
   /** The screen class the preview shows. */
   screen: string
+  /** Changes to how something looks and where it is apply to this screen class only. */
+  only: boolean
   selection: readonly string[]
   /** The container that was entered with a double click; clicks select what is directly in it. */
   scope: string | null
@@ -21,14 +23,14 @@ export interface EditorState {
   revision: number
 }
 
-interface Change {
+export interface Change {
   file: string
   before: Content | undefined
   after: Content | undefined
 }
 
 /** One step of the history. A change is kept as the files before and after it, which share everything untouched. */
-interface Entry {
+export interface Entry {
   label: string
   changes: Change[]
   before: { target: Target; selection: readonly string[]; scope: string | null }
@@ -36,6 +38,17 @@ interface Entry {
   merge: string | null
   at: number
 }
+
+export interface History {
+  past: readonly Entry[]
+  future: readonly Entry[]
+}
+
+/** Properties that are the same on every screen class; the format lets no variant change them. */
+const FOR_ALL = new Set(['id', 'type', 'name', 'locked', 'variants', 'children', 'default', 'template', 'component', 'rules', 'on'])
+
+/** What takes a property's place on one screen when it is taken away only there. */
+const NOTHING: JsonObject = { opacity: 1, rotate: 0, scale: 1, translate: [0, 0], fill: '#00000000', stroke: { color: '#00000000', width: 0 }, radius: 0, padding: 0, visibleWhen: 'true' }
 
 /** Collects the changes of one edit. */
 export class Draft {
@@ -46,6 +59,7 @@ export class Draft {
     private readonly base: ThemeDocument,
     readonly target: Target,
     readonly screen: string,
+    readonly only = false,
   ) {
     this.current = base
   }
@@ -70,11 +84,30 @@ export class Draft {
     return findEntry(this.current, this.target, this.screen, id)
   }
 
-  /** Sets a property of a node, in the variant of the active screen class if that has its own value for it. */
+  /**
+   * Sets a property of a node: for the active screen class if that has its own value for it or if changes are meant
+   * for this screen only, else for all.
+   */
   setNode(id: string, path: Path, value: Json | undefined) {
     const e = this.entry(id)
-    if (!e) return
-    this.set(e.file, [...e.path, ...ownPath(e.node, this.screen, path)], value)
+    const key = path[0]
+    if (!e || key === undefined) return
+    if (!this.onlyHere(e.file) || FOR_ALL.has(String(key))) {
+      this.set(e.file, [...e.path, ...ownPath(e.node, this.screen, path)], value)
+      return
+    }
+    const general = e.node[key]
+    const here: Path = [...e.path, 'variants', this.screen, key]
+    // A variant replaces a property as a whole, so it starts as a copy of the general one.
+    const old = getIn(e.node, ['variants', this.screen, key]) ?? general
+    let next = path.length === 1 ? value : setIn(old ?? (typeof path[1] === 'number' ? [] : {}), path.slice(1), value)
+    if (next === undefined && general !== undefined) next = NOTHING[String(key)]
+    this.set(e.file, here, sameJson(next, general) ? undefined : next)
+  }
+
+  /** Whether a change in [file] needs a variant to be for this screen only. A file of the screen's own does not. */
+  onlyHere(file: string): boolean {
+    return this.only && !belongsTo(this.current, file, this.screen)
   }
 
   /** Puts a node's whole box, in the variant if the node has a box of its own there. */
@@ -90,6 +123,23 @@ export class Draft {
     }
     return out
   }
+}
+
+/** Whether a page file is used by one screen class alone. */
+export function belongsTo(doc: ThemeDocument, file: string, screen: string): boolean {
+  const list = doc.theme['pages']
+  if (!Array.isArray(list)) return false
+  let own = false
+  for (const p of list) {
+    if (!isObject(p)) continue
+    if (p['src'] === file) return false
+    for (const [s, f] of Object.entries(isObject(p['variants']) ? p['variants'] : {})) {
+      if (f !== file) continue
+      if (s !== screen) return false
+      own = true
+    }
+  }
+  return own
 }
 
 /** The files whose nodes are on the canvas, the one being edited first. */
@@ -126,6 +176,8 @@ export function effectiveNode(node: JsonObject, screen: string): JsonObject {
 
 const MERGE_MILLIS = 1500
 const MAX_HISTORY = 300
+/** So many steps are kept with a project, so that they can still be undone after it was closed. */
+const KEPT_HISTORY = 60
 
 /**
  * The document being edited, the selection, and the history. It knows nothing about React or the canvas: the
@@ -139,17 +191,26 @@ export class Editor {
   private readonly listeners = new Set<() => void>()
   private now: EditorState
 
-  constructor(doc: ThemeDocument, private readonly clock: () => number = () => Date.now()) {
+  constructor(
+    doc: ThemeDocument,
+    private readonly clock: () => number = () => Date.now(),
+    history: History | null = null,
+  ) {
     this.committed = doc
+    if (history) {
+      this.past = [...history.past]
+      this.future = [...history.future]
+    }
     this.now = {
       doc,
       target: { kind: 'page', id: doc.start },
       screen: doc.screens[0]?.id ?? '',
+      only: false,
       selection: [],
       scope: null,
       hidden: new Set(),
-      undoLabel: null,
-      redoLabel: null,
+      undoLabel: this.past.at(-1)?.label ?? null,
+      redoLabel: this.future.at(-1)?.label ?? null,
       revision: 0,
     }
   }
@@ -198,6 +259,11 @@ export class Editor {
     if (screen !== this.now.screen) this.update({ screen })
   }
 
+  /** Whether changes are meant for the shown screen class only. */
+  setOnly(only: boolean) {
+    if (only !== this.now.only) this.update({ only })
+  }
+
   setHidden(ids: readonly string[], on: boolean) {
     const set = new Set(this.now.hidden)
     for (const id of ids) {
@@ -215,7 +281,7 @@ export class Editor {
    */
   edit(label: string, change: (draft: Draft) => void, options: { merge?: string; select?: readonly string[]; open?: Target } = {}): boolean {
     this.cancelDrag()
-    const draft = new Draft(this.committed, this.now.target, this.now.screen)
+    const draft = new Draft(this.committed, this.now.target, this.now.screen, this.now.only)
     change(draft)
     return this.commit(label, draft, options)
   }
@@ -258,7 +324,7 @@ export class Editor {
 
   /** Shows what [change] would do without putting it on the history. Each call starts from the last finished state. */
   dragTo(change: (draft: Draft) => void) {
-    const draft = new Draft(this.committed, this.now.target, this.now.screen)
+    const draft = new Draft(this.committed, this.now.target, this.now.screen, this.now.only)
     change(draft)
     this.drag = draft
     this.update({ doc: draft.doc })
@@ -275,6 +341,22 @@ export class Editor {
     if (!this.drag) return
     this.drag = null
     this.update({ doc: this.committed })
+  }
+
+  /** The steps that can be undone, the oldest first, and those that can be done again, the next one first. */
+  get steps(): { past: readonly string[]; future: readonly string[] } {
+    return { past: this.past.map((e) => e.label), future: this.future.map((e) => e.label).reverse() }
+  }
+
+  /** The latest steps, to be stored with the project. */
+  get history(): History {
+    return { past: this.past.slice(-KEPT_HISTORY), future: this.future.slice(-KEPT_HISTORY) }
+  }
+
+  /** Goes to the state after the first [count] steps. */
+  goTo(count: number) {
+    while (this.past.length > count) this.undo()
+    while (this.past.length < count && this.future.length > 0) this.redo()
   }
 
   undo() {

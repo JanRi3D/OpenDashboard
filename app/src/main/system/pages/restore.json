@@ -1,0 +1,81 @@
+{
+  "id": "restore", "name": "Restore a backup",
+  "root": {
+    "type": "frame", "id": "restore.root",
+    "children": [
+      {
+        "type": "frame", "id": "restore.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "restore.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "restore.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "Restore a backup"
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "restore.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "frame", "id": "restore.grid", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "restore.made", "component": "row",
+                "props": {
+                  "title": "{{ launcher.backup.made }}", "icon": "assets/icons/backup.svg",
+                  "detail": "{{ launcher.backup.version }}", "kind": "plain"
+                }
+              },
+              {
+                "type": "use", "id": "restore.profiles", "component": "row",
+                "props": {
+                  "title": "Profiles", "icon": "assets/icons/person.svg", "detail": "{{ launcher.backup.profiles }}",
+                  "kind": "plain"
+                }
+              },
+              {
+                "type": "use", "id": "restore.themes", "component": "row",
+                "props": {
+                  "title": "Themes", "icon": "assets/icons/theme.svg", "detail": "{{ launcher.backup.themes }}",
+                  "kind": "plain"
+                }
+              }
+            ]
+          },
+          {
+            "type": "text", "id": "restore.warning", "style": "$type.body", "color": "$color.ink", "maxLines": 3,
+            "text": "The profiles on this device are replaced by those in the backup. That cannot be undone. Themes are added; none is removed."
+          },
+          {
+            "type": "frame", "id": "restore.buttons", "layout": { "type": "row", "gap": 16, "align": "center" },
+            "variants": { "tall": {"layout": {"type": "column", "gap": 16, "align": "start"}} },
+            "children": [
+              {
+                "type": "use", "id": "restore.yes", "component": "button",
+                "visibleWhen": "available(launcher.backup.made)",
+                "props": {
+                  "label": "Replace my profiles", "strong": true,
+                  "tap": { "do": "command", "key": "launcher.backup.restore" }
+                }
+              },
+              {
+                "type": "use", "id": "restore.no", "component": "button",
+                "props": { "label": "Not now", "tap": {"do": "nav.back"} }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

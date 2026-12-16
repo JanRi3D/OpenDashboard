@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 
 import { fitView } from './Stage.tsx'
 import { localNow, studio, useStudio } from './studio.ts'
 import { SYSTEM_TARGETS, type Frame } from '@opendashboard/studio-core'
+import { CATALOG } from './fields.tsx'
 
 const LONG_PRESS = 550
 const SLOP = 12
@@ -14,7 +15,7 @@ class TryOut {
   private scene: EngineScene | null = null
   private pages: string[] = []
   private readonly started = performance.now()
-  private pressed: { id: string | null; x: number; y: number; lastX: number; lastY: number; scrolling: boolean; timer: number } | null = null
+  private pressed: { id: string | null; x: number; y: number; lastX: number; lastY: number; scrolling: boolean; swiping: boolean; speed: number; at: number; timer: number } | null = null
   private loop = 0
   private playing = true
 
@@ -39,7 +40,7 @@ class TryOut {
     this.show(page, false)
   }
 
-  private show(page: string, backwards: boolean) {
+  private show(page: string, backwards: boolean, side = 0) {
     const { settings } = studio.getState()
     if (backwards) this.pages.pop()
     else if (page === this.frame.theme.start) this.pages = [page]
@@ -52,7 +53,8 @@ class TryOut {
     }
     this.scene = scene
     scene.update(Number.NaN)
-    scene.enterPage(backwards)
+    if (side !== 0) scene.enterFromSide(side)
+    else scene.enterPage(backwards)
     this.shown(page)
   }
 
@@ -93,7 +95,7 @@ class TryOut {
       if (this.pressed?.id) this.act(this.pressed.id, true)
       this.release()
     }, LONG_PRESS)
-    this.pressed = { id, x, y, lastX: x, lastY: y, scrolling: false, timer }
+    this.pressed = { id, x, y, lastX: x, lastY: y, scrolling: false, swiping: false, speed: 0, at: performance.now(), timer }
   }
 
   move(x: number, y: number) {
@@ -104,16 +106,39 @@ class TryOut {
       p.id = null
       clearTimeout(p.timer)
       this.scene.release()
+      const sideways = Math.abs(x - p.x) > Math.abs(y - p.y)
+      p.swiping = sideways && this.scene.canSwipe && !this.scene.scrolls(p.x, p.y, true)
     }
-    if (p.scrolling) this.scene.scrollBy(p.x, p.y, p.lastX - x, p.lastY - y)
+    if (p.swiping) {
+      // A short memory, so that stopping before letting go counts as stopping.
+      const now = performance.now()
+      const passed = Math.max(1, now - p.at)
+      p.speed += ((1000 * (x - p.lastX)) / passed - p.speed) * Math.min(1, passed / 40)
+      p.at = now
+      this.scene.dragPage(x - p.x)
+    } else if (p.scrolling) this.scene.scrollBy(p.x, p.y, p.lastX - x, p.lastY - y)
     p.lastX = x
     p.lastY = y
   }
 
   up() {
-    const id = this.pressed?.id
+    const p = this.pressed
+    if (p?.swiping) {
+      this.pressed = null
+      this.swiped(p.lastX - p.x, performance.now() - p.at > 100 ? 0 : p.speed)
+      return
+    }
     this.release()
-    if (id) this.act(id, false)
+    if (p?.id) this.act(p.id, false)
+  }
+
+  /** The pages of a pager lie side by side: back leads from each of them to where one came from. */
+  private swiped(by: number, speed: number) {
+    const page = this.scene?.endSwipe(by, speed)
+    if (!page) return
+    const at = this.pages.indexOf(page)
+    this.pages = at >= 0 ? this.pages.slice(0, at) : this.pages.slice(0, 1)
+    this.show(page, false, by < 0 ? 1 : -1)
   }
 
   scroll(x: number, y: number, dx: number, dy: number) {
@@ -122,6 +147,7 @@ class TryOut {
 
   release() {
     clearTimeout(this.pressed?.timer)
+    if (this.pressed?.swiping) this.scene?.endSwipe(0, 0)
     this.pressed = null
     this.scene?.release()
   }
@@ -157,6 +183,11 @@ class TryOut {
         case 'system.open': {
           const target = a.text('target') ?? 'menu'
           this.notice(`${SYSTEM_TARGETS.find((t) => t.id === target)?.label ?? target} would open`)
+          break
+        }
+        case 'command': {
+          const key = (a.text('key') ?? '').replace(/\.set$/, '')
+          this.notice(`The car would be asked: ${CATALOG.find((k) => k.key === key)?.label ?? key} → ${a.text('value') ?? ''}`)
           break
         }
         case 'media.playPause':

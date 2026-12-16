@@ -1,0 +1,225 @@
+{
+  "kind": "module", "name": "Speedometer", "category": "vehicle",
+  "description": "A round instrument with a needle and the distance driven.",
+  "size": { "min": [300, 300], "default": [500, 500], "resize": "proportional" },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 500, "height": 500 },
+    "children": [
+      {
+        "type": "shape", "id": "bezel", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.35, "color": "$color.chrome2" },
+            { "at": 0.6, "color": "$color.chrome3" },
+            { "at": 1, "color": "$color.chrome2" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "bezel2", "box": { "left": 9, "right": 9, "top": 9, "bottom": 9 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome2" },
+            { "at": 0.5, "color": "$color.chrome3" },
+            { "at": 1, "color": "$color.chrome" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "face", "box": { "left": 18, "right": 18, "top": 18, "bottom": 18 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "radial",
+          "stops": [
+            { "at": 0, "color": "$color.face" },
+            { "at": 0.7, "color": "$color.face" },
+            { "at": 1, "color": "$color.face2" }
+          ]
+        }
+      },
+      {
+        "type": "frame", "id": "kmh", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "visibleWhen": "unit(vehicle.speed) != 'mph'",
+        "children": [
+          {
+            "type": "shape", "id": "kmh.minor", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+            "shape": "path", "pathSize": [500, 500],
+            "path": "M72.52 383.36L83.72 374.95M61.42 367.14L73.31 359.75M51.79 349.99L64.29 343.68M37.27 313.48L50.68 309.48M32.49 294.41L46.2 291.61M29.41 274.98L43.32 273.41M28.46 235.7L42.43 236.61M30.6 216.15L44.43 218.29M34.45 196.87L48.04 200.22M47.19 159.7L59.98 165.4M55.98 142.11L68.21 148.92M66.29 125.37L77.87 133.23M91.14 94.93L101.16 104.71M105.48 81.48L114.6 92.11M120.96 69.35L129.1 80.75M154.83 49.43L160.83 62.08M172.95 41.8L177.81 54.93M191.68 35.8L195.36 49.31M230.35 28.87L231.59 42.82M250 28L250 42M269.65 28.87L268.41 42.82M308.32 35.8L304.64 49.31M327.05 41.8L322.19 54.93M345.17 49.43L339.17 62.08M379.04 69.35L370.9 80.75M394.52 81.48L385.4 92.11M408.86 94.93L398.84 104.71M433.71 125.37L422.13 133.23M444.02 142.11L431.79 148.92M452.81 159.7L440.02 165.4M465.55 196.87L451.96 200.22M469.4 216.15L455.57 218.29M471.54 235.7L457.57 236.61M470.59 274.98L456.68 273.41M467.51 294.41L453.8 291.61M462.73 313.48L449.32 309.48M448.21 349.99L435.71 343.68M438.58 367.14L426.69 359.75M427.48 383.36L416.28 374.95",
+            "stroke": { "color": "$color.dim", "width": "$stroke.tick" }
+          },
+          {
+            "type": "shape", "id": "kmh.major", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+            "shape": "path", "pathSize": [500, 500],
+            "path": "M85.02 398.55L102.86 382.49M43.72 332.06L66.02 323.19M28.06 255.36L52.06 254.78M40 178.01L62.7 185.79M78.04 109.6L96.63 124.78M137.45 58.64L149.62 79.33M210.86 31.48L215.09 55.1M289.14 31.48L284.91 55.1M362.55 58.64L350.38 79.33M421.96 109.6L403.37 124.78M460 178.01L437.3 185.79M471.94 255.36L447.94 254.78M456.28 332.06L433.98 323.19M414.98 398.55L397.14 382.49",
+            "stroke": { "color": "$color.ink", "width": "$stroke.mark" }
+          },
+          {
+            "type": "text", "id": "kmh.0", "box": { "centerX": -122.6, "centerY": 110.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "0"
+          },
+          {
+            "type": "text", "id": "kmh.1", "box": { "centerX": -153.3, "centerY": 61 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "20"
+          },
+          {
+            "type": "text", "id": "kmh.2", "box": { "centerX": -165, "centerY": 4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "40"
+          },
+          {
+            "type": "text", "id": "kmh.3", "box": { "centerX": -156.1, "centerY": -53.5 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "60"
+          },
+          {
+            "type": "text", "id": "kmh.4", "box": { "centerX": -127.8, "centerY": -104.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "80"
+          },
+          {
+            "type": "text", "id": "kmh.5", "box": { "centerX": -83.6, "centerY": -142.2 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "100"
+          },
+          {
+            "type": "text", "id": "kmh.6", "box": { "centerX": -29.1, "centerY": -162.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "120"
+          },
+          {
+            "type": "text", "id": "kmh.7", "box": { "centerX": 29.1, "centerY": -162.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "140"
+          },
+          {
+            "type": "text", "id": "kmh.8", "box": { "centerX": 83.6, "centerY": -142.2 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "160"
+          },
+          {
+            "type": "text", "id": "kmh.9", "box": { "centerX": 127.8, "centerY": -104.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "180"
+          },
+          {
+            "type": "text", "id": "kmh.10", "box": { "centerX": 156.1, "centerY": -53.5 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "200"
+          },
+          {
+            "type": "text", "id": "kmh.11", "box": { "centerX": 165, "centerY": 4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "220"
+          },
+          {
+            "type": "text", "id": "kmh.12", "box": { "centerX": 153.3, "centerY": 61 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "240"
+          },
+          {
+            "type": "text", "id": "kmh.13", "box": { "centerX": 122.6, "centerY": 110.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "260"
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "mph", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+        "visibleWhen": "unit(vehicle.speed) == 'mph'",
+        "children": [
+          {
+            "type": "shape", "id": "mph.minor", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+            "shape": "path", "pathSize": [500, 500],
+            "path": "M65.41 373.34L77.05 365.56M49.63 345.57L62.26 339.55M37.99 315.83L51.36 311.68M28.02 252.91L42.02 252.72M29.9 221.02L43.78 222.85M36.33 189.74L49.81 193.54M62.25 131.54L74.09 139.01M81.19 105.82L91.84 114.91M103.63 83.09L112.86 93.62M157.06 48.39L162.92 61.11M186.95 37.14L190.92 50.57M218.14 30.3L220.15 44.15M281.86 30.3L279.85 44.15M313.05 37.14L309.08 50.57M342.94 48.39L337.08 61.11M396.37 83.09L387.14 93.62M418.81 105.82L408.16 114.91M437.75 131.54L425.91 139.01M463.67 189.74L450.19 193.54M470.1 221.02L456.22 222.85M471.98 252.91L457.98 252.72M462.01 315.83L448.64 311.68M450.37 345.57L437.74 339.55M434.59 373.34L422.95 365.56",
+            "stroke": { "color": "$color.dim", "width": "$stroke.tick" }
+          },
+          {
+            "type": "shape", "id": "mph.major", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+            "shape": "path", "pathSize": [500, 500],
+            "path": "M85.02 398.55L102.86 382.49M30.73 284.73L54.44 280.97M47.19 159.7L69.12 169.47M129.09 63.82L142.16 83.94M250 28L250 52M370.91 63.82L357.84 83.94M452.81 159.7L430.88 169.47M469.27 284.73L445.56 280.97M414.98 398.55L397.14 382.49",
+            "stroke": { "color": "$color.ink", "width": "$stroke.mark" }
+          },
+          {
+            "type": "text", "id": "mph.0", "box": { "centerX": -122.6, "centerY": 110.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "0"
+          },
+          {
+            "type": "text", "id": "mph.1", "box": { "centerX": -163, "centerY": 25.8 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "20"
+          },
+          {
+            "type": "text", "id": "mph.2", "box": { "centerX": -150.7, "centerY": -67.1 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "40"
+          },
+          {
+            "type": "text", "id": "mph.3", "box": { "centerX": -89.9, "centerY": -138.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "60"
+          },
+          {
+            "type": "text", "id": "mph.4", "box": { "centerX": 0, "centerY": -165 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "80"
+          },
+          {
+            "type": "text", "id": "mph.5", "box": { "centerX": 89.9, "centerY": -138.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "100"
+          },
+          {
+            "type": "text", "id": "mph.6", "box": { "centerX": 150.7, "centerY": -67.1 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "120"
+          },
+          {
+            "type": "text", "id": "mph.7", "box": { "centerX": 163, "centerY": 25.8 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "140"
+          },
+          {
+            "type": "text", "id": "mph.8", "box": { "centerX": 122.6, "centerY": 110.4 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "160"
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "unit", "box": { "centerX": 0, "centerY": -72 }, "style": "$type.small",
+        "color": "$color.dim", "text": "{{ unit(vehicle.speed) }}", "fallback": ""
+      },
+      {
+        "type": "frame", "id": "drums", "box": { "centerX": 0, "centerY": 104, "height": 48, "minWidth": 132 },
+        "fill": "$color.face2", "stroke": { "color": "$color.line", "width": 2 }, "padding": [0, 14], "radius": 4,
+        "visibleWhen": "available(vehicle.odometer)",
+        "children": [
+          {
+            "type": "text", "id": "distance", "box": { "centerX": 0, "centerY": 0 }, "style": "$type.numeral",
+            "color": "$color.ink", "text": "{{ format(vehicle.odometer, 'distance') }}"
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "drums.unit", "box": { "centerX": 0, "centerY": 146 }, "style": "$type.small",
+        "color": "$color.dim", "text": "{{ unit(vehicle.odometer) }}", "fallback": "",
+        "visibleWhen": "available(vehicle.odometer)"
+      },
+      {
+        "type": "shape", "id": "needle", "box": { "left": 243, "top": 54, "width": 14, "height": 240 }, "shape": "path",
+        "pathSize": [14, 240], "path": "M7 0L9.5 190L12 240L2 240L4.5 190Z", "fill": "$color.needle",
+        "rotate": "{{ mapRange(vehicle.speed ?? 0, 0, unit(vehicle.speed) == 'mph' ? 71.526 : 72.222, -132, 132) }}",
+        "pivot": [0.5, 0.8167], "transitions": { "rotate": "$motion.needle" }
+      },
+      {
+        "type": "shape", "id": "hub", "box": { "centerX": 0, "centerY": 0, "width": 62, "height": 62 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.2, 0], "to": [0.8, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.5, "color": "$color.chrome2" },
+            { "at": 1, "color": "$color.chrome3" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "cap", "box": { "centerX": 0, "centerY": 0, "width": 50, "height": 50 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "radial", "stops": [{ "at": 0, "color": "$color.face" }, { "at": 1, "color": "$color.face2" }]
+        }
+      },
+      {
+        "type": "shape", "id": "glass", "box": { "left": 88, "right": 88, "top": 30, "height": 180 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [{ "at": 0, "color": "$color.glass" }, { "at": 1, "color": "#FFFFFF00" }]
+        }
+      }
+    ]
+  }
+}

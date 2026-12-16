@@ -1,0 +1,75 @@
+{
+  "kind": "module", "name": "Music", "category": "media", "description": "Cover, title and three chrome buttons.",
+  "size": { "min": [520, 128], "default": [720, 128], "resize": "horizontal" },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "row", "gap": 20, "align": "center" },
+    "children": [
+      {
+        "type": "frame", "id": "cover", "box": { "width": 128, "height": 128 },
+        "children": [
+          {
+            "type": "shape", "id": "cover.rim", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 },
+            "shape": "rect", "radius": 8,
+            "fill": {
+              "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+              "stops": [
+                { "at": 0, "color": "$color.chrome" },
+                { "at": 0.4, "color": "$color.chrome2" },
+                { "at": 1, "color": "$color.chrome3" }
+              ]
+            }
+          },
+          {
+            "type": "shape", "id": "cover.back", "box": { "left": 5, "right": 5, "top": 5, "bottom": 5 },
+            "shape": "rect", "radius": 5, "fill": "$color.face2"
+          },
+          {
+            "type": "icon", "id": "cover.note", "box": { "centerX": 0, "centerY": 0 }, "icon": "assets/icons/music.svg",
+            "size": 46, "color": "$color.dim"
+          },
+          {
+            "type": "image", "id": "cover.art", "box": { "left": 5, "right": 5, "top": 5, "bottom": 5 },
+            "src": "{{ media.albumArt }}", "fit": "cover", "radius": 5
+          }
+        ],
+        "on": { "tap": [{ "do": "nav.open", "page": "media" }] }
+      },
+      {
+        "type": "frame", "id": "names", "box": { "grow": 1 },
+        "layout": { "type": "column", "gap": 4, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "title", "style": "$type.body", "color": "$color.ink",
+            "text": "{{ media.title ?? ((media.state ?? 'stopped') == 'playing' ? 'Music is playing' : 'Nothing is playing') }}",
+            "maxLines": 2
+          },
+          {
+            "type": "text", "id": "artist", "style": "$type.small", "color": "$color.dim",
+            "text": "{{ media.artist ?? (status(media.title) == 'denied' ? 'Allow access in the settings to see the title' : '') }}",
+            "fallback": "", "maxLines": 2
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "controls", "layout": { "type": "row", "gap": 10, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "previous", "component": "knob",
+            "props": { "icon": "assets/icons/previous.svg", "size": 84, "tap": { "do": "media.previous" } }
+          },
+          {
+            "type": "use", "id": "play", "component": "knob",
+            "props": {
+              "icon": "{{ (media.state ?? 'stopped') == 'playing' ? 'assets/icons/pause.svg' : 'assets/icons/play.svg' }}",
+              "size": 100, "tap": { "do": "media.playPause" }, "lit": "(media.state ?? 'stopped') == 'playing'"
+            }
+          },
+          {
+            "type": "use", "id": "next", "component": "knob",
+            "props": { "icon": "assets/icons/next.svg", "size": 84, "tap": { "do": "media.next" } }
+          }
+        ]
+      }
+    ]
+  }
+}

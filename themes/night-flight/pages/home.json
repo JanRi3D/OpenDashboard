@@ -1,0 +1,73 @@
+{
+  "id": "home", "name": "Home",
+  "root": {
+    "type": "frame", "id": "home.root", "padding": [0, "$space.page"],
+    "variants": { "wide": { "padding": [0, 36] }, "tall": { "padding": [0, 36] } },
+    "children": [
+      {
+        "type": "slot", "id": "home.centre", "name": "Centre",
+        "box": { "centerX": -20, "centerY": 0, "width": 560, "height": 560 },
+        "variants": {
+          "wide": { "box": { "left": 0, "centerY": 0, "width": 560, "height": 560 } },
+          "tall": { "box": { "centerX": 0, "top": 64, "width": 560, "height": 560 } }
+        },
+        "default": { "type": "use", "id": "home.orbit", "component": "orbit" }
+      },
+      {
+        "type": "slot", "id": "home.topLeft", "name": "Top left",
+        "box": { "left": 0, "top": 40, "width": "hug", "height": "hug" },
+        "variants": {
+          "wide": { "box": { "left": 620, "top": 92, "width": "hug", "height": "hug" } },
+          "tall": { "box": { "left": 0, "top": 664, "width": "hug", "height": "hug" } }
+        },
+        "default": {
+          "type": "use", "id": "home.weather", "component": "weather", "visibleWhen": "available(weather.temperature)",
+          "variants": {
+            "wide": { "visibleWhen": "available(weather.temperature) && !available(vehicle.speed)" },
+            "tall": { "visibleWhen": "available(weather.temperature) && !available(vehicle.speed)" }
+          }
+        }
+      },
+      {
+        "type": "slot", "id": "home.bottomLeft", "name": "Bottom left",
+        "box": { "left": 0, "bottom": 40, "width": "hug", "height": "hug" },
+        "variants": {
+          "wide": { "box": { "left": 620, "bottom": 212, "width": 480, "height": "hug" } },
+          "tall": { "box": { "left": 0, "bottom": 24, "width": "hug", "height": "hug" } }
+        },
+        "default": { "type": "use", "id": "home.pads", "component": "pads" }
+      },
+      {
+        "type": "use", "id": "home.status", "box": { "right": 0, "top": 36, "width": "hug", "height": 40 },
+        "component": "status",
+        "variants": { "tall": { "box": { "centerX": 0, "top": 24, "width": "hug", "height": 40 } } }
+      },
+      {
+        "type": "slot", "id": "home.topRight", "name": "Top right",
+        "box": { "right": 0, "top": 108, "width": 420, "height": "hug" },
+        "variants": {
+          "wide": { "box": { "left": 620, "top": 84, "width": 480, "height": "hug" } },
+          "tall": { "box": { "left": 0, "right": 0, "top": 642, "height": "hug" } }
+        },
+        "default": { "type": "use", "id": "home.systems", "component": "systems" }
+      },
+      {
+        "type": "slot", "id": "home.bottomRight", "name": "Bottom right",
+        "box": { "right": 0, "bottom": 40, "width": 540, "height": "hug" },
+        "variants": {
+          "wide": { "box": { "left": 620, "bottom": 28, "width": 480, "height": "hug" } },
+          "tall": { "box": { "left": 0, "right": 0, "bottom": 184, "height": "hug" } }
+        },
+        "default": { "type": "use", "id": "home.player", "component": "player" }
+      },
+      {
+        "type": "use", "id": "home.warning", "box": { "centerX": -20, "bottom": 8, "width": "hug" },
+        "component": "warning", "visibleWhen": "count(vehicle.warnings) > 0",
+        "variants": {
+          "wide": { "box": { "left": 0, "bottom": 8, "width": "hug" } },
+          "tall": { "box": { "centerX": 0, "top": 560, "width": "hug" } }
+        }
+      }
+    ]
+  }
+}

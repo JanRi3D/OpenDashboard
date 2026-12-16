@@ -1,7 +1,7 @@
 {
   "kind": "module", "name": "Music player", "category": "media",
   "description": "Cover, title and controls of whatever is playing.",
-  "size": { "min": [420, 160], "default": [800, 168] },
+  "size": { "min": [420, 176], "default": [800, 176] },
   "root": {
     "type": "frame", "id": "root", "layout": { "type": "row", "gap": 28, "align": "center" },
     "children": [
@@ -38,22 +38,22 @@
           },
           {
             "type": "frame", "id": "controls", "layout": { "type": "row", "gap": 16, "align": "center" },
-            "box": { "width": "hug", "height": 64 },
+            "box": { "width": "hug", "height": 76 },
             "children": [
               {
                 "type": "use", "id": "previous", "component": "button",
-                "props": { "icon": "assets/icons/previous.svg", "size": 60, "tap": {"do": "media.previous"} }
+                "props": { "icon": "assets/icons/previous.svg", "size": 76, "tap": {"do": "media.previous"} }
               },
               {
                 "type": "use", "id": "play", "component": "button",
                 "props": {
                   "icon": "{{ (media.state ?? 'stopped') == 'playing' ? 'assets/icons/pause.svg' : 'assets/icons/play.svg' }}",
-                  "size": 60, "filled": true, "tap": { "do": "media.playPause" }
+                  "size": 76, "filled": true, "tap": { "do": "media.playPause" }
                 }
               },
               {
                 "type": "use", "id": "next", "component": "button",
-                "props": { "icon": "assets/icons/next.svg", "size": 60, "tap": {"do": "media.next"} }
+                "props": { "icon": "assets/icons/next.svg", "size": 76, "tap": {"do": "media.next"} }
               }
             ]
           }

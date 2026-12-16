@@ -73,7 +73,8 @@ Every value has a **status**. In order from best to worst: `ok`, `stale`, `loadi
 | `upper(text)`, `lower(text)` | The text in capital or small letters (section 7) |
 | `available(name)` | `true` if the name has a value right now |
 | `status(name)` | The status of the name as text, for example `'stale'` |
-| `unit(name)` | The unit the user reads this value in: `km/h` or `mph`, `km` or `mi`, `°C` or `°F`, `%`, `rpm`. Empty for values without a unit |
+| `unit(name)` | The unit the user reads this value in: `km/h` or `mph`, `km` or `mi`, `°C` or `°F`, `%`, `rpm`, `bar` or `psi`. Empty for values without a unit |
+| `hour(time)`, `minute(time)` | The whole hour from 0 to 23 and the whole minute from 0 to 59, for the hands of a clock: `rotate` of `{{ hour(system.time) * 30 + minute(system.time) / 2 }}` |
 | `count(list)` | The number of items |
 | `first(list)` | The first item. An empty list gives "no value" with the status `unavailable` |
 | `contains(text, part)` | `true` if `part` occurs in `text`, without regard to capitals (section 7). An empty `part` is contained in everything |
@@ -83,7 +84,7 @@ Every value has a **status**. In order from best to worst: `ok`, `stale`, `loadi
 
 ## 6. Format styles
 
-Data arrives in fixed units, whatever the user prefers to read: speed in metres per second, distance in metres, temperature in degrees Celsius, shares as a fraction from 0 to 1, durations in seconds. A time is local wall-clock time in milliseconds since 1 January 1970, 00:00; the launcher applies the time zone before the engine sees it. The style converts to the user's units. A theme therefore never contains "km/h" or a conversion factor.
+Data arrives in fixed units, whatever the user prefers to read: speed in metres per second, distance in metres, temperature in degrees Celsius, shares as a fraction from 0 to 1, pressures in kilopascals, durations in seconds. A time is local wall-clock time in milliseconds since 1 January 1970, 00:00; the launcher applies the time zone before the engine sees it. The style converts to the user's units. A theme therefore never contains "km/h" or a conversion factor.
 
 | Style | Takes | Writes | Example |
 |---|---|---|---|
@@ -96,7 +97,9 @@ Data arrives in fixed units, whatever the user prefers to read: speed in metres 
 | `speed` | number | Whole kilometres or miles per hour | 27.78 gives `100` or `62` |
 | `distance` | number | Whole kilometres or miles | 420000 gives `420` or `261` |
 | `temperature` | number | Whole degrees Celsius or Fahrenheit | 21.4 gives `21` or `71` |
+| `temperature-fine` | number | Degrees Celsius with one decimal, or whole degrees Fahrenheit: for a temperature somebody sets | 21.5 gives `21.5` or `71` |
 | `percent` | number | Whole percent, without the sign | 0.42 gives `42` |
+| `pressure` | number | Bar with one decimal, or whole psi where distances are in miles | 240 gives `2.4` or `35` |
 | `duration` | number | `m:ss`, from one hour on `h:mm:ss`. Negative values and 100 hours or more are an error | 225 gives `3:45` |
 | `0`, `0.0`, `0.00`, `0.000` | number | The number with that many decimals | `0.0` of 3.14159 gives `3.1` |
 

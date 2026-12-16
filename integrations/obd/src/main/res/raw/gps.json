@@ -1,0 +1,9 @@
+{
+  "interface": 1,
+  "id": "gps",
+  "keys": [
+    "vehicle.speed",
+    { "key": "ext.gps.altitude", "label": { "en": "Altitude in metres", "de": "Höhe in Metern" }, "min": -500, "max": 12000 },
+    { "key": "ext.gps.direction", "label": { "en": "Direction in degrees", "de": "Fahrtrichtung in Grad" }, "min": 0, "max": 360 }
+  ]
+}

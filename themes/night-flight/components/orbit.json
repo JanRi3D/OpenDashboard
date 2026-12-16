@@ -1,0 +1,12 @@
+{
+  "kind": "module", "name": "Ring: speed or time", "category": "time",
+  "description": "The speed while the car tells it, otherwise the time.",
+  "size": { "min": [300, 300], "default": [560, 560], "resize": "proportional" },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 560, "height": 560 },
+    "children": [
+      { "type": "use", "id": "speed", "component": "orbit-speed", "visibleWhen": "available(vehicle.speed)" },
+      { "type": "use", "id": "clock", "component": "orbit-clock", "visibleWhen": "!available(vehicle.speed)" }
+    ]
+  }
+}

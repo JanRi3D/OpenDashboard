@@ -11,6 +11,8 @@ The agreed design is the [blueprint](../docs/blueprint/02-theme-format.md). This
 | [format/layout.md](format/layout.md) | Screen classes and how every node gets its box |
 | [format/display-list.md](format/display-list.md) | What the engine hands to a painter |
 | [format/expressions.md](format/expressions.md) | Bindings and conditions: values, operators, functions, format styles |
+| [format/data-keys.md](format/data-keys.md) | The values of a car: names, units, ranges |
+| [format/providers.md](format/providers.md) | Car data apps: description, connection, what each side can rely on |
 | [format/text.md](format/text.md) | Fonts, widths, pair kerning, line breaking, cutting with an ellipsis |
 | `fixtures/` | Files the engine's tests read, the same files on every platform |
 | `fixtures/fonts/` | Test fonts and the kerning values the engine must find. Outfit is licensed under the SIL Open Font License (`OFL-Outfit.txt`). The `ODTest-*.ttf` files are derived from it by [tools/fixtures/make_font_fixtures.py](../tools/fixtures/make_font_fixtures.py) under other names, as that licence requires |

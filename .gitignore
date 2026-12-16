@@ -18,8 +18,10 @@ local.properties
 .kotlin/
 node_modules/
 
-# Output of the tools
+# Output of the tools, and of the car data library and apps
 tools/**/build/
+provider-sdk/build/
+integrations/**/build/
 
 # Spike build output
 spikes/**/build/
@@ -34,3 +36,7 @@ spikes/**/results/text/*/*.png
 # Studio build output, and the theme packages its build makes from themes/
 studio/**/dist/
 studio/apps/studio/public/templates/
+
+# Signing: written by the release workflow, or yours
+keystore.properties
+*.jks

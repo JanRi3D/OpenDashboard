@@ -1,0 +1,79 @@
+{
+  "name": "Rail",
+  "root": {
+    "type": "frame", "id": "root",
+    "children": [
+      {
+        "type": "shape", "id": "edge", "box": { "right": 0, "top": 0, "bottom": 0, "width": 1 }, "shape": "rect",
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [
+            { "at": 0, "color": "#00000000" },
+            { "at": 0.5, "color": "$color.line" },
+            { "at": 1, "color": "#00000000" }
+          ]
+        },
+        "variants": { "tall": { "box": { "left": 0, "right": 0, "top": 0, "height": 1 }, "fill": "$color.line" } }
+      },
+      {
+        "type": "frame", "id": "pages", "box": { "centerX": 0, "top": 24 },
+        "layout": { "type": "column", "gap": 6, "align": "center" },
+        "variants": {
+          "tall": { "box": { "left": 20, "centerY": 0 }, "layout": { "type": "row", "gap": 6, "align": "center" } }
+        },
+        "children": [
+          {
+            "type": "use", "id": "home", "component": "rail-button",
+            "props": {
+              "icon": "assets/icons/home.svg", "label": "Home", "active": "nav.page == 'home'",
+              "tap": { "do": "nav.home" }
+            }
+          },
+          {
+            "type": "use", "id": "music", "component": "rail-button",
+            "props": {
+              "icon": "assets/icons/music.svg", "label": "Music", "active": "nav.page == 'media'",
+              "tap": { "do": "nav.open", "page": "media" }
+            }
+          },
+          {
+            "type": "use", "id": "car", "component": "rail-button",
+            "visibleWhen": "available(vehicle.speed) || available(vehicle.fuel.level) || available(vehicle.battery.level) || nav.page == 'vehicle'",
+            "props": {
+              "icon": "assets/icons/car.svg", "label": "Vehicle", "active": "nav.page == 'vehicle'",
+              "tap": { "do": "nav.open", "page": "vehicle" }
+            }
+          },
+          {
+            "type": "use", "id": "climate", "component": "rail-button",
+            "visibleWhen": "available(vehicle.climate.temperature.driver) || available(vehicle.climate.fan) || nav.page == 'climate'",
+            "props": {
+              "icon": "assets/icons/climate.svg", "label": "Climate", "active": "nav.page == 'climate'",
+              "tap": { "do": "nav.open", "page": "climate" }
+            }
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "tools", "box": { "centerX": 0, "bottom": 24 },
+        "layout": { "type": "column", "gap": 6, "align": "center" },
+        "variants": {
+          "tall": { "box": { "right": 20, "centerY": 0 }, "layout": { "type": "row", "gap": 6, "align": "center" } }
+        },
+        "children": [
+          {
+            "type": "use", "id": "all", "component": "rail-button",
+            "props": { "icon": "assets/icons/apps.svg", "label": "Apps", "tap": { "do": "apps.openDrawer" } }
+          },
+          {
+            "type": "use", "id": "settings", "component": "rail-button",
+            "props": {
+              "icon": "assets/icons/settings.svg", "label": "Settings",
+              "tap": { "do": "system.open", "target": "menu" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

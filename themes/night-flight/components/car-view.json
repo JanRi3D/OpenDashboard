@@ -1,0 +1,118 @@
+{
+  "kind": "module", "name": "Car from above", "category": "vehicle",
+  "description": "Tyre pressures and open doors around a drawing of the car.",
+  "size": { "min": [360, 420], "default": [440, 520] },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 440, "height": 520 },
+    "children": [
+      {
+        "type": "shape", "id": "car.body", "box": { "centerX": 0, "top": 10, "width": 158, "height": 500 },
+        "shape": "path",
+        "path": "M79 2C112 2 134 12 146 32C154 48 158 76 158 108L158 396C158 440 152 470 138 484C122 496 98 500 79 500C60 500 36 496 20 484C6 470 0 440 0 396L0 108C0 76 4 48 12 32C24 12 46 2 79 2Z",
+        "pathSize": [158, 502], "fill": "$color.surface", "stroke": { "color": "$color.dim", "width": "$stroke.thin" }
+      },
+      {
+        "type": "shape", "id": "car.glass", "box": { "centerX": 0, "top": 130, "width": 126, "height": 290 },
+        "shape": "path", "pathSize": [126, 290],
+        "path": "M4 40C30 20 96 20 122 40L110 84C84 74 42 74 16 84ZM10 250C40 264 86 264 116 250L106 212C82 220 44 220 20 212Z",
+        "stroke": { "color": "$color.line", "width": "$stroke.thin" }
+      },
+      {
+        "type": "shape", "id": "car.hood", "box": { "centerX": 0, "top": 0, "width": 120, "height": 6 },
+        "shape": "rect", "fill": "$color.warn", "visibleWhen": "vehicle.hood ?? false"
+      },
+      {
+        "type": "shape", "id": "car.trunk", "box": { "centerX": 0, "bottom": 0, "width": 120, "height": 6 },
+        "shape": "rect", "fill": "$color.warn", "visibleWhen": "vehicle.trunk ?? false"
+      },
+      {
+        "type": "shape", "id": "car.door.fl", "box": { "left": 96, "top": 220, "width": 46, "height": 22 },
+        "shape": "path", "path": "M46 0L0 22", "pathSize": [46, 22],
+        "stroke": { "color": "$color.warn", "width": 5, "cap": "round" },
+        "visibleWhen": "vehicle.doors.frontLeft ?? false"
+      },
+      {
+        "type": "shape", "id": "car.door.fr", "box": { "right": 96, "top": 220, "width": 46, "height": 22 },
+        "shape": "path", "path": "M0 0L46 22", "pathSize": [46, 22],
+        "stroke": { "color": "$color.warn", "width": 5, "cap": "round" },
+        "visibleWhen": "vehicle.doors.frontRight ?? false"
+      },
+      {
+        "type": "shape", "id": "car.door.rl", "box": { "left": 96, "top": 310, "width": 46, "height": 22 },
+        "shape": "path", "path": "M46 0L0 22", "pathSize": [46, 22],
+        "stroke": { "color": "$color.warn", "width": 5, "cap": "round" },
+        "visibleWhen": "vehicle.doors.rearLeft ?? false"
+      },
+      {
+        "type": "shape", "id": "car.door.rr", "box": { "right": 96, "top": 310, "width": 46, "height": 22 },
+        "shape": "path", "path": "M0 0L46 22", "pathSize": [46, 22],
+        "stroke": { "color": "$color.warn", "width": 5, "cap": "round" },
+        "visibleWhen": "vehicle.doors.rearRight ?? false"
+      },
+      {
+        "type": "frame", "id": "car.tyre.fl", "box": { "left": 0, "top": 64, "width": 104 },
+        "layout": { "type": "column", "gap": 0, "align": "stretch" },
+        "visibleWhen": "available(vehicle.tyres.frontLeft)",
+        "children": [
+          {
+            "type": "text", "id": "car.tyre.fl.value", "style": "$type.value", "color": "$color.ink",
+            "text": "{{ format(vehicle.tyres.frontLeft, 'pressure') }}", "align": "center",
+            "rules": [{ "if": "vehicle.tyres.frontLeft < 190", "set": { "color": "$color.warn" } }]
+          },
+          {
+            "type": "text", "id": "car.tyre.fl.unit", "style": "$type.body", "color": "$color.dim",
+            "text": "{{ unit(vehicle.tyres.frontLeft) }}", "align": "center"
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "car.tyre.fr", "box": { "right": 0, "top": 64, "width": 104 },
+        "layout": { "type": "column", "gap": 0, "align": "stretch" },
+        "visibleWhen": "available(vehicle.tyres.frontRight)",
+        "children": [
+          {
+            "type": "text", "id": "car.tyre.fr.value", "style": "$type.value", "color": "$color.ink",
+            "text": "{{ format(vehicle.tyres.frontRight, 'pressure') }}", "align": "center",
+            "rules": [{ "if": "vehicle.tyres.frontRight < 190", "set": { "color": "$color.warn" } }]
+          },
+          {
+            "type": "text", "id": "car.tyre.fr.unit", "style": "$type.body", "color": "$color.dim",
+            "text": "{{ unit(vehicle.tyres.frontRight) }}", "align": "center"
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "car.tyre.rl", "box": { "left": 0, "bottom": 64, "width": 104 },
+        "layout": { "type": "column", "gap": 0, "align": "stretch" },
+        "visibleWhen": "available(vehicle.tyres.rearLeft)",
+        "children": [
+          {
+            "type": "text", "id": "car.tyre.rl.value", "style": "$type.value", "color": "$color.ink",
+            "text": "{{ format(vehicle.tyres.rearLeft, 'pressure') }}", "align": "center",
+            "rules": [{ "if": "vehicle.tyres.rearLeft < 190", "set": { "color": "$color.warn" } }]
+          },
+          {
+            "type": "text", "id": "car.tyre.rl.unit", "style": "$type.body", "color": "$color.dim",
+            "text": "{{ unit(vehicle.tyres.rearLeft) }}", "align": "center"
+          }
+        ]
+      },
+      {
+        "type": "frame", "id": "car.tyre.rr", "box": { "right": 0, "bottom": 64, "width": 104 },
+        "layout": { "type": "column", "gap": 0, "align": "stretch" },
+        "visibleWhen": "available(vehicle.tyres.rearRight)",
+        "children": [
+          {
+            "type": "text", "id": "car.tyre.rr.value", "style": "$type.value", "color": "$color.ink",
+            "text": "{{ format(vehicle.tyres.rearRight, 'pressure') }}", "align": "center",
+            "rules": [{ "if": "vehicle.tyres.rearRight < 190", "set": { "color": "$color.warn" } }]
+          },
+          {
+            "type": "text", "id": "car.tyre.rr.unit", "style": "$type.body", "color": "$color.dim",
+            "text": "{{ unit(vehicle.tyres.rearRight) }}", "align": "center"
+          }
+        ]
+      }
+    ]
+  }
+}

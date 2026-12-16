@@ -33,6 +33,14 @@
               "icon": "assets/icons/car.svg", "label": "Vehicle", "active": "nav.page == 'vehicle'",
               "tap": { "do": "nav.open", "page": "vehicle" }
             }
+          },
+          {
+            "type": "use", "id": "climate", "component": "dock-button",
+            "visibleWhen": "available(vehicle.climate.temperature.driver) || available(vehicle.climate.fan) || nav.page == 'climate'",
+            "props": {
+              "icon": "assets/icons/climate.svg", "label": "Climate", "active": "nav.page == 'climate'",
+              "tap": { "do": "nav.open", "page": "climate" }
+            }
           }
         ]
       },

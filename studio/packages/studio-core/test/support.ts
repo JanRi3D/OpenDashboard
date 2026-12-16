@@ -24,6 +24,7 @@ export const SETTINGS: PreviewSettings = {
   night: true,
   choices: [],
   scenario: 'city',
+  values: {},
   language: 'en',
   clock24: true,
   miles: false,

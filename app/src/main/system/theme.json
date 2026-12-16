@@ -40,9 +40,17 @@
     { "id": "wide", "when": "aspect >= 1.2", "reference": [1280, 720] },
     { "id": "tall", "when": "aspect > 0", "reference": [720, 1280] }
   ],
-  "state": { "search": {"type": "text", "default": ""} }, "shell": "shell.json",
+  "state": {
+    "search": { "type": "text", "default": "" }, "name": { "type": "text", "default": "" },
+    "town": { "type": "text", "default": "" }, "sure": { "type": "boolean" },
+    "newName": { "type": "text", "default": "" }
+  },
+  "shell": "shell.json",
   "pages": [
     { "id": "menu", "src": "pages/menu.json" },
+    { "id": "car", "src": "pages/car.json" },
+    { "id": "source", "src": "pages/source.json" },
+    { "id": "allow", "src": "pages/allow.json" },
     { "id": "apps", "src": "pages/apps.json" },
     { "id": "app", "src": "pages/app.json" },
     { "id": "picker", "src": "pages/picker.json" },
@@ -55,7 +63,15 @@
     { "id": "import", "src": "pages/import.json" },
     { "id": "units", "src": "pages/units.json" },
     { "id": "demo", "src": "pages/demo.json" },
-    { "id": "diagnostics", "src": "pages/diagnostics.json" }
+    { "id": "diagnostics", "src": "pages/diagnostics.json" },
+    { "id": "folder", "src": "pages/folder.json" },
+    { "id": "contents", "src": "pages/contents.json" },
+    { "id": "shortcuts", "src": "pages/shortcuts.json" },
+    { "id": "profiles", "src": "pages/profiles.json" },
+    { "id": "profile", "src": "pages/profile.json" },
+    { "id": "backup", "src": "pages/backup.json" },
+    { "id": "restore", "src": "pages/restore.json" },
+    { "id": "weather", "src": "pages/weather.json" }
   ],
   "start": "menu"
 }

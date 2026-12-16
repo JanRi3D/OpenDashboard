@@ -42,11 +42,41 @@
         "layout": { "type": "column", "gap": 18, "align": "stretch" },
         "children": [
           {
-            "type": "use", "id": "picker.clear", "component": "row", "visibleWhen": "launcher.targetFilled",
-            "props": {
-              "title": "Leave empty", "icon": "assets/icons/close.svg", "kind": "plain",
-              "tap": { "do": "command", "key": "launcher.place.clear" }
-            }
+            "type": "frame", "id": "picker.more", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 2, "gap": "$space.gap"} },
+              "tall": { "layout": {"type": "grid", "columns": 1, "gap": "$space.gap"} }
+            },
+            "children": [
+              {
+                "type": "use", "id": "picker.clear", "component": "row", "visibleWhen": "launcher.targetFilled",
+                "props": {
+                  "title": "Leave empty", "icon": "assets/icons/close.svg", "kind": "plain",
+                  "tap": { "do": "command", "key": "launcher.place.clear" }
+                }
+              },
+              {
+                "type": "use", "id": "picker.folder", "component": "row", "visibleWhen": "!launcher.targetFolder",
+                "props": {
+                  "title": "New folder", "icon": "assets/icons/folder.svg", "detail": "Several apps in this place",
+                  "tap": { "do": "command", "key": "launcher.folder.new" }
+                }
+              },
+              {
+                "type": "use", "id": "picker.edit", "component": "row", "visibleWhen": "launcher.targetFolder",
+                "props": {
+                  "title": "Change this folder", "icon": "assets/icons/folder.svg",
+                  "tap": { "do": "command", "key": "launcher.folder.edit" }
+                }
+              },
+              {
+                "type": "use", "id": "picker.inside", "component": "row",
+                "props": {
+                  "title": "Something inside an app", "icon": "assets/icons/link.svg",
+                  "detail": "A route, a contact, a playlist", "tap": { "do": "command", "key": "launcher.shortcuts" }
+                }
+              }
+            ]
           },
           {
             "type": "repeat", "id": "picker.list", "source": "apps.all", "as": "app",

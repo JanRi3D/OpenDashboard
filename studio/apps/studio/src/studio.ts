@@ -6,10 +6,13 @@ import {
   ThemeDocument,
   chosenApps,
   copyNodes,
+  designChecks,
   exportPackage,
   importPackage,
   isObject,
+  isPack,
   locate,
+  modulePack,
   pasteNodes,
   readClipboard,
   withoutPersonal,
@@ -18,6 +21,7 @@ import {
   type Device,
   type EditorState,
   type Frame,
+  type History,
   type Json,
   type JsonObject,
   type Measured,
@@ -44,6 +48,18 @@ export interface KnownDevice extends Device {
   apps?: readonly App[]
 }
 
+/** A question or a form in front of everything else. */
+export type Dialog =
+  /** What has to be decided before the theme is written to a file. */
+  | { kind: 'errors' }
+  | { kind: 'apps' }
+  | { kind: 'saveModule' }
+  | { kind: 'newModule' }
+  | { kind: 'exportModules' }
+  | { kind: 'newPage' }
+  /** Which modules of another file to take over. */
+  | { kind: 'bring'; from: ThemeDocument; file: string }
+
 export interface StudioState {
   project: { id: string; name: string } | null
   projects: readonly ProjectInfo[]
@@ -53,15 +69,16 @@ export interface StudioState {
   settings: PreviewSettings
   device: string
   devices: readonly KnownDevice[]
-  mode: 'edit' | 'try'
+  mode: 'edit' | 'try' | 'compare'
   left: LeftTab
   view: View
   /** Goes up when fonts or images became available. */
   pictures: number
   saved: boolean
   problemsOpen: boolean
-  /** What has to be decided before the theme is written to a file. */
-  exportAsked: 'errors' | 'apps' | null
+  /** What would make the theme hard to use in a car. Found a while after the last change; null while looking. */
+  hints: readonly Problem[] | null
+  dialog: Dialog | null
   message: { text: string; error: boolean; id: number } | null
   busy: boolean
 }
@@ -95,6 +112,7 @@ export class Studio {
       night: true,
       choices: [],
       scenario: 'city',
+      values: {},
       language: 'en',
       clock24: true,
       miles: false,
@@ -108,13 +126,16 @@ export class Studio {
     pictures: 0,
     saved: true,
     problemsOpen: false,
-    exportAsked: null,
+    hints: null,
+    dialog: null,
     message: null,
     busy: true,
   }
   private readonly listeners = new Set<() => void>()
   private unsubscribe: (() => void) | null = null
   private checkTimer = 0
+  private looking = 0
+  private hintTimer = 0
   private saveTimer = 0
   private messageTimer = 0
   private savedRevision = 0
@@ -160,19 +181,19 @@ export class Studio {
 
   async openProject(id: string) {
     const p = await readProject(id)
-    if (p) this.show(p.id, ThemeDocument.fromFiles(p.files))
+    if (p) this.show(p.id, ThemeDocument.fromFiles(p.files), p.history)
   }
 
-  private show(id: string, doc: ThemeDocument) {
+  private show(id: string, doc: ThemeDocument, history: History | null = null) {
     this.unsubscribe?.()
-    const editor = new Editor(doc)
+    const editor = new Editor(doc, undefined, history)
     this.editor = editor
     this.savedRevision = 0
     this.painterFor = null
     const palette = this.state.settings.palette
     const known = isObject(doc.theme['palettes']) && palette !== null && palette in doc.theme['palettes']
     localStorage.setItem(LAST_PROJECT, id)
-    this.state = { ...this.state, project: { id, name: doc.name }, mode: 'edit', view: { zoom: 0, x: 0, y: 0 }, saved: true, settings: { ...this.state.settings, palette: known ? palette : null, choices: [] } }
+    this.state = { ...this.state, project: { id, name: doc.name }, mode: 'edit', view: { zoom: 0, x: 0, y: 0 }, saved: true, settings: { ...this.state.settings, palette: known ? palette : null, choices: [], values: {} } }
     this.check()
     this.unsubscribe = editor.subscribe(() => this.documentChanged())
     this.documentChanged()
@@ -198,8 +219,20 @@ export class Studio {
     const { doc, problems } = importPackage(bytes)
     const reason = problems.find((p) => p.severity === 'error')?.message
     if (!doc) return this.say(`${file.name} cannot be opened: ${reason ?? 'it is not a theme'}`, true)
+    if (isPack(doc)) {
+      if (this.editor) this.set({ dialog: { kind: 'bring', from: doc, file: file.name } })
+      else this.say(`${file.name} holds modules, not a whole theme. Open a theme first, then add them to it.`, true)
+      return
+    }
     await this.create(doc, null)
     if (reason) this.say(`${file.name} was opened, but not everything in it is in order: ${reason}`, true)
+  }
+
+  /** Offers the modules of another theme or of a file with modules. */
+  async bringFrom(file: File) {
+    const { doc, problems } = importPackage(new Uint8Array(await file.arrayBuffer()))
+    if (doc) this.set({ dialog: { kind: 'bring', from: doc, file: file.name } })
+    else this.say(`${file.name} cannot be opened: ${problems[0]?.message ?? 'it holds no modules'}`, true)
   }
 
   /** A description of a real device, saved by the launcher under Diagnostics. It stays in this browser. */
@@ -241,7 +274,8 @@ export class Studio {
     this.unsubscribe?.()
     this.unsubscribe = null
     this.editor = null
-    this.set({ project: null, editor: null, frame: null, checked: NOTHING, mode: 'edit', problemsOpen: false })
+    this.looking++
+    this.set({ project: null, editor: null, frame: null, checked: NOTHING, hints: null, dialog: null, mode: 'edit', problemsOpen: false })
   }
 
   private async save(always = false) {
@@ -251,7 +285,7 @@ export class Studio {
     const revision = editor.revision
     const doc = this.editor!.doc
     try {
-      await writeProject({ id: project.id, name: doc.name, changed: Date.now(), files: [...doc.files.keys()].map((p) => [p, doc.encoded(p)]) })
+      await writeProject({ id: project.id, name: doc.name, changed: Date.now(), files: [...doc.files.keys()].map((p) => [p, doc.encoded(p)]), history: this.editor!.history })
       if (this.state.project?.id !== project.id) return
       this.savedRevision = revision
       this.set({ saved: this.state.editor?.revision === revision })
@@ -286,6 +320,24 @@ export class Studio {
 
   private check() {
     this.state = { ...this.state, checked: this.preview.check(this.editor!.doc) }
+    this.lookForHints()
+  }
+
+  /** Every page on every screen takes a while to look at, so it is done in small steps while nothing else is. */
+  private lookForHints() {
+    const run = ++this.looking
+    clearTimeout(this.hintTimer)
+    const { checked, devices } = this.state
+    this.state = { ...this.state, hints: null }
+    if (checked.problems.some((p) => p.severity === 'error')) return
+    const steps = designChecks(this.editor!.doc, this.preview.places, devices)
+    const go = () => {
+      if (run !== this.looking) return
+      const r = steps.next()
+      if (r.done) this.set({ hints: r.value })
+      else whenIdle(go)
+    }
+    this.hintTimer = window.setTimeout(() => whenIdle(go), 600)
   }
 
   private build() {
@@ -309,10 +361,11 @@ export class Studio {
     this.setSettings({ width: d.width, height: d.height })
   }
 
-  addDevice(width: number, height: number) {
+  addDevice(width: number, height: number, inches: number) {
     const id = `${width}x${height}`
-    if (!this.state.devices.some((d) => d.id === id)) this.set({ devices: [...this.state.devices, { id, label: `${width} × ${height}`, width, height }] })
+    if (!this.state.devices.some((d) => d.id === id)) this.set({ devices: [...this.state.devices, { id, label: `${width} × ${height}`, width, height, inches }] })
     this.setDevice(id)
+    if (this.editor) this.lookForHints()
   }
 
   painter(frame: Frame): CanvasPainter {
@@ -324,8 +377,24 @@ export class Studio {
 
   // ---------------------------------------------------------------- what the interface asks for
 
+  /** What was selected on the page a module was opened from. */
+  private cameFrom: { target: Target; selection: readonly string[]; scope: string | null } | null = null
+
   open(target: Target) {
+    const s = this.editor?.getState()
+    if (target.kind === 'component' && s?.target.kind === 'page') this.cameFrom = { target: s.target, selection: s.selection, scope: s.scope }
     this.editor?.open(target)
+  }
+
+  /** From a module back to the page it was opened from, with the same thing selected. */
+  back() {
+    const e = this.editor
+    if (!e) return
+    const from = this.cameFrom
+    const there = from?.target.kind === 'page' && e.doc.pages.some((p) => p.id === (from.target as { id: string }).id) ? from : null
+    e.open(there?.target ?? { kind: 'page', id: e.doc.start })
+    const ids = there?.selection.filter((id) => e.entry(id)) ?? []
+    if (ids.length > 0) e.select(ids, there!.scope)
   }
 
   showProblem(p: Problem) {
@@ -333,6 +402,11 @@ export class Studio {
     const at = e ? locate(e.doc, p) : null
     if (!e || !at) return
     e.open(at.target)
+    if (at.screen && this.state.frame?.scene.screen !== at.screen) {
+      const d = this.state.devices.find((x) => this.state.frame?.theme.screenFor(x.width, x.height) === at.screen)
+      if (d) this.setDevice(d.id)
+    }
+    if (p.device) this.setDevice(p.device)
     if (at.node) e.select([at.node])
     this.set({ mode: 'edit' })
   }
@@ -344,18 +418,24 @@ export class Studio {
   export({ anyway = false, apps }: { anyway?: boolean; apps?: boolean } = {}) {
     if (!this.editor) return
     this.check()
-    if (!anyway && this.state.checked.problems.some((p) => p.severity === 'error')) return this.set({ exportAsked: 'errors' })
-    if (apps === undefined && chosenApps(this.editor.doc).size > 0) return this.set({ exportAsked: 'apps' })
+    if (!anyway && this.state.checked.problems.some((p) => p.severity === 'error')) return this.set({ dialog: { kind: 'errors' } })
+    if (apps === undefined && chosenApps(this.editor.doc).size > 0) return this.set({ dialog: { kind: 'apps' } })
     const doc = apps ? this.editor.doc : withoutPersonal(this.editor.doc)
     const { bytes, refused } = exportPackage(doc)
     if (refused.length > 0) return this.say(`The theme cannot be exported: ${refused[0]}`, true)
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([bytes.slice()], { type: 'application/octet-stream' }))
-    a.download = `${doc.name.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'theme'}.odtheme`
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
-    this.set({ exportAsked: null })
-    this.say(`${a.download} was saved. Copy it to the head unit and open it there with OpenDashboard.`)
+    const name = download(bytes, doc.name || 'theme', '.odtheme')
+    this.set({ dialog: null })
+    this.say(`${name} was saved. Copy it to the head unit and open it there with OpenDashboard.`)
+  }
+
+  /** Writes modules to a file of their own, with everything they need, for other themes. */
+  exportModules(components: readonly string[], name: string) {
+    if (!this.editor) return
+    const { bytes, refused } = exportPackage(modulePack(this.editor.doc, components, name))
+    if (refused.length > 0) return this.say(`The modules cannot be exported: ${refused[0]}`, true)
+    const file = download(bytes, name, '.odmodule')
+    this.set({ dialog: null })
+    this.say(`${file} was saved. Another theme takes it over in its list of modules.`)
   }
 
   copy(): string | null {
@@ -370,7 +450,7 @@ export class Studio {
     const parent = this.insertionParent()
     if (!parent) return false
     const root = new Set([...(this.state.frame?.placed.keys() ?? [])])
-    pasteNodes(e, nodes, parent, nodes.some((n) => root.has(String(n['id']))) ? 16 : 0)
+    if (!pasteNodes(e, nodes, parent, nodes.some((n) => root.has(String(n['id']))) ? 16 : 0)) this.say('A module cannot contain itself.', true)
     return true
   }
 
@@ -400,6 +480,21 @@ export class Studio {
   }
 }
 
+/** Gives a file to the browser to save. Returns the name it has. */
+function download(bytes: Uint8Array, name: string, end: string): string {
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([bytes.slice()], { type: 'application/octet-stream' }))
+  a.download = `${name.replace(/[\\/:*?"<>|]+/g, '-').trim() || 'theme'}${end}`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
+  return a.download
+}
+
+const whenIdle = (f: () => void) => {
+  if ('requestIdleCallback' in window) window.requestIdleCallback(f, { timeout: 400 })
+  else setTimeout(f, 16)
+}
+
 function readDevice(text: string): KnownDevice | null {
   let v: Json
   try {
@@ -419,9 +514,16 @@ function readDevice(text: string): KnownDevice | null {
     label: `${name}, ${width} × ${height}`,
     width,
     height,
+    inches: inchesOf(width, height, Number(screen['dpi'])),
     data: new Set(isObject(v['data']) ? Object.keys(v['data']) : []),
     ...(apps.length > 0 ? { apps } : {}),
   }
+}
+
+/** What a device says about its density is rounded, and sometimes invented. Outside of what head units have it is not believed. */
+function inchesOf(width: number, height: number, dpi: number): number {
+  const inches = Math.hypot(width, height) / dpi
+  return inches >= 5 && inches <= 18 ? inches : 10
 }
 
 export const studio = new Studio()

@@ -57,7 +57,21 @@ A package with the `id` of an installed theme takes its place, whatever its vers
 
 A place is one the theme names in `app()` or in the `slot` of `app.launch`. A launcher asks before it takes the apps over, offers only those that are installed, and leaves out `local/` when it passes the theme on. The file is covered by the hashes like any other. Entries that cannot be meant are left out with the warning `personal.invalid`, as are those after the 200th.
 
-## 7. Faults
+## 7. Module files
+
+A file that ends in `.odmodule` is the same container and holds modules instead of a theme ([decision record 0026](../../docs/adr/0026-module-files-and-screen-differences.md)). Editors exchange them; the launcher refuses them with `manifest.kind`. Sections 1 to 4 hold for them as well.
+
+| Path | Content |
+|---|---|
+| `manifest.json` | As for a theme, with `"kind": "module"` and `modules`: the names of the components it offers |
+| `theme.json` | `tokens`, `fonts` and `state`, as far as the components need them. No pages, screens or palettes |
+| `components/` | The offered modules, and the components they use |
+| `assets/` | The icons, images and fonts they use |
+| `licenses/` | If fonts are in the file, all licence texts of the theme they come from |
+
+Whoever takes modules in keeps its own tokens, fonts and states where the names are the same. A component or file with a name that is taken by something else gets a new name, and what refers to it is adapted. An action `nav.open` to a page that does not exist becomes `nav.home`.
+
+## 8. Faults
 
 | Code | Meaning |
 |---|---|
@@ -68,11 +82,12 @@ A place is one the theme names in `app()` or in the `slot` of `app.launch`. A la
 | `package.content` | A file that is not what its ending says, or of a kind that does not belong in a theme |
 | `package.hash` | A file was changed, is missing or is not listed |
 
-## 8. Decided while building
+## 9. Decided while building
 
 Not in the blueprint; stated above as if settled, listed here for review.
 
 1. Stored, not compressed, when written.
 2. Hashes are optional, but complete if they are there.
 3. The limits in section 2 that the blueprint does not name: unpacked size, text files, compression.
-4. The same `id` always replaces, also with an older or equal version. Otherwise somebody who tries out a theme again and again would collect copies of it.
+4. The content of module files (section 7), and that names of the receiving theme win.
+5. The same `id` always replaces, also with an older or equal version. Otherwise somebody who tries out a theme again and again would collect copies of it.

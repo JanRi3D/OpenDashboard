@@ -284,6 +284,29 @@ class FontFile(private val b: ByteArray) {
         return ((b[hmtx + 4 * index].toInt() and 0xFF) shl 8) or (b[hmtx + 4 * index + 1].toInt() and 0xFF)
     }
 
+    /**
+     * How wide the platform draws a character this font lacks, as a share of the font size. Whoever paints sets it,
+     * because the platform then takes another font of its own. Without it, the font's "missing" glyph counts.
+     */
+    var foreignWidth: ((Int) -> Double)? = null
+        set(value) {
+            field = value
+            foreign.clear()
+        }
+
+    private val foreign = HashMap<Int, Int>()
+
+    /** The width of a character this font lacks, in font units. */
+    internal fun foreignAdvance(codePoint: Int): Int {
+        val measure = foreignWidth ?: return advance(0)
+        foreign[codePoint]?.let { return it }
+        if (foreign.size >= MOST_FOREIGN) foreign.clear()
+        val share = measure(codePoint)
+        val width = if (share >= 0.0 && share < 8.0) (share * unitsPerEm + 0.5).toInt() else advance(0)
+        foreign[codePoint] = width
+        return width
+    }
+
     /** The widest of the ten digits: the cell every digit gets under `digits: "tabular"`. */
     val digitAdvance: Int by lazy {
         var widest = 0
@@ -577,6 +600,7 @@ class FontFile(private val b: ByteArray) {
     }
 
     private companion object {
+        const val MOST_FOREIGN = 2000
         const val MAX_TABLES = 128
         const val MAX_PAIR_SUBTABLES = 4096
         const val MAX_KERN_SUBTABLES = 64

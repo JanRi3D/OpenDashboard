@@ -1,0 +1,66 @@
+{
+  "kind": "module",
+  "name": "Picked values",
+  "category": "vehicle",
+  "description": "Values the user picked in the settings, whatever the car offers.",
+  "size": {
+    "min": [
+      200,
+      130
+    ],
+    "default": [
+      620,
+      130
+    ]
+  },
+  "root": {
+    "type": "frame",
+    "id": "root",
+    "children": [
+      {
+        "type": "repeat",
+        "id": "list",
+        "source": "signals.picked",
+        "as": "signal",
+        "limit": 12,
+        "layout": {
+          "type": "row",
+          "gap": 48
+        },
+        "template": {
+          "type": "frame",
+          "id": "signal",
+          "layout": {
+            "type": "column",
+            "gap": 8
+          },
+          "children": [
+            {
+              "type": "text",
+              "id": "signal.value",
+              "style": "$type.title",
+              "color": "$color.ink",
+              "text": "{{ signal.value }}"
+            },
+            {
+              "type": "text",
+              "id": "signal.label",
+              "style": "$type.caption",
+              "color": "$color.dim",
+              "text": "{{ signal.label }}"
+            }
+          ]
+        }
+      },
+      {
+        "type": "text",
+        "id": "none",
+        "style": "$type.body",
+        "color": "$color.dim",
+        "maxLines": 2,
+        "visibleWhen": "count(signals.picked) == 0 || !available(signals.picked)",
+        "text": "Pick values in the options under Car data"
+      }
+    ]
+  }
+}

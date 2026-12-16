@@ -25,8 +25,12 @@ A decision is changed by adding a new record that supersedes the old one, never 
 | [0017](0017-mvp-acceptance.md) | How the MVP is accepted | Accepted; tolerance set in Phase 0 | Q8 |
 | [0018](0018-pair-kerning-from-format-version-1.md) | Pair kerning in the engine from format version 1 | Accepted | D9 |
 | [0019](0019-text-drawn-by-the-platform-for-now.md) | Characters are drawn by the platform, one at a time, for now | **Provisional**, waits for session B | D9 |
-| [0020](0020-launcher-runtime-without-service.md) | The launcher's runtime is one object in the process | **Provisional**, for review | |
+| [0020](0020-launcher-runtime-without-service.md) | The launcher's runtime is one object in the process | **Provisional**, for review; "images in the launcher's process" superseded by 0023 | |
 | [0021](0021-replaced-theme-stays-as-fallback.md) | An update replaces a theme; the version in use stays as the fallback | **Provisional**, for review | D10 |
 | [0022](0022-personal-choices-travel-apart.md) | Apps chosen in the Studio travel apart from the theme | **Provisional**, for review | D10 |
+| [0023](0023-pictures-decoded-in-an-isolated-process.md) | Pictures from outside are decoded in an isolated process | **Provisional**, for review | |
+| [0024](0024-weather-from-open-meteo.md) | Weather comes from Open-Meteo, and only if the user chooses a place | **Provisional**, for review | |
+| [0025](0025-car-data-apps.md) | How car data apps and the launcher work together | **Provisional**, for review | D6 |
+| [0026](0026-module-files-and-screen-differences.md) | Module files, settings of modules, and what differs per screen | **Provisional**, for review | D6, D8 |
 
-Records 0001 to 0017 were agreed by the project owner on 15 December 2026. Record 0018 was agreed the same day, after the first Phase 0 measurements. Records 0019 to 0022 were written while building and have **not** been agreed yet; they say what the code does now and what speaks against it.
+Records 0001 to 0017 were agreed by the project owner on 15 December 2026. Record 0018 was agreed the same day, after the first Phase 0 measurements. Records 0019 to 0026 were written while building and have **not** been agreed yet; they say what the code does now and what speaks against it.

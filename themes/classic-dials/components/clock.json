@@ -1,0 +1,145 @@
+{
+  "kind": "module", "name": "Clock with hands", "category": "time",
+  "description": "Twelve numerals, two hands and the date.",
+  "size": { "min": [300, 300], "default": [500, 500], "resize": "proportional" },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 500, "height": 500 },
+    "children": [
+      {
+        "type": "shape", "id": "bezel", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.35, "color": "$color.chrome2" },
+            { "at": 0.6, "color": "$color.chrome3" },
+            { "at": 1, "color": "$color.chrome2" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "bezel2", "box": { "left": 9, "right": 9, "top": 9, "bottom": 9 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome2" },
+            { "at": 0.5, "color": "$color.chrome3" },
+            { "at": 1, "color": "$color.chrome" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "face", "box": { "left": 18, "right": 18, "top": 18, "bottom": 18 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "radial",
+          "stops": [
+            { "at": 0, "color": "$color.face" },
+            { "at": 0.7, "color": "$color.face" },
+            { "at": 1, "color": "$color.face2" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "minor", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "pathSize": [500, 500],
+        "path": "M273.21 29.22L271.74 43.14M296.16 32.85L293.25 46.55M318.6 38.87L314.28 52.18M340.3 47.19L334.6 59.98M380.49 70.4L372.26 81.72M398.55 85.02L389.18 95.43M414.98 101.45L404.57 110.82M429.6 119.51L418.28 127.74M452.81 159.7L440.02 165.4M461.13 181.4L447.82 185.72M467.15 203.84L453.45 206.75M470.78 226.79L456.86 228.26M470.78 273.21L456.86 271.74M467.15 296.16L453.45 293.25M461.13 318.6L447.82 314.28M452.81 340.3L440.02 334.6M429.6 380.49L418.28 372.26M414.98 398.55L404.57 389.18M398.55 414.98L389.18 404.57M380.49 429.6L372.26 418.28M340.3 452.81L334.6 440.02M318.6 461.13L314.28 447.82M296.16 467.15L293.25 453.45M273.21 470.78L271.74 456.86M226.79 470.78L228.26 456.86M203.84 467.15L206.75 453.45M181.4 461.13L185.72 447.82M159.7 452.81L165.4 440.02M119.51 429.6L127.74 418.28M101.45 414.98L110.82 404.57M85.02 398.55L95.43 389.18M70.4 380.49L81.72 372.26M47.19 340.3L59.98 334.6M38.87 318.6L52.18 314.28M32.85 296.16L46.55 293.25M29.22 273.21L43.14 271.74M29.22 226.79L43.14 228.26M32.85 203.84L46.55 206.75M38.87 181.4L52.18 185.72M47.19 159.7L59.98 165.4M70.4 119.51L81.72 127.74M85.02 101.45L95.43 110.82M101.45 85.02L110.82 95.43M119.51 70.4L127.74 81.72M159.7 47.19L165.4 59.98M181.4 38.87L185.72 52.18M203.84 32.85L206.75 46.55M226.79 29.22L228.26 43.14",
+        "stroke": { "color": "$color.dim", "width": "$stroke.tick" }
+      },
+      {
+        "type": "shape", "id": "major", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "pathSize": [500, 500],
+        "path": "M250 28L250 52M361 57.74L349 78.53M442.26 139L421.47 151M472 250L448 250M442.26 361L421.47 349M361 442.26L349 421.47M250 472L250 448M139 442.26L151 421.47M57.74 361L78.53 349M28 250L52 250M57.74 139L78.53 151M139 57.74L151 78.53",
+        "stroke": { "color": "$color.ink", "width": "$stroke.mark" }
+      },
+      {
+        "type": "text", "id": "hour12", "box": { "centerX": 0, "centerY": -164 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "12"
+      },
+      {
+        "type": "text", "id": "hour1", "box": { "centerX": 82, "centerY": -142 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "1"
+      },
+      {
+        "type": "text", "id": "hour2", "box": { "centerX": 142, "centerY": -82 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "2"
+      },
+      {
+        "type": "text", "id": "hour3", "box": { "centerX": 164, "centerY": 0 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "3"
+      },
+      {
+        "type": "text", "id": "hour4", "box": { "centerX": 142, "centerY": 82 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "4"
+      },
+      {
+        "type": "text", "id": "hour5", "box": { "centerX": 82, "centerY": 142 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "5"
+      },
+      {
+        "type": "text", "id": "hour6", "box": { "centerX": 0, "centerY": 164 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "6"
+      },
+      {
+        "type": "text", "id": "hour7", "box": { "centerX": -82, "centerY": 142 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "7"
+      },
+      {
+        "type": "text", "id": "hour8", "box": { "centerX": -142, "centerY": 82 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "8"
+      },
+      {
+        "type": "text", "id": "hour9", "box": { "centerX": -164, "centerY": 0 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "9"
+      },
+      {
+        "type": "text", "id": "hour10", "box": { "centerX": -142, "centerY": -82 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "10"
+      },
+      {
+        "type": "text", "id": "hour11", "box": { "centerX": -82, "centerY": -142 }, "style": "$type.reading",
+        "color": "$color.ink", "text": "11"
+      },
+      {
+        "type": "text", "id": "date", "box": { "centerX": 0, "centerY": 76 }, "style": "$type.small",
+        "color": "$color.dim", "text": "{{ format(system.time, 'day-month') }}"
+      },
+      {
+        "type": "shape", "id": "hour", "box": { "left": 240, "top": 122, "width": 20, "height": 162 }, "shape": "path",
+        "pathSize": [14, 240], "path": "M4 0L10 0L13 195L11 240L3 240L1 195Z", "fill": "$color.ink",
+        "rotate": "{{ hour(system.time) * 30 + minute(system.time) / 2 }}", "pivot": [0.5, 0.7901]
+      },
+      {
+        "type": "shape", "id": "minute", "box": { "left": 243, "top": 52, "width": 14, "height": 238 }, "shape": "path",
+        "pathSize": [14, 240], "path": "M4 0L10 0L13 195L11 240L3 240L1 195Z", "fill": "$color.ink",
+        "rotate": "{{ minute(system.time) * 6 }}", "pivot": [0.5, 0.8319]
+      },
+      {
+        "type": "shape", "id": "hub", "box": { "centerX": 0, "centerY": 0, "width": 44, "height": 44 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.2, 0], "to": [0.8, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.5, "color": "$color.chrome2" },
+            { "at": 1, "color": "$color.chrome3" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "cap", "box": { "centerX": 0, "centerY": 0, "width": 32, "height": 32 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "radial", "stops": [{ "at": 0, "color": "$color.face" }, { "at": 1, "color": "$color.face2" }]
+        }
+      },
+      {
+        "type": "shape", "id": "glass", "box": { "left": 88, "right": 88, "top": 30, "height": 180 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0, 0], "to": [0, 1],
+          "stops": [{ "at": 0, "color": "$color.glass" }, { "at": 1, "color": "#FFFFFF00" }]
+        }
+      }
+    ]
+  }
+}

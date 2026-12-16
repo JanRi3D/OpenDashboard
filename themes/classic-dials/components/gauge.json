@@ -1,0 +1,90 @@
+{
+  "kind": "module", "name": "Small instrument", "category": "vehicle",
+  "description": "A needle between two ends, for a tank or a temperature.",
+  "size": { "min": [140, 140], "default": [188, 188], "resize": "proportional" },
+  "params": {
+    "icon": { "type": "icon", "label": "Sign", "default": "assets/icons/fuel.svg" },
+    "level": { "type": "expression", "label": "Needle, 0 to 1", "default": "vehicle.fuel.level" },
+    "low": { "type": "text", "label": "On the left", "default": "0" },
+    "high": { "type": "text", "label": "On the right", "default": "1" },
+    "warn": { "type": "condition", "label": "Warn when", "optional": true }
+  },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 188, "height": 188 },
+    "children": [
+      {
+        "type": "shape", "id": "bezel", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome" },
+            { "at": 0.35, "color": "$color.chrome2" },
+            { "at": 0.6, "color": "$color.chrome3" },
+            { "at": 1, "color": "$color.chrome2" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "bezel2", "box": { "left": 3.38, "right": 3.38, "top": 3.38, "bottom": 3.38 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.15, 0], "to": [0.85, 1],
+          "stops": [
+            { "at": 0, "color": "$color.chrome2" },
+            { "at": 0.5, "color": "$color.chrome3" },
+            { "at": 1, "color": "$color.chrome" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "face", "box": { "left": 6.77, "right": 6.77, "top": 6.77, "bottom": 6.77 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "radial",
+          "stops": [
+            { "at": 0, "color": "$color.face" },
+            { "at": 0.7, "color": "$color.face" },
+            { "at": 1, "color": "$color.face2" }
+          ]
+        }
+      },
+      {
+        "type": "shape", "id": "minor", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "pathSize": [188, 188],
+        "path": "M37.42 66.31L44.67 73.19M53.83 53.14L58.98 61.71M73.16 44.84L75.83 54.47M114.84 44.84L112.17 54.47M134.17 53.14L129.02 61.71M150.58 66.31L143.33 73.19",
+        "stroke": { "color": "$color.dim", "width": "$stroke.tick" }
+      },
+      {
+        "type": "shape", "id": "major", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "path",
+        "pathSize": [188, 188], "path": "M25.13 83.38L39.26 90.89M94 42L94 58M162.87 83.38L148.74 90.89",
+        "stroke": { "color": "$color.ink", "width": 4 }
+      },
+      {
+        "type": "text", "id": "low", "box": { "centerX": -46, "centerY": 8 }, "style": "$type.small",
+        "color": "$color.ink", "text": "{{ props.low }}"
+      },
+      {
+        "type": "text", "id": "high", "box": { "centerX": 46, "centerY": 8 }, "style": "$type.small",
+        "color": "$color.ink", "text": "{{ props.high }}"
+      },
+      {
+        "type": "icon", "id": "sign", "box": { "centerX": 0, "bottom": 22 }, "icon": "{{ props.icon }}", "size": 30,
+        "color": "$color.dim", "rules": [{ "if": "props.warn", "set": { "color": "$color.crit" } }]
+      },
+      {
+        "type": "shape", "id": "needle", "box": { "left": 89, "top": 48, "width": 10, "height": 88 }, "shape": "path",
+        "pathSize": [10, 88], "path": "M5 0L8 88L2 88Z", "fill": "$color.needle",
+        "rotate": "{{ mapRange(props.level, 0, 1, -62, 62) }}", "pivot": [0.5, 0.8182],
+        "transitions": { "rotate": "$motion.needle" }
+      },
+      {
+        "type": "shape", "id": "hub", "box": { "centerX": 0, "centerY": 26, "width": 26, "height": 26 },
+        "shape": "ellipse",
+        "fill": {
+          "gradient": "linear", "from": [0.2, 0], "to": [0.8, 1],
+          "stops": [{ "at": 0, "color": "$color.chrome" }, { "at": 1, "color": "$color.chrome2" }]
+        }
+      }
+    ]
+  }
+}

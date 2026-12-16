@@ -1,0 +1,38 @@
+{
+  "kind": "module", "name": "Weather", "category": "weather",
+  "description": "Conditions and temperature, once a place was chosen for it.",
+  "size": { "min": [220, 110], "default": [400, 190] },
+  "root": {
+    "type": "frame", "id": "root", "layout": { "type": "column", "gap": 4, "align": "start" },
+    "on": { "tap": [{ "do": "system.open", "target": "weather" }] },
+    "children": [
+      {
+        "type": "frame", "id": "now", "layout": { "type": "row", "gap": 16, "align": "center" },
+        "children": [
+          {
+            "type": "icon", "id": "sign",
+            "icon": "{{ weather.kind == 'rain' ? 'assets/icons/rain.svg' : weather.kind == 'snow' ? 'assets/icons/snow.svg' : weather.kind == 'fog' ? 'assets/icons/fog.svg' : weather.kind == 'thunder' ? 'assets/icons/thunder.svg' : weather.kind == 'cloudy' ? 'assets/icons/cloud.svg' : weather.day ? 'assets/icons/sun.svg' : 'assets/icons/moon.svg' }}",
+            "size": 64, "color": "$color.accent", "visibleWhen": "available(weather.kind)"
+          },
+          {
+            "type": "text", "id": "temperature", "style": "$type.large", "color": "$color.ink",
+            "text": "{{ format(weather.temperature, 'temperature') }}{{ unit(weather.temperature) }}"
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "condition", "style": "$type.title", "color": "$color.ink",
+        "text": "{{ weather.condition }}", "fallback": "No weather data"
+      },
+      {
+        "type": "text", "id": "range", "style": "$type.body", "color": "$color.dim",
+        "text": "{{ weather.place }}, {{ format(weather.low, 'temperature') }} – {{ format(weather.high, 'temperature') }}{{ unit(weather.high) }}",
+        "visibleWhen": "available(weather.high)"
+      },
+      {
+        "type": "text", "id": "source", "style": "$type.label", "color": "$color.dim", "text": "{{ weather.source }}",
+        "visibleWhen": "available(weather.source)"
+      }
+    ]
+  }
+}

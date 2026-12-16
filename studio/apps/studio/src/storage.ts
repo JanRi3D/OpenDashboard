@@ -1,3 +1,5 @@
+import type { History } from '@opendashboard/studio-core'
+
 /** Projects in the browser's own database. They stay on this computer; a theme leaves it only as an exported file. */
 
 export interface ProjectInfo {
@@ -9,6 +11,8 @@ export interface ProjectInfo {
 
 export interface Project extends ProjectInfo {
   files: [string, Uint8Array][]
+  /** The latest steps, so that they can still be undone after the project was closed. */
+  history?: History
 }
 
 const DATABASE = 'opendashboard-studio'

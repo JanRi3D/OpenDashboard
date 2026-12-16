@@ -1,10 +1,19 @@
 import {
+  firstCondition,
+  isSetting,
+  levelBinding,
+  paramsOf,
   ACTIONS,
+  fitsIn,
   SYSTEM_TARGETS,
+  commandValue,
   anchorOf,
   appPlaces,
+  belongsTo,
   boxOf,
   canRemove,
+  detach,
+  distribute,
   duplicate,
   effectiveNode,
   getIn,
@@ -20,6 +29,7 @@ import {
   reorder,
   replaceModule,
   round,
+  screenLabel,
   setAnchor,
   setOwnBox,
   setProperty,
@@ -36,8 +46,12 @@ import {
   type Rect,
 } from '@opendashboard/studio-core'
 import { useState, type ReactNode } from 'react'
-import { Bindable, CATALOG, Check, Choice, ColorField, DataList, Field, IconButton, NumberField, Popover, Row, Section, Switch, isBound, tokenNames } from './fields.tsx'
+import { Bindable, CATALOG, Check, Choice, ColorField, DataList, Field, IconButton, NumberField, Popover, QuantityField, Row, Section, Switch, TextField, isBound, keyLabel, tokenNames } from './fields.tsx'
+import { Formula } from './Formula.tsx'
 import { Icon } from './icons.tsx'
+import { Motion } from './Motion.tsx'
+import { Rules } from './Rules.tsx'
+import { P } from './Settings.tsx'
 import { AppChoice } from './ThemeSettings.tsx'
 import { studio, useStudio } from './studio.ts'
 
@@ -79,6 +93,7 @@ export function nodeName(e: NodeEntry): string {
   if (use) return use
   const text = e.type === 'text' ? e.node['text'] : null
   if (typeof text === 'string' && text && !text.includes('{{')) return text
+  if (e.holder === 'root' && e.file.startsWith('components/')) return 'The whole module'
   return e.id.slice(e.id.lastIndexOf('.') + 1)
 }
 
@@ -91,6 +106,8 @@ function Head({ entries }: { entries: NodeEntry[] }) {
   const one = entries.length === 1 ? entries[0]! : null
   const movable = entries.every((e) => e.holder === 'children')
   const removable = entries.some(canRemove)
+  const { only: here, screen } = useStudio().editor!
+  const only = here && entries.some((e) => !belongsTo(editor().doc, e.file, screen))
   return (
     <div className="prop-head">
       {one ? (
@@ -109,7 +126,8 @@ function Head({ entries }: { entries: NodeEntry[] }) {
         {one?.type === 'frame' && <IconButton icon="ungroup" label="Ungroup (Ctrl+Shift+G)" disabled={!movable} onClick={() => ungroup(editor(), one.id, studio.measure)} />}
         {one && <IconButton icon="front" label="Bring forward (])" disabled={!movable} onClick={() => reorder(editor(), one.id, 'forward')} />}
         {one && <IconButton icon="back" label="Send backward ([)" disabled={!movable} onClick={() => reorder(editor(), one.id, 'backward')} />}
-        <IconButton icon="trash" label="Delete (Del)" disabled={!removable} onClick={() => removeNodes(editor(), ids)} />
+        <IconButton icon="module" label="Save as a module (Ctrl+Alt+K)" disabled={!movable} onClick={() => studio.set({ dialog: { kind: 'saveModule' } })} />
+        <IconButton icon="trash" label={only ? 'Hide on this kind of screen (Del)' : 'Delete (Del)'} disabled={!removable} onClick={() => removeNodes(editor(), ids)} />
       </div>
     </div>
   )
@@ -142,6 +160,8 @@ function Align({ entries }: { entries: readonly NodeEntry[] }) {
       {ALIGNS.map(([icon, label, axis, share]) => (
         <IconButton key={icon} icon={icon} label={label} onClick={() => align(axis, share)} />
       ))}
+      {free.length > 2 && <IconButton icon="spread-x" label="Same distances, side by side" onClick={() => distribute(editor(), free.map((e) => e.id), 'x', studio.measure)} />}
+      {free.length > 2 && <IconButton icon="spread-y" label="Same distances, one below the other" onClick={() => distribute(editor(), free.map((e) => e.id), 'y', studio.measure)} />}
     </div>
   )
 }
@@ -159,7 +179,30 @@ function Many({ entries }: { entries: NodeEntry[] }) {
           <NumberField label="Opacity" value={entries.every((e) => e.node['opacity'] === opacity) ? opacity : undefined} placeholder="1" min={0} max={1} step={0.05} onChange={(v) => setProperty(editor(), ids, ['opacity'], v, 'Change opacity')} />
         </Row>
       </Section>
+      <SameModule entries={entries} />
     </>
+  )
+}
+
+/** The settings of several uses of one module, to be set for all of them at once. */
+function SameModule({ entries }: { entries: NodeEntry[] }) {
+  const s = useStudio()
+  const name = String(entries[0]!.node['component'] ?? '')
+  const info = s.frame?.theme.components.find((c) => c.name === name)
+  if (!info || info.params.length === 0 || !entries.every((e) => e.type === 'use' && e.node['component'] === name)) return null
+  return (
+    <Section title={`${info.label}, ${entries.length} times`}>
+      {info.params.map((p) => {
+        const values = entries.map((e) => getIn(e.node, ['props', p.name]) ?? getIn(editor().doc.json(editor().doc.componentFile(name)), ['params', p.name, 'default']))
+        const same = values.every((v) => JSON.stringify(v) === JSON.stringify(values[0]))
+        return (
+          <Row key={p.name} label={p.label} wide={p.type === 'condition' || p.type === 'action' || p.type === 'text'}>
+            <ValueField type={p.type} name={p.name} label={p.label} values={p.values} value={same ? values[0] : undefined} onChange={(v) => setProperty(editor(), entries.map((e) => e.id), ['props', p.name], v, `Change ${p.label.toLowerCase()}`)} />
+            {!same && <span className="note">Different now</span>}
+          </Row>
+        )
+      })}
+    </Section>
   )
 }
 
@@ -182,6 +225,7 @@ function One({ entry }: { entry: NodeEntry }) {
       <Look {...own} />
       <Actions {...own} />
       <Visibility {...own} />
+      <Rules entry={entry} set={set} />
       <Motion {...own} />
     </>
   )
@@ -201,7 +245,8 @@ function Module({ entry }: Own) {
   const use = moduleOf(entry)
   const name = typeof use?.['component'] === 'string' ? use['component'] : ''
   const info = all.find((c) => c.name === name)
-  const modules = all.filter((c) => c.isModule || c.name === name)
+  const now = editor().getState()
+  const modules = all.filter((c) => (c.isModule && fitsIn(now.doc, now.target, c.name)) || c.name === name)
   const count = name ? instancesOf(editor().doc, name) : 0
   // The parameters belong to the instance, which for a place is a node of its own.
   const id = entry.type === 'slot' ? String(use?.['id'] ?? '') : entry.id
@@ -218,11 +263,16 @@ function Module({ entry }: Own) {
       </Row>
       {info?.description && <p className="note">{info.description}</p>}
       {info?.params.map((p) => (
-        <Param key={`${id}.${p.name}`} id={id} component={name} param={p} value={props[p.name]} />
+        <Param key={`${id}.${p.name}`} entry={entry} id={id} component={name} param={p} value={props[p.name]} />
       ))}
       {name && (
         <button className="wide-button" onClick={() => studio.open({ kind: 'component', name })}>
           Edit the module itself{count > 1 ? `, used ${count} times` : ''}
+        </button>
+      )}
+      {entry.type === 'use' && (
+        <button className="wide-button" title="Puts copies of the parts here, which can then be changed without changing the module (Ctrl+Alt+B)" onClick={() => detach(editor(), entry.id)}>
+          Turn into its parts
         </button>
       )}
     </Section>
@@ -236,59 +286,50 @@ interface ParamLike {
   values: readonly string[]
 }
 
-function Param({ id, component, param, value }: { id: string; component: string; param: ParamLike; value: Json | undefined }) {
+function Param({ entry, id, component, param, value }: { entry: NodeEntry; id: string; component: string; param: ParamLike; value: Json | undefined }) {
   const otherwise = getIn(editor().doc.json(editor().doc.componentFile(component)), ['params', param.name, 'default'])
   const set = (v: Json | undefined) => setProperty(editor(), [id], ['props', param.name], v, `Change ${param.label.toLowerCase()}`)
   const shown = value === undefined ? otherwise : value
   const reset = value !== undefined && otherwise !== undefined ? <IconButton icon="undo" label={`${param.label}: back to the module’s own value`} onClick={() => set(undefined)} /> : null
-  const row = (field: ReactNode, wide = false) => (
-    <Row label={param.label} wide={wide}>
-      {field}
-      {reset}
-    </Row>
+  const isPlace = param.type === 'text' && PLACE_NAME.test(param.name)
+  const wide = param.type === 'condition' || param.type === 'action' || (param.type === 'text' && !isPlace)
+  const inner = editor().entry(id) ?? entry
+  return (
+    <>
+      <P entry={inner} label={param.label} path={['props', param.name]} wide={wide}>
+        <ValueField type={param.type} name={param.name} label={param.label} values={param.values} value={shown} onChange={set} />
+        {reset}
+      </P>
+      {isPlace && typeof shown === 'string' && shown && !shown.includes('{{') && studio.apps.length > 0 && (
+        <Row label="App">
+          <AppChoice place={shown} />
+        </Row>
+      )}
+    </>
   )
-  switch (param.type) {
+}
+
+const PLACE_NAME = /^(place|app)$/i
+
+/** The field for a value of one kind: for the settings of a module, and for what they start with. */
+export function ValueField({ type, name, label, values, value, onChange }: { type: string; name: string; label: string; values: readonly string[]; value: Json | undefined; onChange: (v: Json | undefined) => void }) {
+  switch (type) {
     case 'number':
-      return row(<NumberField label={param.label} value={shown} words={tokenNames('size')} onChange={set} />)
+      return <NumberField label={label} value={value} words={tokenNames('size')} onChange={onChange} />
     case 'color':
-      return row(<ColorField label={param.label} value={shown} onChange={set} none={false} />)
+      return <ColorField label={label} value={value} onChange={onChange} none={false} />
     case 'choice':
-      return row(<Choice label={param.label} value={String(shown ?? '')} options={param.values.map((v) => [v, v] as const)} onChange={set} />)
+      return <Choice label={label} value={String(value ?? '')} options={values.map((v) => [v, v.replace(/^\$\w+\./, '')] as const)} onChange={onChange} />
     case 'icon':
-      return row(<IconPicker label={param.label} value={shown} onChange={set} />)
+      return <IconPicker label={label} value={value} onChange={onChange} />
     case 'condition':
-      return (
-        <Row label={param.label} wide>
-          <OnOff label={param.label} value={shown} onChange={set} />
-          {reset}
-        </Row>
-      )
+      return <OnOff label={label} value={value} onChange={onChange} />
     case 'expression':
-      return row(<Formula label={param.label} value={shown} onChange={set} />)
+      return <BareFormula label={label} value={value} onChange={onChange} />
     case 'action':
-      return (
-        <Row label={param.label} wide>
-          <ActionList label={param.label} value={shown} onChange={set} />
-        </Row>
-      )
+      return <ActionList label={label} value={value} onChange={onChange} />
     default:
-      if (/^(place|app)$/i.test(param.name)) {
-        return (
-          <>
-            {row(<PlaceField label={param.label} value={shown} onChange={set} />)}
-            {typeof shown === 'string' && shown && !shown.includes('{{') && studio.apps.length > 0 && (
-              <Row label="App">
-                <AppChoice place={shown} />
-              </Row>
-            )}
-          </>
-        )
-      }
-      return row(
-        <Bindable label={param.label} value={shown} onChange={set}>
-          <Field label={param.label} value={typeof shown === 'string' ? shown : ''} onChange={set} />
-        </Bindable>,
-      )
+      return PLACE_NAME.test(name) ? <PlaceField label={label} value={value} onChange={onChange} /> : <TextField label={label} value={value} onChange={onChange} />
   }
 }
 
@@ -310,10 +351,10 @@ function OnOff({ value, onChange, label }: { value: Json | undefined; onChange: 
 }
 
 /** A bare formula, with the list of data to start from. */
-function Formula({ value, onChange, label }: { value: Json | undefined; onChange: (v: Json | undefined) => void; label: string }) {
+function BareFormula({ value, onChange, label }: { value: Json | undefined; onChange: (v: Json | undefined) => void; label: string }) {
   return (
     <div className="bindable">
-      <Field label={label} mono value={typeof value === 'string' ? value : value === undefined ? '' : String(value)} onChange={(t) => onChange(t.trim() || undefined)} />
+      <Formula label={label} wanted="" optional lines={1} value={typeof value === 'string' ? value : value === undefined ? '' : String(value)} onChange={(t) => onChange(t.trim() || undefined)} />
       <Popover face={<Icon name="data" />} label={`${label}: choose data`} className="icon-button">
         {(close) => (
           <DataList
@@ -344,7 +385,7 @@ function PlaceField({ value, onChange, label }: { value: Json | undefined; onCha
   )
 }
 
-function IconPicker({ value, onChange, label, folder = 'icons' }: { value: Json | undefined; onChange: (v: string) => void; label: string; folder?: 'icons' | 'images' }) {
+export function IconPicker({ value, onChange, label, folder = 'icons' }: { value: Json | undefined; onChange: (v: string) => void; label: string; folder?: 'icons' | 'images' }) {
   const doc = editor().doc
   const files = [...doc.files.keys()].filter((p) => p.startsWith(`assets/${folder}/`)).sort()
   const name = typeof value === 'string' && value ? value.slice(value.lastIndexOf('/') + 1).replace(/\.\w+$/, '') : 'Choose'
@@ -477,17 +518,23 @@ function Place({ entry, node, set }: Own) {
     <Section title="Position and size">
       {free && axis('x')}
       {free && axis('y')}
-      <Row label="Width">{size('width')}</Row>
-      <Row label="Height">{size('height')}</Row>
+      <P entry={entry} label="Width" path={['box', 'width']}>
+        {size('width')}
+      </P>
+      <P entry={entry} label="Height" path={['box', 'height']}>
+        {size('height')}
+      </P>
       {parent && (parent.layout === 'row' || parent.layout === 'column') && (
         <Check value={typeof box['grow'] === 'number' && box['grow'] > 0} onChange={(v) => setBox('grow', v ? 1 : undefined)}>
           Takes the space that is left
         </Check>
       )}
       {parent && !free && <p className="note">The container around it decides where it is. Drag it to change the order.</p>}
-      <Check value={hasOwnBox(entry.node, screen)} onChange={(v) => setOwnBox(editor(), entry.id, v)}>
-        A place of its own on “{screen}” screens
-      </Check>
+      {!belongsTo(editor().doc, entry.file, screen) && (
+        <Check value={hasOwnBox(entry.node, screen)} onChange={(v) => setOwnBox(editor(), entry.id, v)}>
+          A place of its own on {screenLabel(screen)} screens
+        </Check>
+      )}
     </Section>
   )
 }
@@ -511,56 +558,56 @@ function Content({ entry, node, set }: Own) {
     case 'text':
       return (
         <Section title="Text">
-          <Bindable label="Text" value={node['text']} onChange={(v) => set(['text'], v ?? 'Text', 'Change text')}>
-            <Field id="field-text" label="Text" lines={2} value={typeof node['text'] === 'string' ? node['text'] : ''} onChange={(t) => set(['text'], t, 'Change text')} />
-          </Bindable>
-          <Row label="Without data">
+          <P entry={entry} label="Says" path={['text']} wide>
+            <TextField id="field-text" label="Text" value={node['text']} onChange={(t) => set(['text'], t ?? 'Text', 'Change text')} />
+          </P>
+          <P entry={entry} label="Without data" path={['fallback']}>
             <Field label="Shown when there is no value" value={typeof node['fallback'] === 'string' ? node['fallback'] : ''} placeholder="—" onChange={(t) => set(['fallback'], t === '' ? undefined : t)} />
-          </Row>
-          <Row label="Style">
+          </P>
+          <P entry={entry} label="Style" path={['style']}>
             <Choice label="Text style" value={String(node['style'] ?? '')} options={tokenNames('type').map((t) => [t, t.slice(6)] as const)} onChange={(v) => set(['style'], v, 'Change text style')} />
-          </Row>
-          <Row label="Colour">
+          </P>
+          <P entry={entry} label="Colour" path={['color']}>
             <ColorField label="Text colour" value={node['color']} onChange={(v) => set(['color'], v, 'Change colour')} none={false} />
-          </Row>
-          <Row label="Alignment">
+          </P>
+          <P entry={entry} label="Alignment" path={['align']}>
             <Switch label="Alignment" value={String(node['align'] ?? 'start')} options={FLOW.map(([v, l]) => [v, l, l] as const)} onChange={(v) => set(['align'], v === 'start' ? undefined : v)} />
-          </Row>
-          <Row label="Lines">
+          </P>
+          <P entry={entry} label="Lines" path={['maxLines']}>
             <NumberField label="Most lines" value={node['maxLines']} placeholder="1" min={1} max={100} onChange={(v) => set(['maxLines'], v)} />
-          </Row>
-          <Row label="If too long">
+          </P>
+          <P entry={entry} label="If too long" path={['overflow']}>
             <Choice label="Text that is too long" value={String(node['overflow'] ?? 'ellipsis')} options={[['ellipsis', 'Ends with …'], ['clip', 'Is cut off']]} onChange={(v) => set(['overflow'], v === 'ellipsis' ? undefined : v)} />
-          </Row>
+          </P>
         </Section>
       )
     case 'icon':
       return (
         <Section title="Icon">
-          <Row label="Drawing">
+          <P entry={entry} label="Drawing" path={['icon']}>
             <Bindable label="Icon" value={node['icon']} kinds={['picture']} onChange={(v) => set(['icon'], v ?? [...doc.files.keys()].find((p) => p.startsWith('assets/icons/')) ?? '')}>
               <IconPicker label="Icon" value={node['icon']} onChange={(v) => set(['icon'], v, 'Change icon')} />
             </Bindable>
-          </Row>
-          <Row label="Size">
+          </P>
+          <P entry={entry} label="Size" path={['size']}>
             <NumberField label="Icon size" value={node['size']} words={tokenNames('size')} min={1} onChange={(v) => set(['size'], v)} />
-          </Row>
-          <Row label="Colour">
+          </P>
+          <P entry={entry} label="Colour" path={['color']}>
             <ColorField label="Icon colour" value={node['color']} onChange={(v) => set(['color'], v, 'Change colour')} />
-          </Row>
+          </P>
         </Section>
       )
     case 'image':
       return (
         <Section title="Image">
-          <Row label="Picture">
+          <P entry={entry} label="Picture" path={['src']}>
             <Bindable label="Picture" value={node['src']} kinds={['picture']} onChange={(v) => set(['src'], v ?? [...doc.files.keys()].find((p) => p.startsWith('assets/images/')) ?? '{{ media.albumArt }}')}>
               <IconPicker label="Picture" folder="images" value={node['src']} onChange={(v) => set(['src'], v, 'Change picture')} />
             </Bindable>
-          </Row>
-          <Row label="Fills its box">
+          </P>
+          <P entry={entry} label="Fills its box" path={['fit']}>
             <Choice label="How it fills its box" value={String(node['fit'] ?? 'cover')} options={[['cover', 'Completely, cut off'], ['contain', 'Whole picture'], ['fill', 'Stretched']]} onChange={(v) => set(['fit'], v)} />
-          </Row>
+          </P>
         </Section>
       )
     case 'shape':
@@ -570,10 +617,10 @@ function Content({ entry, node, set }: Own) {
             <Choice label="Form" value={String(node['shape'] ?? 'rect')} options={[['rect', 'Rectangle'], ['ellipse', 'Circle'], ['line', 'Line'], ['arc', 'Arc'], ...(node['shape'] === 'path' ? ([['path', 'Outline']] as const) : [])]} onChange={(v) => changeShape(entry.id, v, node)} />
           </Row>
           {node['shape'] === 'arc' && (
-            <Row label="From, to">
+            <P entry={entry} label="From, to" path={['start']}>
               <NumberField label="Start angle" value={node['start']} placeholder="0" onChange={(v) => set(['start'], v)} />
               <NumberField label="End angle" value={node['end']} placeholder="360" onChange={(v) => set(['end'], v)} />
-            </Row>
+            </P>
           )}
         </Section>
       )
@@ -581,54 +628,56 @@ function Content({ entry, node, set }: Own) {
     case 'gauge':
       return (
         <Section title={entry.type === 'gauge' ? 'Gauge' : 'Level'}>
-          <Row label="Value, 0 to 1" wide>
-            <Bindable label="Value" kinds={['number']} value={node['value']} onChange={(v) => set(['value'], typeof v === 'string' ? levelOf(v) : (v ?? 0.5), 'Change value')}>
+          <P entry={entry} label="Value, 0 to 1" path={['value']} wide>
+            <Bindable label="Value" level kinds={['number']} value={node['value']} onChange={(v) => set(['value'], typeof v === 'string' ? levelOf(v) : (v ?? 0.5), 'Change value')}>
               <NumberField label="Value" value={node['value']} min={0} max={1} step={0.05} onChange={(v) => set(['value'], v ?? 0)} />
             </Bindable>
-          </Row>
-          <Row label="Filled part">
+          </P>
+          <P entry={entry} label="Filled part" path={['fill']}>
             <ColorField label="Colour of the filled part" value={node['fill']} onChange={(v) => set(['fill'], v, 'Change colour')} />
-          </Row>
-          <Row label="Background">
+          </P>
+          <P entry={entry} label="Background" path={['track']}>
             <ColorField label="Colour of the background" value={node['track']} onChange={(v) => set(['track'], v, 'Change colour')} />
-          </Row>
+          </P>
           {entry.type === 'gauge' ? (
             <>
-              <Row label="From, to">
-                <NumberField label="Start angle" value={node['startAngle']} onChange={(v) => set(['startAngle'], v)} />
-                <NumberField label="End angle" value={node['endAngle']} onChange={(v) => set(['endAngle'], v)} />
-              </Row>
-              <Row label="Line width">
+              <P entry={entry} label="From, degrees" path={['startAngle']}>
+                <NumberField label="Start angle" value={node['startAngle']} placeholder="-135" onChange={(v) => set(['startAngle'], v)} />
+              </P>
+              <P entry={entry} label="To, degrees" path={['endAngle']}>
+                <NumberField label="End angle" value={node['endAngle']} placeholder="135" onChange={(v) => set(['endAngle'], v)} />
+              </P>
+              <P entry={entry} label="Line width" path={['thickness']}>
                 <NumberField label="Line width" value={node['thickness']} min={1} onChange={(v) => set(['thickness'], v)} />
-              </Row>
-              <Row label="Ends">
+              </P>
+              <P entry={entry} label="Ends" path={['cap']}>
                 <Choice label="Ends of the line" value={String(node['cap'] ?? 'butt')} options={[['butt', 'Straight'], ['round', 'Round']]} onChange={(v) => set(['cap'], v)} />
-              </Row>
+              </P>
             </>
           ) : (
-            <Row label="Fills up">
+            <P entry={entry} label="Fills up" path={['direction']}>
               <Choice label="Direction" value={String(node['direction'] ?? 'right')} options={[['right', 'To the right'], ['left', 'To the left'], ['up', 'Upwards'], ['down', 'Downwards']]} onChange={(v) => set(['direction'], v === 'right' ? undefined : v)} />
-            </Row>
+            </P>
           )}
         </Section>
       )
     case 'repeat':
       return (
         <Section title="List">
-          <Row label="Shows">
+          <P entry={entry} label="Shows" path={['source']}>
             <Choice label="List" value={String(node['source'] ?? '')} options={CATALOG.filter((k) => k.kind === 'list').map((k) => [k.key, k.label.replace(/:.*/, '')] as const)} onChange={(v) => set(['source'], v)} />
-          </Row>
-          <Row label="At most">
+          </P>
+          <P entry={entry} label="At most" path={['limit']}>
             <NumberField label="Most items" value={node['limit']} placeholder="500" min={1} max={1000} onChange={(v) => set(['limit'], v)} />
-          </Row>
+          </P>
         </Section>
       )
     case 'scroll':
       return (
         <Section title="Scrolling">
-          <Row label="Direction">
+          <P entry={entry} label="Direction" path={['direction']}>
             <Choice label="Direction" value={String(node['direction'] ?? 'vertical')} options={[['vertical', 'Up and down'], ['horizontal', 'Sideways']]} onChange={(v) => set(['direction'], v)} />
-          </Row>
+          </P>
         </Section>
       )
     default:
@@ -640,7 +689,7 @@ function Content({ entry, node, set }: Own) {
 function levelOf(text: string): string {
   const m = /^\{\{\s*format\(\s*([A-Za-z0-9._-]+)\s*,[^)]*\)\s*\}\}$/.exec(text)
   const key = m?.[1] ?? /^\{\{\s*([A-Za-z0-9._-]+)\s*\}\}$/.exec(text)?.[1]
-  return key ? `{{ ${key} ?? 0 }}` : text
+  return key ? levelBinding(key, CATALOG.find((k) => k.key === key)?.quantity ?? '') : text
 }
 
 function changeShape(id: string, shape: string, node: JsonObject) {
@@ -677,33 +726,33 @@ function Arrangement({ entry, node, set }: Own) {
         <Choice label="Arrangement" value={type} options={[['free', 'Freely'], ['row', 'In a row'], ['column', 'In a column'], ['grid', 'In a grid']]} onChange={arrange} />
       </Row>
       {type !== 'free' && (
-        <Row label="Gap">
+        <P entry={entry} label="Gap" path={['layout', 'gap']}>
           <NumberField label="Gap" value={layout['gap']} placeholder="0" min={0} words={spaces} onChange={(v) => change('gap', v)} />
-        </Row>
+        </P>
       )}
       {type === 'grid' && (
-        <Row label="Columns">
+        <P entry={entry} label="Columns" path={['layout', 'columns']}>
           <NumberField label="Columns" value={layout['columns']} min={1} max={64} onChange={(v) => change('columns', v ?? 1)} />
-        </Row>
+        </P>
       )}
       {(type === 'row' || type === 'column') && (
         <>
-          <Row label={type === 'row' ? 'Vertically' : 'Horizontally'}>
+          <P entry={entry} label={type === 'row' ? 'Vertically' : 'Horizontally'} path={['layout', 'align']}>
             <Choice
               label="Across the direction"
               value={String(layout['align'] ?? 'start')}
               options={[['start', type === 'row' ? 'Top' : 'Left'], ['center', 'Centre'], ['end', type === 'row' ? 'Bottom' : 'Right'], ['stretch', 'Stretched'], ...(type === 'row' ? ([['baseline', 'On the text line']] as const) : [])]}
               onChange={(v) => change('align', v === 'start' ? undefined : v)}
             />
-          </Row>
-          <Row label="Spread">
+          </P>
+          <P entry={entry} label="Spread" path={['layout', 'justify']}>
             <Choice label="Along the direction" value={String(layout['justify'] ?? 'start')} options={[['start', 'At the start'], ['center', 'In the middle'], ['end', 'At the end'], ['between', 'From edge to edge']]} onChange={(v) => change('justify', v === 'start' ? undefined : v)} />
-          </Row>
+          </P>
         </>
       )}
-      <Row label="Padding">
+      <P entry={entry} label="Padding" path={['padding']}>
         <Sides value={node['padding']} words={spaces} onChange={(v) => set(['padding'], v, 'Change padding')} />
-      </Row>
+      </P>
       <Check value={node['clip'] === true} onChange={(v) => set(['clip'], v || undefined)}>
         Cuts off what reaches over the edge
       </Check>
@@ -740,44 +789,86 @@ function Look({ entry, node, set }: Own) {
   const boxed = BOXES.has(entry.type)
   const stroke = isObject(node['stroke']) ? node['stroke'] : null
   const shadow = isObject(node['shadow']) ? node['shadow'] : null
+  const shadows = tokenNames('shadow')
   const line = node['shape'] === 'line' || node['shape'] === 'arc'
   const rounded = (boxed && !line && node['shape'] !== 'ellipse') || entry.type === 'image' || entry.type === 'icon' || entry.type === 'progress'
   return (
     <Section title="Appearance">
       {boxed && !line && (
-        <Row label="Fill">
-          <ColorField label="Fill" value={node['fill']} onChange={(v) => set(['fill'], v, 'Change fill')} />
-        </Row>
+        <P entry={entry} label="Fill" path={['fill']}>
+          <ColorField gradients label="Fill" value={node['fill']} onChange={(v) => set(['fill'], v, 'Change fill')} />
+        </P>
       )}
       {boxed && (
-        <Row label={line ? 'Line' : 'Border'}>
-          <ColorField label={line ? 'Line colour' : 'Border colour'} value={stroke?.['color']} none={!line} onChange={(v) => set(['stroke'], v === undefined ? undefined : { width: 1, ...stroke, color: v }, 'Change border')} />
-          {stroke && <NumberField label="Line width" value={stroke['width']} placeholder="1" min={0} words={tokenNames('stroke')} onChange={(v) => set(['stroke', 'width'], v)} />}
-        </Row>
+        <P entry={entry} label={line ? 'Line' : 'Border'} path={['stroke', 'color']}>
+          <ColorField label={line ? 'Line colour' : 'Border colour'} value={stroke?.['color']} none={!line} onChange={(v) => (stroke && v !== undefined ? set(['stroke', 'color'], v, 'Change border') : set(['stroke'], v === undefined ? undefined : { color: v, width: 1 }, 'Change border'))} />
+        </P>
+      )}
+      {boxed && stroke && (
+        <P entry={entry} label="Line width" path={['stroke', 'width']}>
+          <NumberField label="Line width" value={stroke['width']} placeholder="1" min={0} words={tokenNames('stroke')} onChange={(v) => set(['stroke', 'width'], v)} />
+        </P>
+      )}
+      {line && (
+        <P entry={entry} label="Ends" path={['stroke', 'cap']}>
+          <Choice label="Ends of the line" value={String(stroke?.['cap'] ?? 'butt')} options={[['butt', 'Straight'], ['round', 'Round']]} onChange={(v) => set(['stroke', 'cap'], v === 'butt' ? undefined : v)} />
+        </P>
       )}
       {rounded && (
-        <Row label="Corners">
+        <P entry={entry} label="Corners" path={['radius']}>
           <Sides value={node['radius']} words={tokenNames('radius')} names={['Top left', 'Top right', 'Bottom right', 'Bottom left']} onChange={(v) => set(['radius'], v, 'Change corners')} />
-        </Row>
+        </P>
       )}
       {boxed && (
-        <Row label="Shadow">
-          <ColorField label="Shadow colour" value={shadow?.['color']} onChange={(v) => set(['shadow'], v === undefined ? undefined : { x: 0, y: 8, blur: 24, ...shadow, color: v }, 'Change shadow')} />
-        </Row>
+        <P entry={entry} label="Shadow" path={['shadow']}>
+          {shadows.length > 0 && (
+            <Choice
+              label="Shadow"
+              value={typeof node['shadow'] === 'string' ? node['shadow'] : shadow ? 'own' : ''}
+              options={[['', 'None'], ...shadows.map((t) => [t, t.slice(8)] as const), ['own', 'Its own']]}
+              onChange={(v) => set(['shadow'], v === '' ? undefined : v === 'own' ? { x: 0, y: 8, blur: 24, color: '#00000080' } : v, 'Change shadow')}
+            />
+          )}
+          {(shadow || shadows.length === 0) && (
+            <ColorField label="Shadow colour" value={shadow?.['color']} onChange={(v) => set(['shadow'], v === undefined ? undefined : { x: 0, y: 8, blur: 24, ...shadow, color: v }, 'Change shadow')} />
+          )}
+        </P>
       )}
       {shadow && (
-        <Row label="Offset, softness">
+        <P entry={entry} label="Offset, softness" path={['shadow', 'x']}>
           <NumberField label="Shadow to the right" value={shadow['x']} placeholder="0" onChange={(v) => set(['shadow', 'x'], v ?? 0)} />
           <NumberField label="Shadow downwards" value={shadow['y']} placeholder="0" onChange={(v) => set(['shadow', 'y'], v ?? 0)} />
           <NumberField label="Softness of the shadow" value={shadow['blur']} placeholder="0" min={0} onChange={(v) => set(['shadow', 'blur'], v ?? 0)} />
+        </P>
+      )}
+      <P entry={entry} label="Opacity" path={['opacity']}>
+        <NumberField label="Opacity" value={node['opacity']} placeholder="1" min={0} max={1} step={0.05} onChange={(v) => set(['opacity'], v, 'Change opacity')} />
+      </P>
+      {entry.holder !== 'root' && (
+        <Row label="Turned by" wide={isBound(node['rotate'])}>
+          <Bindable label="Turned by degrees" kinds={['number']} value={node['rotate']} onChange={(v) => set(['rotate'], v, 'Turn')}>
+            <NumberField label="Turned by degrees" value={node['rotate']} placeholder="0" min={-3600} max={3600} onChange={(v) => set(['rotate'], v || undefined, 'Turn')} />
+          </Bindable>
         </Row>
       )}
-      <Row label="Opacity">
-        <NumberField label="Opacity" value={node['opacity']} placeholder="1" min={0} max={1} step={0.05} onChange={(v) => set(['opacity'], v, 'Change opacity')} />
-      </Row>
+      {node['rotate'] !== undefined && (
+        <P entry={entry} label="Around" path={['pivot']}>
+          <Choice label="The point it turns around" value={pivotName(node['pivot'])} options={[...PIVOTS.map(([id, l]) => [id, l] as const), ...(pivotName(node['pivot']) === 'own' ? ([['own', 'Its own point']] as const) : [])]} onChange={(v) => set(['pivot'], PIVOTS.find(([id]) => id === v)?.[2]?.slice())} />
+        </P>
+      )}
     </Section>
   )
 }
+
+const PIVOTS: readonly (readonly [string, string, readonly number[] | null])[] = [
+  ['center', 'Its middle', null],
+  ['bottom', 'Its lower edge', [0.5, 1]],
+  ['top', 'Its upper edge', [0.5, 0]],
+  ['left', 'Its left edge', [0, 0.5]],
+  ['right', 'Its right edge', [1, 0.5]],
+]
+
+const pivotName = (v: Json | undefined) => (v === undefined ? 'center' : (PIVOTS.find(([, , p]) => String(p) === String(v))?.[0] ?? 'own'))
 
 // ------------------------------------------------------------------------------------------------ actions
 
@@ -788,15 +879,23 @@ function Actions({ entry, node, set }: Own) {
   if (entry.type === 'pageHost' || entry.type === 'slot') return null
   return (
     <Section title="When pressed" closed={count === 0}>
-      <Row label="Tap" wide>
+      <P entry={entry} label="Tap" path={['on', 'tap']} wide>
         <ActionList label="Tap" value={on['tap']} onChange={(v) => set(['on', 'tap'], v, 'Change action')} />
-      </Row>
-      <Row label="Press and hold" wide>
+      </P>
+      <P entry={entry} label="Press and hold" path={['on', 'longPress']} wide>
         <ActionList label="Press and hold" value={on['longPress']} onChange={(v) => set(['on', 'longPress'], v, 'Change action')} />
-      </Row>
+      </P>
+      {entry.type === 'input' && (
+        <P entry={entry} label="Enter on the keyboard" path={['on', 'submit']} wide>
+          <ActionList label="Enter on the keyboard" value={on['submit']} onChange={(v) => set(['on', 'submit'], v, 'Change action')} />
+        </P>
+      )}
     </Section>
   )
 }
+
+/** What an app for a car can be asked to set. Each app offers a part of it. */
+const SETTABLE = CATALOG.filter((k) => k.key.startsWith('vehicle.climate.')).map((k) => [`${k.key}.set`, k.label] as const)
 
 function ActionList({ value, onChange, label }: { value: Json | undefined; onChange: (v: Json | undefined) => void; label: string }) {
   const s = useStudio()
@@ -813,7 +912,11 @@ function ActionList({ value, onChange, label }: { value: Json | undefined; onCha
       else if (p.kind === 'state') out[p.name] = s.frame?.theme.states[0]?.name ?? ''
       else out[p.name] = ''
     }
-    return out
+    return name === 'command' ? toSet(SETTABLE[0]![0]) : out
+  }
+  const toSet = (key: string): JsonObject => {
+    const read = key.replace(/\.set$/, '')
+    return { do: 'command', key, value: commandValue(read, CATALOG.find((k) => k.key === read)?.kind ?? 'number') }
   }
   return (
     <div className="actions">
@@ -836,6 +939,8 @@ function ActionList({ value, onChange, label }: { value: Json | undefined; onCha
                     <Choice label={p.label} value={v} options={doc.pages.map((x) => [x.id, x.name] as const)} onChange={change} />
                   ) : p.kind === 'target' ? (
                     <Choice label={p.label} value={v} options={SYSTEM_TARGETS.map((x) => [x.id, x.label] as const)} onChange={change} />
+                  ) : p.kind === 'command' ? (
+                    <Choice label={p.label} value={v} options={SETTABLE} onChange={(key) => put(toSet(key))} />
                   ) : p.kind === 'place' ? (
                     <PlaceField label={p.label} value={v} onChange={change} />
                   ) : p.kind === 'state' ? (
@@ -866,17 +971,21 @@ const OPERATORS: Record<string, readonly (readonly [Operator, string])[]> = {
 }
 
 function Visibility({ entry, node, set }: Own) {
+  const s = useStudio()
   if (entry.type === 'pageHost') return null
   const v = typeof node['visibleWhen'] === 'string' ? node['visibleWhen'] : undefined
   return (
     <Section title="Visibility" closed={v === undefined}>
-      <Condition label="Shown when" value={v} onChange={(x) => set(['visibleWhen'], x, 'Change visibility')} />
+      <P entry={entry} label="Shown" path={['visibleWhen']} wide>
+        <Condition label="Shown when" value={v} onChange={(x) => set(['visibleWhen'], x, 'Change visibility')} />
+      </P>
+      {s.editor!.only && canRemove(entry) && <p className="note">To leave it out on {screenLabel(s.editor!.screen)} screens altogether, press Delete.</p>}
     </Section>
   )
 }
 
 /** "Data, comparison, value", or a formula for everything else. */
-function Condition({ value, onChange, label }: { value: string | undefined; onChange: (v: string | undefined) => void; label: string }) {
+export function Condition({ value, onChange, label, always = true }: { value: string | undefined; onChange: (v: string | undefined) => void; label: string; always?: boolean }) {
   const simple = value === undefined ? null : parseCondition(value)
   const [formula, setFormula] = useState(value !== undefined && !simple)
   const picker = (face: ReactNode, className: string) => (
@@ -884,8 +993,9 @@ function Condition({ value, onChange, label }: { value: string | undefined; onCh
       {(close) => (
         <DataList
           onPick={(key, _, kind) => {
-            const op = (OPERATORS[kind] ?? OPERATORS['other']!)[0]![0]
-            onChange(writeCondition({ key, op, value: kind === 'number' ? '0' : kind === 'text' ? '' : '' }, kind === 'text'))
+            // What is shown only sometimes is mostly shown when there is something to show.
+            if (value === undefined) onChange(firstCondition(key, kind))
+            else onChange(writeCondition({ key, op: (OPERATORS[kind] ?? OPERATORS['other']!)[0]![0], value: kind === 'number' ? '0' : '' }, kind === 'text'))
             setFormula(false)
             close()
           }}
@@ -904,62 +1014,66 @@ function Condition({ value, onChange, label }: { value: string | undefined; onCh
   const info = simple ? CATALOG.find((k) => k.key === simple.key) : null
   const ops = OPERATORS[info?.kind ?? 'other'] ?? OPERATORS['other']!
   const asks = simple && !['available', 'missing', 'true', 'false'].includes(simple.op)
+  const press = value.trim() === 'pressed'
+  const now = editor().getState()
+  // Settings of the open module that are numbers, such as the value from which something is too hot.
+  const limits = now.target.kind === 'component' ? paramsOf(now.doc, now.target.name).flatMap((p) => (p.type === 'number' ? [[p.name, p.label] as const] : [])) : []
   return (
     <div className="condition">
       {simple && !formula ? (
         <>
-          {picker(info?.label ?? simple.key, 'color-button')}
+          {picker(keyLabel(simple.key), 'color-button')}
           <Choice label="Comparison" value={simple.op} options={ops} onChange={(op) => onChange(writeCondition({ ...simple, op: op as Operator }, info?.kind === 'text'))} />
-          {asks && <Field label="Compared with" value={simple.value} onChange={(t) => (info?.kind === 'number' && !/^-?\d+(\.\d+)?$/.test(t) ? false : onChange(writeCondition({ ...simple, value: t }, info?.kind === 'text')))} />}
+          {asks && info?.kind === 'number' && (
+            <div className="limit">
+              {isSetting(simple.value) ? (
+                <span className="chip setting">{keyLabel(simple.value)}</span>
+              ) : (
+                <QuantityField label="Compared with" quantity={info.quantity} value={Number(simple.value)} onChange={(v) => onChange(writeCondition({ ...simple, value: String(v) }, false))} />
+              )}
+              {limits.length > 0 && (
+                <Popover face={<Icon name="setting" />} label={`${label}: compare with a setting`} className={isSetting(simple.value) ? 'icon-button active' : 'icon-button'} width={220}>
+                  {(close) => (
+                    <>
+                      {[['', 'A fixed number'] as const, ...limits].map(([v, name]) => (
+                        <button
+                          key={v}
+                          className="popover-action"
+                          onClick={() => {
+                            onChange(writeCondition({ ...simple, value: v ? `props.${v}` : '0' }, false))
+                            close()
+                          }}
+                        >
+                          {name}
+                        </button>
+                      ))}
+                    </>
+                  )}
+                </Popover>
+              )}
+            </div>
+          )}
+          {asks && info?.kind !== 'number' && <Field label="Compared with" value={simple.value} onChange={(t) => onChange(writeCondition({ ...simple, value: t }, info?.kind === 'text'))} />}
         </>
+      ) : press ? (
+        picker('It is pressed', 'color-button')
       ) : (
-        <Field label={`${label}, formula`} mono lines={2} value={value} onChange={(t) => (t.trim() ? onChange(t) : false)} />
+        <Formula label={`${label}, formula`} wanted="boolean" value={value} onChange={onChange} />
       )}
       <div className="condition-foot">
-        {simple && (
+        {simple ? (
           <button className="link" onClick={() => setFormula(!formula)}>
             {formula ? 'Simple view' : 'Formula'}
           </button>
+        ) : (
+          picker('Choose data', 'link')
         )}
-        <button className="link" onClick={() => onChange(undefined)}>
-          Remove
-        </button>
+        {always && (
+          <button className="link" onClick={() => onChange(undefined)}>
+            Remove
+          </button>
+        )}
       </div>
     </div>
-  )
-}
-
-// ------------------------------------------------------------------------------------------------ motion
-
-const APPEARS: Record<string, JsonObject> = {
-  fade: { opacity: 0 },
-  rise: { opacity: 0, translate: [0, 24] },
-  grow: { opacity: 0, scale: 0.9 },
-}
-/** The properties of each type that change with data. */
-const MOVING: Record<string, readonly string[]> = { progress: ['value'], gauge: ['value'], text: ['color', 'opacity'], icon: ['color', 'opacity'], shape: ['fill', 'opacity'], frame: ['fill', 'opacity'] }
-
-function Motion({ entry, node, set }: Own) {
-  const motions = tokenNames('motion')
-  if (motions.length === 0 || entry.type === 'pageHost') return null
-  const enter = isObject(node['enter']) ? node['enter'] : null
-  const from = isObject(enter?.['from']) ? enter['from'] : null
-  const appears = !enter ? '' : from && 'scale' in from ? 'grow' : from && 'translate' in from ? 'rise' : 'fade'
-  const moving = MOVING[entry.type]
-  const transitions = isObject(node['transitions']) ? node['transitions'] : {}
-  const change = moving ? transitions[moving[0]!] : undefined
-  const names = motions.map((m) => [m, m.slice(8)] as const)
-  return (
-    <Section title="Motion" closed={!enter && change === undefined}>
-      <Row label="Appears">
-        <Choice label="How it appears" value={appears} options={[['', 'At once'], ['fade', 'Fading in'], ['rise', 'Rising'], ['grow', 'Growing']]} onChange={(v) => set(['enter'], v ? { ...(enter ?? { motion: motions[0]! }), from: APPEARS[v]! } : undefined, 'Change motion')} />
-        {enter && <Choice label="Speed of appearing" value={String(enter['motion'] ?? '')} options={names} onChange={(v) => set(['enter', 'motion'], v)} />}
-      </Row>
-      {moving && (
-        <Row label="Changes">
-          <Choice label="How changes happen" value={typeof change === 'string' ? change : ''} options={[['', 'At once'], ...names]} onChange={(v) => set(['transitions'], v ? { ...transitions, ...Object.fromEntries(moving.map((m) => [m, v])) } : undefined, 'Change motion')} />
-        </Row>
-      )}
-    </Section>
   )
 }

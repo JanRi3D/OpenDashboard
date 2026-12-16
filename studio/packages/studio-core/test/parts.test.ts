@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACTIONS, ELEMENTS, Editor, Preview, formatJson, insertNode, insertionIndex, parseBinding, parseCondition, setIn, snap, snapTargets, writeBinding, writeCondition, type Json } from '../src/index.ts'
+import { ACTIONS, ELEMENTS, Editor, Preview, commandValue, formatJson, insertNode, insertionIndex, parseBinding, parseCondition, setIn, snap, snapTargets, writeBinding, writeCondition, type Json } from '../src/index.ts'
 import { frameOf, readTheme } from './support.ts'
 
 describe('JSON', () => {
@@ -75,14 +75,14 @@ describe('the library', () => {
     const doc = readTheme()
     for (const e of ELEMENTS) {
       const editor = new Editor(doc)
-      const id = insertNode(editor, 'home.root', e.make(doc))
+      const id = insertNode(editor, 'home.root', e.make(doc))!
       expect(new Preview().check(editor.doc).problems, e.id).toEqual([])
       expect(frameOf(editor).placed.get(id)?.shown, e.id).toBe(true)
     }
   })
 
   it('offers actions the engine knows', () => {
-    const values: Record<string, Json> = { page: 'home', place: 'home.1', package: 'a.b', state: 'open', text: 'true', option: 'accent', target: 'menu' }
+    const values: Record<string, Json> = { page: 'home', place: 'home.1', package: 'a.b', state: 'open', text: 'true', option: 'accent', target: 'menu', command: 'vehicle.climate.fan.set' }
     for (const a of ACTIONS) {
       const doc = readTheme()
       const theme = { ...doc.theme, state: { open: { type: 'boolean', default: false } } }
@@ -90,6 +90,15 @@ describe('the library', () => {
       const action = { do: a.name, ...Object.fromEntries(a.params.map((p) => [p.name, a.name === 'state.set' && p.name === 'value' ? true : values[p.kind]!])) }
       insertNode(editor, 'home.root', { type: 'shape', id: 's', shape: 'rect', box: { width: 10, height: 10 }, on: { tap: [action] } })
       expect(new Preview().check(editor.doc).problems, a.name).toEqual([])
+    }
+  })
+
+  it('suggests values for the car that the engine understands', () => {
+    for (const [key, kind] of [['vehicle.climate.fan', 'number'], ['vehicle.climate.temperature.driver', 'number'], ['vehicle.climate.cooling', 'boolean']] as const) {
+      const editor = new Editor(readTheme())
+      const action = { do: 'command', key: `${key}.set`, value: commandValue(key, kind) }
+      insertNode(editor, 'home.root', { type: 'shape', id: 's', shape: 'rect', box: { width: 10, height: 10 }, on: { tap: [action] } })
+      expect(new Preview().check(editor.doc).problems, key).toEqual([])
     }
   })
 })

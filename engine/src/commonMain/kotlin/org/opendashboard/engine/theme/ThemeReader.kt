@@ -39,7 +39,7 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
             "engine", "requires", "uses", "screens", "previews", "files",
         )
         private val THEME_KEYS = setOf(
-            "tokens", "palettes", "modes", "options", "fonts", "screens", "state", "shell", "pages", "start",
+            "tokens", "palettes", "modes", "options", "fonts", "screens", "state", "shell", "pages", "start", "pager",
         )
         private val STYLE_KEYS = setOf("font", "weight", "size", "lineHeight", "tracking", "digits", "case")
         private val NUMBER_GROUPS = setOf("size", "space", "radius", "stroke")
@@ -214,7 +214,12 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
         }
         val kind = src.text(src.need(m, "kind", "The manifest"), "'kind'")
         if (kind != null && kind != "theme") {
-            src.error("manifest.kind", "'kind' must be 'theme' for a theme package, but is '$kind'", m["kind"])
+            src.error(
+                "manifest.kind",
+                if (kind == "module") "This file holds modules, not a whole theme. Open a theme in OpenDashboard Studio and add them there"
+                else "'kind' must be 'theme' for a theme package, but is '$kind'",
+                m["kind"],
+            )
         }
         val id = src.text(src.need(m, "id", "The manifest"), "'id'")
         if (id != null) {
@@ -740,6 +745,30 @@ class ThemeReader private constructor(private val files: ThemeFiles, private val
         } else {
             theme.startPage = start
         }
+        readPager(src, root["pager"], theme)
+    }
+
+    /** `["home", { "page": "vehicle", "when": "available(vehicle.speed)" }]`; the condition is read with the shell. */
+    private fun readPager(src: Src, v: JsonValue?, theme: Theme) {
+        val list = src.list(v, "'pager'") ?: return
+        for (item in list.items) {
+            var name: JsonValue = item
+            var condition: JsonValue? = null
+            if (item is JsonObject) {
+                src.unknown(item, setOf("page", "when"), "A page of the pager")
+                name = src.need(item, "page", "A page of the pager") ?: continue
+                condition = item["when"]
+            }
+            val page = src.text(name, "A page of the pager") ?: continue
+            if (theme.page(page) == null) {
+                src.error("page.unknown", "The theme has no page '$page' to swipe to", name)
+            } else if (theme.pagerStops.any { it.page == page }) {
+                src.error("pager.duplicate", "The page '$page' is in the pager twice", name)
+            } else {
+                theme.pagerStops.add(PagerStop(page, condition))
+            }
+        }
+        if (list.size == 1) src.warning("pager.single", "A pager with one page leads nowhere", v)
     }
 
     private fun pageDocument(src: Src, v: JsonValue?): Document? {

@@ -13,6 +13,7 @@ import {
   documentId,
   duplicate,
   exportPackage,
+  fitsIn,
   group,
   importPackage,
   insertNode,
@@ -30,6 +31,8 @@ import {
   setOwnBox,
   setProperty,
   setStartPage,
+  setSwipe,
+  setSwipeCondition,
   setTokenColor,
   tokenColor,
   ungroup,
@@ -104,8 +107,8 @@ describe('moving and resizing', () => {
     setOwnBox(editor, 'home.status', true)
     move(editor, 'home.status', -30, 0)
     const node = editor.entry('home.status')!.node
-    expect(node['box']).toEqual({ right: 0, top: 8, width: 'hug', height: 40 })
-    expect(node['variants']).toEqual({ ultrawide: { box: { right: 30, top: 8, width: 'hug', height: 40 } } })
+    expect(node['box']).toEqual({ right: 0, top: -10, width: 'hug', height: 76 })
+    expect(node['variants']).toEqual({ ultrawide: { box: { right: 30, top: -10, width: 'hug', height: 76 } } })
     setOwnBox(editor, 'home.status', false)
     expect(editor.entry('home.status')!.node['variants']).toBeUndefined()
   })
@@ -155,8 +158,8 @@ describe('history', () => {
 describe('the tree', () => {
   it('inserts, duplicates and deletes with ids of their own', () => {
     const editor = start()
-    const a = insertNode(editor, 'home.root', { type: 'text', id: 'text', style: '$type.body', text: 'A' })
-    const b = insertNode(editor, 'home.root', { type: 'text', id: 'text', style: '$type.body', text: 'B' })
+    const a = insertNode(editor, 'home.root', { type: 'text', id: 'text', style: '$type.body', text: 'A' })!
+    const b = insertNode(editor, 'home.root', { type: 'text', id: 'text', style: '$type.body', text: 'B' })!
     expect([a, b]).toEqual(['text', 'text-2'])
     duplicate(editor, [a])
     expect(editor.getState().selection).toEqual(['text-3'])
@@ -193,7 +196,7 @@ describe('the tree', () => {
 
   it('moves a node into another container and keeps it in place', () => {
     const editor = start()
-    const box = insertNode(editor, 'home.root', { type: 'frame', id: 'box', box: { left: 400, top: 100, width: 600, height: 300 }, children: [] })
+    const box = insertNode(editor, 'home.root', { type: 'frame', id: 'box', box: { left: 400, top: 100, width: 600, height: 300 }, children: [] })!
     const f = frameOf(editor)
     const before = f.measure('home.status')!
     editor.edit('Move', (d) => moveInTree(d, ['home.status'], box, 0, f.measure))
@@ -257,6 +260,30 @@ describe('modules', () => {
 })
 
 describe('pages', () => {
+  it('keeps the pages of a swipe in the order of the list', () => {
+    const editor = start()
+    const car = 'available(vehicle.speed) || available(vehicle.fuel.level)'
+    const climate = 'available(vehicle.climate.temperature.driver) || available(vehicle.climate.fan)'
+    expect(editor.doc.pager).toEqual([
+      { page: 'home', when: null }, { page: 'media', when: null }, { page: 'vehicle', when: car }, { page: 'climate', when: climate },
+    ])
+    const id = addPage(editor, 'Maps')
+    setSwipe(editor, id, true)
+    expect(editor.doc.pager.map((p) => p.page)).toEqual(['home', 'media', 'vehicle', 'climate', id])
+    movePage(editor, id, -2)
+    setSwipeCondition(editor, id, 'system.wifi.connected')
+    expect(editor.doc.theme['pager']).toEqual(['home', 'media', { page: id, when: 'system.wifi.connected' }, { page: 'vehicle', when: car }, { page: 'climate', when: climate }])
+    expect(new Preview().check(editor.doc).problems).toEqual([])
+    removePage(editor, id)
+    setSwipe(editor, 'vehicle', false)
+    setSwipe(editor, 'climate', false)
+    expect(editor.doc.theme['pager']).toEqual(['home', 'media'])
+    setSwipe(editor, 'media', false)
+    expect(editor.doc.theme['pager']).toBeUndefined()
+    setSwipe(editor, 'media', true)
+    expect(editor.doc.theme['pager']).toEqual(['home', 'media'])
+  })
+
   it('adds, copies, moves and deletes pages', () => {
     const editor = start()
     const id = addPage(editor, 'Second home', 'home')
@@ -264,8 +291,8 @@ describe('pages', () => {
     expect(editor.getState().target).toEqual({ kind: 'page', id })
     expect(editor.entry('second-home.topLeft')).not.toBeNull()
     expect(new Preview().check(editor.doc).problems).toEqual([])
-    movePage(editor, id, -3)
-    expect(editor.doc.pages.map((p) => p.id)).toEqual(['second-home', 'home', 'media', 'vehicle'])
+    movePage(editor, id, -4)
+    expect(editor.doc.pages.map((p) => p.id)).toEqual(['second-home', 'home', 'media', 'vehicle', 'climate'])
     setStartPage(editor, id)
     expect(editor.doc.start).toBe(id)
     removePage(editor, id)
@@ -324,6 +351,33 @@ describe('the canvas', () => {
     editor.setHidden(['home.topLeft'], true)
     expect(frameOf(editor).placed.get('home.topLeft')?.shown).toBe(false)
     expect(editor.doc).toBe(theme)
+  })
+})
+
+describe('replacing a module', () => {
+  it('fills in what the new one cannot do without', () => {
+    const editor = start()
+    replaceModule(editor, 'home.topLeft', 'shortcut')
+    replaceModule(editor, 'home.topRight', 'shortcut')
+    const places = ['home.topLeft', 'home.topRight'].map((id) => JSON.stringify(editor.entry(id)!.node).match(/"place":"([^"]+)"/)?.[1])
+    expect(places).toEqual(['extra.1', 'extra.2'])
+    expect(new Preview().check(editor.doc).problems).toEqual([])
+  })
+})
+
+describe('a module that would contain itself', () => {
+  it('is refused, also when it would do so through another one', () => {
+    const editor = start()
+    const before = editor.doc
+    // The dock holds dock buttons.
+    expect(fitsIn(before, { kind: 'page', id: 'home' }, 'dock')).toBe(true)
+    expect(fitsIn(before, { kind: 'component', name: 'dock-button' }, 'dock')).toBe(false)
+    expect(fitsIn(before, { kind: 'component', name: 'dock' }, 'dock-button')).toBe(true)
+    editor.open({ kind: 'component', name: 'dock-button' })
+    const root = [...editor.doc.nodes('components/dock-button.json').keys()][0]!
+    expect(insertNode(editor, root, { type: 'use', id: 'x', component: 'dock' })).toBeNull()
+    expect(pasteNodes(editor, [{ type: 'frame', id: 'f', children: [{ type: 'use', id: 'x', component: 'dock-button' }] }], root, 0)).toBe(false)
+    expect(editor.doc).toBe(before)
   })
 })
 

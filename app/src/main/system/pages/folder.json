@@ -1,0 +1,53 @@
+{
+  "id": "folder", "name": "Folder",
+  "root": {
+    "type": "frame", "id": "folder.root",
+    "children": [
+      {
+        "type": "frame", "id": "folder.head", "box": { "left": 40, "right": 40, "top": 20, "height": 72 },
+        "layout": { "type": "row", "gap": 20, "align": "center" },
+        "children": [
+          {
+            "type": "use", "id": "folder.back", "component": "icon-button",
+            "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
+          },
+          {
+            "type": "text", "id": "folder.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "{{ launcher.folder.label }}"
+          },
+          {
+            "type": "use", "id": "folder.edit", "component": "icon-button",
+            "props": { "icon": "assets/icons/edit.svg", "tap": {"do": "command", "key": "launcher.folder.edit"} }
+          }
+        ]
+      },
+      {
+        "type": "scroll", "id": "folder.body", "box": { "left": 0, "right": 0, "top": 108, "bottom": 0 },
+        "padding": [0, "$space.page", 40, "$space.page"],
+        "layout": { "type": "column", "gap": 18, "align": "stretch" },
+        "children": [
+          {
+            "type": "text", "id": "folder.none", "style": "$type.body", "color": "$color.dim",
+            "visibleWhen": "count(launcher.folder.apps) == 0", "maxLines": 3, "text": "This folder is empty."
+          },
+          {
+            "type": "repeat", "id": "folder.list", "source": "launcher.folder.apps", "as": "app",
+            "layout": { "type": "grid", "columns": 10, "columnGap": 16, "rowGap": 20 },
+            "variants": {
+              "wide": { "layout": {"type": "grid", "columns": 7, "columnGap": 16, "rowGap": 20} },
+              "tall": { "layout": {"type": "grid", "columns": 4, "columnGap": 16, "rowGap": 20} }
+            },
+            "template": {
+              "type": "use", "id": "folder.tile", "component": "tile",
+              "props": {
+                "icon": "{{ app.icon }}", "label": "{{ app.label }}",
+                "tap": { "do": "command", "key": "launcher.folder.open", "value": "{{ app.package }}" },
+                "hold": { "do": "command", "key": "launcher.app.menu", "value": "{{ app.package }}" }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

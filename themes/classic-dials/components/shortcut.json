@@ -1,0 +1,48 @@
+{
+  "name": "App button", "params": { "place": { "type": "text", "label": "Place" } },
+  "root": {
+    "type": "frame", "id": "root", "box": { "width": 112 }, "layout": { "type": "column", "gap": 6, "align": "center" },
+    "rules": [{ "if": "pressed", "set": { "scale": 0.95 } }], "transitions": { "scale": "$motion.quick" },
+    "on": {
+      "tap": [{ "do": "app.launch", "slot": "{{ props.place }}" }],
+      "longPress": [{ "do": "edit.open", "app": "{{ props.place }}" }]
+    },
+    "children": [
+      {
+        "type": "frame", "id": "disc", "box": { "width": 92, "height": 92 },
+        "children": [
+          {
+            "type": "shape", "id": "ring", "box": { "left": 0, "right": 0, "top": 0, "bottom": 0 }, "shape": "ellipse",
+            "fill": {
+              "gradient": "linear", "from": [0.2, 0], "to": [0.8, 1],
+              "stops": [
+                { "at": 0, "color": "$color.chrome" },
+                { "at": 0.45, "color": "$color.chrome2" },
+                { "at": 1, "color": "$color.chrome3" }
+              ]
+            }
+          },
+          {
+            "type": "shape", "id": "top", "box": { "left": 5, "right": 5, "top": 5, "bottom": 5 }, "shape": "ellipse",
+            "fill": {
+              "gradient": "linear", "from": [0, 0], "to": [0, 1],
+              "stops": [{ "at": 0, "color": "$color.key" }, { "at": 1, "color": "$color.key2" }]
+            }
+          },
+          {
+            "type": "icon", "id": "app", "box": { "centerX": 0, "centerY": 0 }, "icon": "{{ app(props.place).icon }}",
+            "size": 52, "radius": 12, "visibleWhen": "app(props.place).assigned ?? false"
+          },
+          {
+            "type": "icon", "id": "empty", "box": { "centerX": 0, "centerY": 0 }, "icon": "assets/icons/plus.svg",
+            "size": 30, "color": "$color.dim", "visibleWhen": "!(app(props.place).assigned ?? false)"
+          }
+        ]
+      },
+      {
+        "type": "text", "id": "label", "box": { "maxWidth": 112 }, "style": "$type.small", "color": "$color.dim",
+        "text": "{{ app(props.place).label }}", "align": "center", "fallback": "Choose app"
+      }
+    ]
+  }
+}

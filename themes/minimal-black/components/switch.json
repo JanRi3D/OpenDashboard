@@ -1,0 +1,19 @@
+{
+  "name": "Switch",
+  "params": {
+    "label": { "type": "text", "label": "Label" }, "active": { "type": "condition", "label": "On when" },
+    "tap": { "type": "action", "label": "On tap" }
+  },
+  "root": {
+    "type": "frame", "id": "root", "padding": [0, 24], "fill": "$color.surface", "radius": "$radius.card",
+    "layout": { "type": "row", "gap": 16, "align": "center" }, "box": { "minHeight": 88 }, "on": { "tap": "{{ props.tap }}" },
+    "rules": [{"if": "props.active", "set": {"fill": "$color.accent"}}, {"if": "pressed", "set": {"opacity": 0.55}}],
+    "transitions": { "fill": "$motion.quick" },
+    "children": [
+      {
+        "type": "text", "id": "label", "style": "$type.body", "color": "$color.ink", "box": { "grow": 1 },
+        "rules": [{"if": "props.active", "set": {"color": "$color.onAccent"}}], "text": "{{ props.label }}"
+      }
+    ]
+  }
+}

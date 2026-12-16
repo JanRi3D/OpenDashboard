@@ -11,7 +11,10 @@
             "type": "use", "id": "menu.back", "component": "icon-button",
             "props": { "icon": "assets/icons/back.svg", "tap": {"do": "nav.back"} }
           },
-          { "type": "text", "id": "menu.title", "color": "$color.ink", "style": "$type.page", "box": {"grow": 1}, "text": "OpenDashboard" }
+          {
+            "type": "text", "id": "menu.title", "color": "$color.ink", "style": "$type.page", "box": { "grow": 1 },
+            "text": "OpenDashboard"
+          }
         ]
       },
       {
@@ -72,10 +75,40 @@
                 }
               },
               {
+                "type": "use", "id": "menu.profiles", "component": "row",
+                "props": {
+                  "title": "Profiles", "icon": "assets/icons/person.svg", "detail": "{{ launcher.profile.current }}",
+                  "tap": { "do": "command", "key": "launcher.profiles" }
+                }
+              },
+              {
                 "type": "use", "id": "menu.units", "component": "row",
                 "props": {
                   "title": "Units and language", "icon": "assets/icons/units.svg",
                   "tap": { "do": "command", "key": "launcher.open", "value": "units" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.car", "component": "row",
+                "props": {
+                  "title": "Car data", "icon": "assets/icons/car.svg",
+                  "detail": "{{ launcher.sources.names == '' ? 'Speed, fuel and more from other apps' : launcher.sources.names }}",
+                  "tap": { "do": "command", "key": "launcher.car" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.weather", "component": "row",
+                "props": {
+                  "title": "Weather", "icon": "assets/icons/weather.svg",
+                  "detail": "{{ launcher.weather.place ?? 'Off' }}",
+                  "tap": { "do": "command", "key": "launcher.weather" }
+                }
+              },
+              {
+                "type": "use", "id": "menu.backup", "component": "row",
+                "props": {
+                  "title": "Backup", "icon": "assets/icons/backup.svg", "detail": "Save everything, or bring it back",
+                  "tap": { "do": "command", "key": "launcher.open", "value": "backup" }
                 }
               },
               {

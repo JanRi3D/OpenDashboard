@@ -126,6 +126,15 @@ class ExprTest {
     }
 
     @Test
+    fun readsTheHandsOfAClock() {
+        assertEquals(12.0, number("hour(system.time)"))
+        assertEquals(47.0, number("minute(system.time)"))
+        assertEquals(383.5, number("hour(system.time) * 30 + minute(system.time) / 2"))
+        assertEquals(Status.ERROR, noneStatus("hour(vehicle.speed)"))
+        assertEquals(Status.UNSUPPORTED, noneStatus("minute(system.unknown)"))
+    }
+
+    @Test
     fun comparesAndCombinesConditions() {
         assertTrue(bool("vehicle.fuel.level <= 0.12"))
         assertFalse(bool("vehicle.speed > 100"))
@@ -296,6 +305,7 @@ class ExprTest {
         assertEquals("7.5", text("format(7.46, '0.0')"))
         assertEquals("7.460", text("format(7.46, '0.000')"))
         assertEquals("0", text("format(-0.4, '0')"), "no minus sign in front of zero")
+        assertEquals("2.4", text("format(240, 'pressure')"))
         evaluator.formats.settings = FormatSettings(
             speedUnit = FormatSettings.MPH,
             distanceUnit = FormatSettings.MILES,
@@ -305,6 +315,7 @@ class ExprTest {
         assertEquals("mph", text("unit(vehicle.speed)"))
         assertEquals("261", text("format(420400, 'distance')"))
         assertEquals("26", text("format(-3.5, 'temperature')"))
+        assertEquals("35", text("format(240, 'pressure')"))
         evaluator.formats.settings = FormatSettings()
     }
 

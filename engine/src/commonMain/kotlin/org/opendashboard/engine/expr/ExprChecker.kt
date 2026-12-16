@@ -148,6 +148,11 @@ class ExprChecker(
                 return Kind.TEXT
             }
 
+            Fn.HOUR, Fn.MINUTE -> {
+                operand(args[0], Kind.INSTANT, name)
+                return Kind.NUMBER
+            }
+
             Fn.COUNT -> {
                 operand(args[0], Kind.LIST, name)
                 return Kind.NUMBER
