@@ -63,7 +63,7 @@ Against the roadmap:
 | Launcher unit tests | 49 pass. One of them runs every page of the default theme on eight screen shapes, with and without a car |
 | Car data library and OBD reader | Unit tests pass, the reader's against a simulated adapter |
 | Android lint | 0 errors in all four parts |
-| Studio tests | 100 unit tests pass, and 29 browser tests in both Chrome and Edge. Three more write files for the launcher. One test failed in the first of many runs in Edge, while the page was still loading; 132 repetitions passed |
+| Studio tests | 100 unit tests pass, and 30 browser tests in Chrome, also with the browser slowed to a quarter. 29 of them ran in Edge as well. Three more write files for the launcher. One test failed in the first of many runs in Edge, while the page was still loading; 132 repetitions passed |
 | Undo | 40 random sequences of 40 steps over every editing command are undone and redone exactly. 400 sequences were run once by hand |
 | A theme that crashes | With real crashes, caused on purpose in a debug build, on both emulators: the launcher goes back to the theme before it or to the built-in one, and to the rescue screen if that fails too. No tap is needed, and it stays the home screen |
 | A fresh copy of the repository | Builds and passes all steps of the CI workflow on this computer |
@@ -171,6 +171,7 @@ Found while building and corrected, among others:
 - Names of palettes, choices and modules stayed English in a German launcher.
 - Changing a colour right after adding a palette changed all palettes.
 - Things added with a click could lie outside a smaller screen.
+- Going back to the list of projects right after a change caused an error in the page. Nothing was lost. Only GitHub's slower machines showed it.
 
 ## 6. Not verified
 

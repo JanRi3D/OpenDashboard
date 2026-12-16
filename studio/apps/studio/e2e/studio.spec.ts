@@ -85,6 +85,23 @@ test('undo, redo and what is kept after a reload', async ({ page }) => {
   await expect.poll(() => picture(page)).toBe(moved)
 })
 
+test('leaving right after a change disturbs nobody', async ({ page }) => {
+  await begin(page)
+  await click(page, 120, 110)
+  await page.keyboard.press('Delete')
+  await page.keyboard.press('Control+z')
+  // Both in the same moment: what a change still has to do is waiting when the project closes.
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>('button[aria-label^="Redo"]')!.click()
+    document.querySelector<HTMLButtonElement>('button[aria-label="All projects"]')!.click()
+  })
+  await expect(page.getByRole('heading', { name: 'Your projects' })).toBeVisible()
+  await page.waitForTimeout(1000)
+  await page.getByRole('button', { name: /^My dashboard/ }).click()
+  await expect(page.getByTestId('picture')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Undo/ })).toBeEnabled()
+})
+
 test('every screen size shows the whole dashboard', async ({ page }) => {
   await begin(page)
   for (const [id, screen] of [['1024x600', 'Wide'], ['1280x720', 'Wide'], ['1280x800', 'Wide'], ['1920x1080', 'Wide'], ['1920x1200', 'Wide'], ['1080x1920', 'Upright'], ['1920x720', 'Ultrawide']] as const) {

@@ -273,6 +273,9 @@ export class Studio {
   private close() {
     this.unsubscribe?.()
     this.unsubscribe = null
+    // What was still to be done for this project has nobody left to do it for.
+    clearTimeout(this.checkTimer)
+    clearTimeout(this.saveTimer)
     this.editor = null
     this.looking++
     this.set({ project: null, editor: null, frame: null, checked: NOTHING, hints: null, dialog: null, mode: 'edit', problemsOpen: false })
