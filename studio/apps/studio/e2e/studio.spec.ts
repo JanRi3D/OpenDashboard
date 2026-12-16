@@ -60,6 +60,8 @@ test('the way from the default theme to an own dashboard and back', async ({ pag
   expect(doc.manifest['id']).toMatch(/^studio\.my-dashboard-[a-z0-9]+$/)
 
   // Open the file again: the same picture, and exporting it once more gives the same theme.
+  // The example apps move into a renamed place a moment after the change, and before it is saved.
+  await expect(page.getByTestId('saved')).toHaveText('Saved')
   const first = await picture(page)
   await page.getByRole('button', { name: 'All projects' }).click()
   await page.getByLabel('Open a theme file, file').setInputFiles({ name: 'mine.odtheme', mimeType: 'application/octet-stream', buffer: readFileSync(path) })
