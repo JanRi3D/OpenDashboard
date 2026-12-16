@@ -105,6 +105,17 @@ class DataStore {
         version++
     }
 
+    /** The values as they are now, for work on another thread. */
+    fun copy(): DataStore {
+        val out = DataStore()
+        for (i in names.indices) {
+            val slot = out.slotOf(names[i])
+            out.cells[slot]!!.set(cells[i]!!)
+            out.quantities[slot] = quantities[i]
+        }
+        return out
+    }
+
     /** The key's current kind of value, one of [Kind]. */
     fun kindOf(key: String): Int = cell(key).kind
 

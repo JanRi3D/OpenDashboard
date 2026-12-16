@@ -17,7 +17,6 @@ import me.ri3d.opendashboard.theme.Checked
 import org.json.JSONArray
 import org.json.JSONObject
 import org.opendashboard.engine.data.DataCatalog
-import org.opendashboard.engine.data.DemoData
 import org.opendashboard.engine.expr.Cell
 import org.opendashboard.engine.expr.Formats
 import org.opendashboard.engine.expr.Kind
@@ -101,9 +100,7 @@ class SystemScreens(private val launcher: Launcher) {
         )) store.setBoolean("launcher.$key", value)
         store.setText("launcher.mode", p.mode)
         store.setText("launcher.language", p.language)
-        store.setText("launcher.demo", p.demo ?: "off")
         store.setText("launcher.version", BuildConfig.VERSION_NAME)
-        list("scenarios", listOf(mapOf("id" to "off", "label" to t("Off", "Aus"))) + DemoData.scenarios.map { mapOf("id" to it.id, "label" to it.label) })
         theme()
         content()
         folder()
@@ -308,7 +305,7 @@ class SystemScreens(private val launcher: Launcher) {
         store.setBoolean("launcher.source.refused", c?.source?.refuses ?: false)
         store.setBoolean("launcher.source.first", c != null && order.first() === c)
         store.setBoolean("launcher.source.settings", f.settings != null)
-        store.setBoolean("launcher.source.simulated", f.offers?.simulated ?: false)
+        store.setBoolean("launcher.source.builtIn", f.builtIn)
         store.setText("launcher.source.state", if (c == null) t("Not connected", "Nicht verbunden") else stateOf(c))
         list("source.keys", f.offers?.keys?.values.orEmpty().map {
             mapOf("key" to it.key, "name" to text.label(it.label), "value" to if (c == null) "" else text.value(c.statusOf(it.key), it, c.reading(it.key)), "picked" to car.isPicked(it.key))
@@ -422,9 +419,7 @@ class SystemScreens(private val launcher: Launcher) {
         for (a in launcher.apps.apps) apps.put(JSONObject().put("label", a.label).put("package", a.packageName))
         o.put("apps", apps)
         val data = JSONObject()
-        if (launcher.profile.demo == null) {
-            for (k in DataCatalog.keys) if (store.kindOf(k.key) != Kind.NONE || store.statusOf(k.key) != Status.UNSUPPORTED) data.put(k.key, Status.name(store.statusOf(k.key)))
-        }
+        for (k in DataCatalog.keys) if (store.kindOf(k.key) != Kind.NONE || store.statusOf(k.key) != Status.UNSUPPORTED) data.put(k.key, Status.name(store.statusOf(k.key)))
         o.put("data", data)
         return o.toString(2)
     }

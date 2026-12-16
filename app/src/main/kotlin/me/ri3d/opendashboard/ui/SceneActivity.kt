@@ -70,7 +70,7 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
     override fun onResume() {
         super.onResume()
         applyFullscreen()
-        showMarks()
+        showAlarm()
         launcher.store.setText("nav.page", pages.lastOrNull() ?: "")
         launcher.store.setBoolean("nav.canGoBack", pages.size > 1)
         watchData()
@@ -179,7 +179,7 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
         val keys = view.shownScene?.usedKeys ?: return
         launcher.media.showsProgress = keys.any { it == "media.progress" || it == "media.position" }
         launcher.car.show(keys, launcher.home?.use?.keys ?: emptySet())
-        showMarks()
+        showAlarm()
     }
 
     protected fun open(page: String) {
@@ -230,13 +230,11 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
     }
 
     override fun onDataChanged() {
-        showMarks()
+        showAlarm()
         view.requestFrame()
     }
 
-    /** What the launcher writes over any theme. */
-    private fun showMarks() {
-        view.badge = launcher.badge
+    private fun showAlarm() {
         // A page that reads the warnings is trusted to show them.
         view.alarm = if (view.shownScene?.usedKeys?.contains("vehicle.warnings") == true) null else launcher.alarm
     }
@@ -244,7 +242,7 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
     override fun onPicturesArrived() = view.redraw()
 
     override fun onLookChanged(rebuild: Boolean) {
-        showMarks()
+        showAlarm()
         applyFullscreen()
         if (rebuild) {
             contentVersion = launcher.contentVersion
@@ -390,8 +388,7 @@ abstract class SceneActivity : Activity(), SceneView.Host, Launcher.Screen {
             return
         }
         when {
-            // Values the launcher invents need no car to be told.
-            command == null || launcher.car.silent -> notice("Not available on this device", "Auf diesem Gerät nicht verfügbar")
+            command == null -> notice("Not available on this device", "Auf diesem Gerät nicht verfügbar")
             launcher.car.approves(loaded?.file ?: "", command) -> send(command)
             else -> {
                 launcher.car.asking = command

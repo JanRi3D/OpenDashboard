@@ -1,4 +1,4 @@
-import { EngineSession, demoApps, loadTheme, type EngineScene, type EngineTheme, type NodeInfo, type UseInfo } from 'opendashboard-engine'
+import { EngineSession, sampleApps, loadTheme, type EngineScene, type EngineTheme, type NodeInfo, type UseInfo } from 'opendashboard-engine'
 import type { Content, NodeEntry, ThemeDocument } from './document.ts'
 import { targetFiles, type Target } from './editor.ts'
 import type { Rect } from './geometry.ts'
@@ -77,7 +77,7 @@ const letterIcon = (a: App): number => {
 const STAGE = 'odstage'
 
 /** The apps of the preview; picture `HOST_APPS + i` is the icon of the one at i. */
-export const DEMO_APPS: readonly App[] = demoApps().reduce<App[]>((out, x, i, all) => {
+export const SAMPLE_APPS: readonly App[] = sampleApps().reduce<App[]>((out, x, i, all) => {
   if (i % 2 === 0) out.push({ label: x, package: all[i + 1]! })
   return out
 }, [])
@@ -135,8 +135,8 @@ export class Preview {
     s.setBoolean('system.bluetooth.enabled', true)
     s.setBoolean('system.bluetooth.connected', true)
     s.setBoolean('nav.canGoBack', false)
-    const labels = DEMO_APPS.map((a) => a.label)
-    const packages = DEMO_APPS.map((a) => a.package)
+    const labels = SAMPLE_APPS.map((a) => a.label)
+    const packages = SAMPLE_APPS.map((a) => a.package)
     s.setApps('apps.all', labels, packages, HOST_APPS, HOST_PICTURE_SIZE)
     s.setApps('apps.favorites', labels.slice(0, 6), packages.slice(0, 6), HOST_APPS, HOST_PICTURE_SIZE)
     this.places.forEach((name, i) => {
@@ -149,7 +149,7 @@ export class Preview {
 
   /** Writes the invented values of one moment. */
   tick(s: EngineSession, settings: PreviewSettings, seconds: number, time: number) {
-    s.demo(settings.scenario, seconds)
+    s.sample(settings.scenario, seconds)
     s.setTime(time)
     for (const [key, v] of Object.entries(settings.values)) {
       if (v === null) s.setMissing(key)

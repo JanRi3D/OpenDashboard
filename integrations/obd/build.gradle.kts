@@ -1,6 +1,7 @@
-// Car data from an OBD-II adapter (ELM327 over Bluetooth or Wi-Fi) and speed from the position. Reads only.
+// Car data from an OBD-II adapter (ELM327 over Bluetooth or Wi-Fi) and speed from the position. Reads only. A part of
+// the launcher's APK, but not of the launcher: it runs in a process of its own and speaks through provider-sdk.
 plugins {
-    alias(libs.plugins.android.application)
+    alias(libs.plugins.android.library)
 }
 
 android {
@@ -10,20 +11,7 @@ android {
             minorApiLevel = 1
         }
     }
-    defaultConfig {
-        applicationId = "me.ri3d.opendashboard.obd"
-        minSdk = 16
-        targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
-    }
-    buildTypes {
-        release {
-            optimization {
-                enable = true
-            }
-        }
-    }
+    defaultConfig { minSdk = 16 }
     // The check asks for AndroidX's annotation; there is no AndroidX here, the platform's own says the same.
     lint { disable += "UseRequiresApi" }
     compileOptions {

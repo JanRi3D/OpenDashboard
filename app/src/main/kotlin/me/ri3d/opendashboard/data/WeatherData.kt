@@ -142,7 +142,6 @@ class WeatherData(private val context: Context, private val store: DataStore, pr
 
     /** Writes what is known. Old weather is marked as such, and very old weather is none. */
     fun publish() {
-        if (silent) return
         val place = spot
         val w = last
         val age = if (w == null) 0L else System.currentTimeMillis() - w.at
@@ -161,9 +160,6 @@ class WeatherData(private val context: Context, private val store: DataStore, pr
         }
         changed()
     }
-
-    /** Nothing is written while invented data is shown. */
-    var silent = false
 
     private fun schedule() {
         main.removeCallbacks(next)

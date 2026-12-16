@@ -24,14 +24,14 @@ class DataCatalogTest {
         assertEquals(1.0, DataCatalog.find("vehicle.fuel.level")!!.max)
     }
 
-    /** What the demo invents has to be something a car could say, or the demo promises too much. */
+    /** What is invented has to be something a car could say, or the Studio promises too much. */
     @Test
     fun inventedValuesKeepToTheCatalogue() {
         val cell = Cell()
-        for (scenario in DemoData.scenarios) {
+        for (scenario in SampleData.scenarios) {
             val store = DataStore()
             for (second in 0..120) {
-                DemoData.write(store, scenario.id, second.toDouble())
+                SampleData.write(store, scenario.id, second.toDouble())
                 for (k in DataCatalog.keys.filter { it.key.startsWith("vehicle.") }) {
                     store.read(k.key, cell)
                     if (cell.status == Status.UNAVAILABLE) continue
@@ -39,7 +39,7 @@ class DataCatalogTest {
                     if (k.kind == Kind.NUMBER) assertTrue(cell.number in k.min..k.max, "${scenario.id}: ${k.key} is ${cell.number}")
                 }
             }
-            DemoData.write(store, null, 0.0)
+            SampleData.write(store, null, 0.0)
             for (k in DataCatalog.keys) if (k.key.startsWith("vehicle.")) assertEquals(Status.UNSUPPORTED, store.statusOf(k.key), k.key)
         }
     }

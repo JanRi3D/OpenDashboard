@@ -8,7 +8,7 @@ import org.opendashboard.engine.expr.Quantity
 import org.opendashboard.engine.expr.Status
 
 /** Puts values from the car into words, in the user's language and units. */
-class CarText(private val formats: Formats, private val language: () -> String) {
+class CarText(private val formats: Formats, val language: () -> String) {
     private val cell = Cell()
 
     private fun t(en: String, de: String) = if (language() == "de") de else en

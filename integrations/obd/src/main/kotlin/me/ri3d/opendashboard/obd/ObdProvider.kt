@@ -25,6 +25,7 @@ class ObdProvider : Provider() {
 
     override fun onWanted(wanted: Map<String, Int>) {
         val obd = Obd.get(this)
+        obd.resources = resources
         obd.want(wanted)
         // Watching keeps the connection, so only while somebody looks.
         if (wanted.isEmpty()) obd.leave(words) else obd.watch(words)

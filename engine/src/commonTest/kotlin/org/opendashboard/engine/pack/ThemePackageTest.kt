@@ -45,6 +45,10 @@ class ThemePackageTest {
         val theme = minimalBlack()
         val bytes = ThemePackage.write(theme)
         assertContentEquals(bytes, ThemePackage.write(minimalBlack()))
+        // Without hashes nothing else is different, and writing it again brings them back.
+        val bare = ThemePackage.write(theme, hashed = false)
+        assertEquals(true, bare.size < bytes.size)
+        assertContentEquals(bytes, ThemePackage.write(ThemePackage.open(bare, Diagnostics())!!))
         val d = Diagnostics()
         val back = assertNotNull(ThemePackage.open(bytes, d), d.items.toString())
         assertEquals(theme.paths(), back.paths())

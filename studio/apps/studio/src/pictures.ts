@@ -1,5 +1,5 @@
 import type { Picture, Sources } from '@opendashboard/painter-canvas'
-import { DEMO_APPS, HOST_APPS, HOST_COVER, HOST_LETTERS, HOST_PICTURE_SIZE, LETTER_COLORS, type Frame, type ThemeDocument } from '@opendashboard/studio-core'
+import { SAMPLE_APPS, HOST_APPS, HOST_COVER, HOST_LETTERS, HOST_PICTURE_SIZE, LETTER_COLORS, type Frame, type ThemeDocument } from '@opendashboard/studio-core'
 
 /** Colours of the drawn app icons. */
 const APP_COLORS = ['#2f7d5b', '#8c3b63', '#3a6ea5', '#a5672d', '#5d4b9c', '#33818a', '#6b6f76', '#8a7a2c']
@@ -80,7 +80,7 @@ export class Pictures {
     } else {
       const drawn = id >= HOST_LETTERS
       const n = drawn ? (id - HOST_LETTERS) % LETTER_COLORS : id - HOST_APPS
-      const letter = drawn ? String.fromCodePoint(Math.floor((id - HOST_LETTERS) / LETTER_COLORS)) : DEMO_APPS[n]?.label[0]
+      const letter = drawn ? String.fromCodePoint(Math.floor((id - HOST_LETTERS) / LETTER_COLORS)) : SAMPLE_APPS[n]?.label[0]
       if (!letter) return null
       x.fillStyle = APP_COLORS[n % APP_COLORS.length]!
       x.beginPath()

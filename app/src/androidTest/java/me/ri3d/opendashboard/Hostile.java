@@ -53,15 +53,32 @@ public abstract class Hostile extends Service {
         };
     }
 
+    /** Nothing of it may be left for the next one, or for the next run: neither its messages nor a thread that hangs. */
+    @Override
+    public void onDestroy() {
+        Process.killProcess(Process.myPid());
+    }
+
     private static Parcel begin() {
         Parcel p = Parcel.obtain();
         p.writeInterfaceToken(SAYS);
         return p;
     }
 
+    /** How often a message is sent again that Android refused because too many others were still waiting. */
+    static int patience = 0;
+
     private static void send(IBinder launcher, int code, Parcel p) throws RemoteException {
         try {
-            launcher.transact(code, p, null, IBinder.FLAG_ONEWAY);
+            for (int i = 0; ; i++) {
+                try {
+                    launcher.transact(code, p, null, IBinder.FLAG_ONEWAY);
+                    return;
+                } catch (RemoteException e) {
+                    if (i >= patience) throw e;
+                    SystemClock.sleep(100);
+                }
+            }
         } finally {
             p.recycle();
         }
@@ -100,6 +117,7 @@ public abstract class Hostile extends Service {
     public static class Garbage extends Hostile {
         @Override
         void behave(IBinder launcher) throws RemoteException {
+            patience = 50;
             connected(launcher);
             values(launcher, null, null, null, null, null);
             values(launcher, new String[]{"vehicle.speed", null, "system.time"}, new int[]{1}, new double[]{1}, new String[0], new long[0]);
@@ -133,6 +151,9 @@ public abstract class Hostile extends Service {
         @Override
         void behave(IBinder launcher) throws RemoteException {
             connected(launcher);
+            // The calls waiting here also keep out Android's order to stop. Old versions would leave it hanging for the next run.
+            SystemClock.sleep(8000);
+            Process.killProcess(Process.myPid());
         }
 
         @Override

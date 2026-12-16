@@ -50,7 +50,7 @@
         <intent>
             <action android:name="android.intent.action.CREATE_SHORTCUT" />
         </intent>
-        <!-- Apps that know something about the car. -->
+        <!-- Other apps that know something about the car. -->
         <intent>
             <action android:name="me.ri3d.opendashboard.provider.PROVIDE" />
         </intent>
@@ -65,7 +65,6 @@
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.OpenDashboard"
         tools:targetApi="36">
@@ -137,6 +136,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The question of a car data app whether another one may use it. The launcher's own sources serve nobody else. -->
+        <activity
+            android:name="me.ri3d.opendashboard.provider.ConnectActivity"
+            tools:node="remove" />
 
         <!-- Decodes pictures from theme files. Without permissions, files or network, whatever a picture does to it. -->
         <service

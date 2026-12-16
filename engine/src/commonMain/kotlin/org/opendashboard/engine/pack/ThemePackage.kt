@@ -163,10 +163,12 @@ object ThemePackage {
 
     /**
      * Writes a package. Files are stored without compression: what is large in a theme, images and fonts, hardly
-     * shrinks, and equal content always gives equal bytes. The hashes are written into the manifest.
+     * shrinks, and equal content always gives equal bytes. The hashes are written into the manifest; [hashed] is
+     * false only for what travels inside an app, whose own signature covers it.
      */
-    fun write(files: ThemeFiles): ByteArray {
-        val manifest = withHashes(files.text("manifest.json") ?: "{}", hashes(files))
+    fun write(files: ThemeFiles, hashed: Boolean = true): ByteArray {
+        val plain = files.text("manifest.json") ?: "{}"
+        val manifest = if (hashed) withHashes(plain, hashes(files)) else plain
         val out = Buffer()
         val directory = Buffer()
         val paths = ArrayList<String>()

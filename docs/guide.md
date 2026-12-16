@@ -26,7 +26,6 @@ Some head units do not let another app be the home screen. In that case OpenDash
 | have different apps and colours for different people | Settings → Profiles |
 | save everything, or move it to another device | Settings → Backup |
 | see title and cover of the music (Android 5 and later) | Settings → Show what is playing. Older versions show only what a music app announces by itself |
-| see what it looks like with a car connected | Settings → Demo. The values are invented, and a yellow sign says so |
 
 **About the weather.** It comes from Open-Meteo.com, and it is the only thing OpenDashboard uses the internet for. Nothing is sent until you choose a place. Then the service learns that place, to about a kilometre, and the address of your connection. Up to Android 4.4 this is not encrypted, because the service accepts only newer encryption: whoever runs the network you are in can read the place. "No weather" ends it.
 
@@ -59,29 +58,28 @@ Modules of your own, rules, palettes, other screens and everything else are in t
 
 ## 4. Connect your car
 
-OpenDashboard itself knows nothing about cars. Another app reads the car and passes on what it finds. The one that comes with it, "OpenDashboard Car Data", reads the diagnostic socket (OBD-II). In Europe, cars with a petrol engine have had it since 2001 and diesels since 2004, in the USA since 1996.
+OpenDashboard can read the diagnostic socket of the car (OBD-II). In Europe, cars with a petrol engine have had it since 2001 and diesels since 2004, in the USA since 1996.
 
 **This part has only been tried with a simulated adapter and an invented car.** The instruments of your car are the ones to trust.
 
 You need an ELM327 adapter with Bluetooth or Wi-Fi. Adapters that only know Bluetooth Low Energy do not work. Some head units do not let apps use their Bluetooth; there an adapter with Wi-Fi can help.
 
 1. Plug in the adapter. Pair it in Android's Bluetooth settings, or connect the device to the adapter's Wi-Fi.
-2. Install the APK "OpenDashboard Car Data".
-3. In OpenDashboard: Settings → **Car data** → **OBD adapter** → **Connect**. The app asks whether OpenDashboard may use it. Allow it.
-4. Choose the adapter on the page that opens, and go back.
+2. In OpenDashboard: Settings → **Car data** → **OBD adapter** → **Connect**.
+3. Choose the adapter on the page that opens, and go back.
 
-The page now shows what your car tells. Which values these are depends on the car: many give speed, engine speed and coolant temperature, fewer give the fuel level, and none gives doors or tyres this way. The app only reads. It cannot change anything in the car or clear fault codes.
+The page now shows what your car tells. Which values these are depends on the car: many give speed, engine speed and coolant temperature, fewer give the fuel level, and none gives doors or tyres this way. OpenDashboard only reads here. It cannot change anything in the car or clear fault codes.
 
 | You want to | Where |
 |---|---|
-| see a value the dashboard does not show | Tap it on the app's page. Minimal Black shows it on the page Vehicle, or wherever you put the module "Picked values" |
-| have the speed without an adapter | Settings → Car data → **Speed from the position**. It needs satellites and access to the position, which stays in that app |
-| use several apps at once | Connect them all. What several know comes from the first; **Ask this one first** changes the order |
-| end it | Settings → Car data → the app → **Disconnect** |
+| see a value the dashboard does not show | Tap it on the page of the source. Minimal Black shows it on the page Vehicle, or wherever you put the module "Picked values" |
+| have the speed without an adapter | Settings → Car data → **Speed from the position**. It needs satellites and access to the position, which you allow on the page that opens. Only the speed is used; the position is not stored or sent |
+| use several sources at once | Connect them all. What several know comes from the first; **Ask this one first** changes the order |
+| end it | Settings → Car data → the source → **Disconnect** |
 
-A pale value is old: the app or the car has stopped answering. If nothing new comes, it disappears.
+A pale value is old: the source or the car has stopped answering. If nothing new comes, it disappears.
 
-Some apps can also change something in the car, for example the fan. Before a theme does that for the first time, OpenDashboard asks you. Allow it only for themes you trust.
+**Other apps** can add what they know about a car. Once installed, they appear under Settings → Car data as well. Such an app asks whether OpenDashboard may use it. Some can also change something in the car, for example the fan. Before a theme does that for the first time, OpenDashboard asks you. Allow it only for themes you trust.
 
 While the car moves, the dashboard cannot be rearranged. A serious warning of the car appears in red at the bottom if the page does not show it; tap it to put it away.
 
@@ -93,7 +91,7 @@ While the car moves, the dashboard cannot be rearranged. A serious warning of th
 - **A theme does not work:** it is refused when you open it. If it fails later, the launcher goes back by itself to the theme before it, then to Minimal Black.
 - **Minimal Black again:** Settings → Themes → Minimal Black → Use this theme. It cannot be removed.
 - **Nothing works:** Android's list of apps has a second entry, "OpenDashboard rescue". The same screen appears by itself if nothing else does. It uses no theme and leads to Minimal Black, to Android's settings and to all your apps.
-- **The car does not answer:** switch on the ignition. The app's page under Settings → Car data says what is missing.
+- **The car does not answer:** switch on the ignition. The page of the source under Settings → Car data says what is missing.
 - **The old home screen:** choose it in Android's settings, or uninstall OpenDashboard there.
 
 A theme contains no code and cannot read anything. Its pictures are opened in a separate process without any rights, because old Android versions have known flaws there ([decision record 0023](adr/0023-pictures-decoded-in-an-isolated-process.md)). Still, prefer themes from people you trust.

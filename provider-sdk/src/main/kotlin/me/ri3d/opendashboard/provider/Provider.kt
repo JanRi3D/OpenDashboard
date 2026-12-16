@@ -2,6 +2,7 @@ package me.ri3d.opendashboard.provider
 
 import android.app.Service
 import android.content.Intent
+import android.content.res.Resources
 import android.os.Binder
 import android.os.Handler
 import android.os.IBinder
@@ -75,7 +76,7 @@ abstract class Provider : Service() {
             lastText = text
             sessions.values.toList()
         }
-        for (s in told) s.tell { onState(state, text) }
+        for (s in told) tellState(s)
     }
 
     // ---------------------------------------------------------------- nothing below concerns an app
@@ -95,15 +96,29 @@ abstract class Provider : Service() {
         val reader = Outbox.Reader()
         var wanted: Map<String, Int> = emptyMap()
 
+        /** False while the launcher has not heard [lastState]. */
+        @Volatile
+        var stateTold = false
+
         override fun binderDied() = end(this)
 
-        fun tell(what: IProviderCallback.() -> Unit) {
-            try {
-                callback.what()
-            } catch (_: RemoteException) {
-                end(this)
-            }
+        /**
+         * False if it did not arrive. That need not mean that the launcher is gone, even if Android's error says so:
+         * another app that talks without end can fill the space where its messages wait. Then it is worth trying again.
+         */
+        fun tell(what: IProviderCallback.() -> Unit): Boolean = try {
+            callback.what()
+            true
+        } catch (_: RemoteException) {
+            if (!callback.asBinder().isBinderAlive) end(this)
+            false
         }
+    }
+
+    private fun tellState(session: Session) {
+        val (state, text) = synchronized(outbox) { lastState to lastText }
+        session.stateTold = session.tell { onState(state, text) }
+        if (!session.stateTold) schedule(AGAIN_MILLIS)
     }
 
     private fun end(session: Session) {
@@ -138,14 +153,9 @@ abstract class Provider : Service() {
             } catch (_: RemoteException) {
                 return
             }
-            val (state, text) = synchronized(outbox) {
-                sessions[uid] = session
-                lastState to lastText
-            }
-            session.tell {
-                onConnected(Contract.VERSION)
-                onState(state, text)
-            }
+            synchronized(outbox) { sessions[uid] = session }
+            // If this does not arrive, the launcher connects again by itself.
+            if (session.tell { onConnected(Contract.VERSION) }) tellState(session)
         }
 
         override fun subscribe(keys: Array<String>?, intervals: IntArray?, lifetimes: IntArray?) {
@@ -162,7 +172,11 @@ abstract class Provider : Service() {
         override fun invoke(call: Int, command: String?, kind: Int, number: Double, text: String?) {
             val s = session() ?: return
             if (command == null) return
-            main.post { onCommand(command, Argument(number, text)) { result, words -> s.tell { onResult(call, result, words) } } }
+            main.post {
+                onCommand(command, Argument(number, text)) { result, words ->
+                    if (!s.tell { onResult(call, result, words) }) main.postDelayed({ s.tell { onResult(call, result, words) } }, AGAIN_MILLIS)
+                }
+            }
         }
 
         override fun disconnect() {
@@ -188,8 +202,10 @@ abstract class Provider : Service() {
     private val flush = Runnable {
         val now = SystemClock.elapsedRealtime()
         var due = -1L
+        val untold = ArrayList<Session>()
         val out = synchronized(outbox) {
             scheduled = false
+            sessions.values.filterTo(untold) { !it.stateTold }
             sessions.values.mapNotNull { s ->
                 val batch = outbox.take(s.reader, now)
                 if (s.reader.due >= 0) due = if (due < 0) s.reader.due else minOf(due, s.reader.due)
@@ -198,16 +214,21 @@ abstract class Provider : Service() {
         }
         // What came too soon after the value before it must not be forgotten if nothing follows.
         if (due >= 0) schedule(due)
+        untold.forEach(::tellState)
         for ((session, batch) in out) {
             // In portions: what one call can carry is limited, and shared by all calls on their way.
             for (from in 0 until batch.keys.size step PORTION) {
                 val part = from until minOf(from + PORTION, batch.keys.size)
                 val v = batch.values
-                session.tell {
+                val arrived = session.tell {
                     onValues(
                         Array(part.count()) { batch.keys[from + it] }, IntArray(part.count()) { v[from + it].kind }, DoubleArray(part.count()) { v[from + it].number },
                         Array(part.count()) { v[from + it].text }, LongArray(part.count()) { v[from + it].measured },
                     )
+                }
+                if (!arrived) {
+                    synchronized(outbox) { for (i in part) outbox.lost(session.reader, batch.keys[i]) }
+                    schedule(AGAIN_MILLIS)
                 }
             }
         }
@@ -225,7 +246,15 @@ abstract class Provider : Service() {
         main.postAtTime(flush, at)
     }
 
-    final override fun onBind(intent: Intent): IBinder = binder
+    private var words: Resources? = null
+
+    /** `getString` answers in the language the launcher speaks. */
+    override fun getResources(): Resources = words ?: super.getResources()
+
+    final override fun onBind(intent: Intent): IBinder {
+        words = Language.resources(this, intent.getStringExtra(Contract.EXTRA_LANGUAGE))
+        return binder
+    }
 
     override fun onDestroy() {
         synchronized(outbox) { sessions.clear() }
@@ -237,5 +266,8 @@ abstract class Provider : Service() {
     private companion object {
         const val PORTION = 100
         const val GATHER_MILLIS = 20L
+
+        /** When something is tried again that did not arrive. */
+        const val AGAIN_MILLIS = 300L
     }
 }

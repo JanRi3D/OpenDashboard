@@ -2,6 +2,7 @@ package me.ri3d.opendashboard.obd
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Resources
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -25,7 +26,11 @@ class Obd private constructor(private val context: Context) {
         fun onState(state: Int, text: String)
     }
 
-    /** The car data app's service, while it runs. */
+    /** Where its words come from: whoever uses it knows the user's language. */
+    @Volatile
+    var resources: Resources = context.resources
+
+    /** The service, while it runs. */
     @Volatile
     var sink: Sink? = null
 
@@ -198,7 +203,7 @@ class Obd private constructor(private val context: Context) {
     }
 
     private fun tell(state: Int, words: Int, vararg values: Any) {
-        val text = context.getString(words, *values)
+        val text = resources.getString(words, *values)
         main.post {
             this.state = state
             this.text = text

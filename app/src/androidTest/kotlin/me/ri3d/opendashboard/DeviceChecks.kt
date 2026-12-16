@@ -104,7 +104,7 @@ class DeviceChecks : Instrumentation() {
         class Heard(name: String) : ProviderLink.Host {
             val events = Collections.synchronizedList(ArrayList<String>())
             val values = Collections.synchronizedList(ArrayList<String>())
-            val link = ProviderLink(targetContext, ComponentName(context.packageName, "me.ri3d.opendashboard.Hostile\$$name"), offers.keys.keys, handler, this)
+            val link = ProviderLink(targetContext, ComponentName(context.packageName, "me.ri3d.opendashboard.Hostile\$$name"), "en", offers.keys.keys, handler, this)
 
             override fun onLinked() {
                 events.add("linked")

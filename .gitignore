@@ -18,7 +18,7 @@ local.properties
 .kotlin/
 node_modules/
 
-# Output of the tools, and of the car data library and apps
+# Output of the tools, the car data library and the OBD reader
 tools/**/build/
 provider-sdk/build/
 integrations/**/build/

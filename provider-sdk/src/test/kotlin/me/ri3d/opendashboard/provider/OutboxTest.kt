@@ -53,6 +53,21 @@ class OutboxTest {
         assertEquals("a=1@5100", take(5_100))
     }
 
+    /** Android refuses messages while another app fills the launcher's inbox. */
+    @Test
+    fun whatDidNotArriveIsSaidAgainAtTheSamePace() {
+        want("a", "b")
+        set("a", 1.0, 0)
+        set("b", 2.0, 0)
+        take(0)
+        box.lost(reader, "a")
+        box.lost(reader, "unknown")
+        assertNull(take(50))
+        assertEquals(50, reader.due)
+        assertEquals("a=1@0", take(100))
+        assertNull(take(200))
+    }
+
     @Test
     fun wantingMoreDoesNotRepeatWhatIsKnown() {
         want("a")

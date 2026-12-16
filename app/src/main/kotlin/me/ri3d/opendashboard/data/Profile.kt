@@ -47,9 +47,6 @@ class Profile {
     var reduceMotion = false
     var fullscreen = true
 
-    /** The scenario of invented data, or null. */
-    var demo: String? = null
-
     /** Null as long as the user has not asked for weather. */
     var weather: Spot? = null
 
@@ -101,7 +98,6 @@ class Profile {
         o.put("language", language)
         o.put("reduceMotion", reduceMotion)
         o.put("fullscreen", fullscreen)
-        demo?.let { o.put("demo", it) }
         o.put("places", map(places))
         o.put("favorites", JSONArray(favorites))
         weather?.let { o.put("weather", JSONObject().put("name", it.name).put("latitude", it.latitude).put("longitude", it.longitude)) }
@@ -150,7 +146,6 @@ class Profile {
             p.language = o.optString("language", p.language).takeIf { it == "en" || it == "de" } ?: "auto"
             p.reduceMotion = o.optBoolean("reduceMotion", p.reduceMotion)
             p.fullscreen = o.optBoolean("fullscreen", p.fullscreen)
-            p.demo = text(o, "demo")
             read(o.optJSONObject("places"), p.places)
             o.optJSONArray("favorites")?.let { for (i in 0 until it.length()) p.favorites.add(it.optString(i)) }
             p.theme = text(o, "theme")

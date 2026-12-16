@@ -1,3 +1,5 @@
 <resources>
-    <style name="Setup" parent="android:Theme.DeviceDefault" />
+    <style name="CarSetup" parent="android:Theme.DeviceDefault">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
 </resources>

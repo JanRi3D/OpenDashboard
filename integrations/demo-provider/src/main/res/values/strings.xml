@@ -1,6 +1,0 @@
-<resources>
-    <string name="app_name">Example car</string>
-    <string name="about">Invented values, to try out a dashboard or to learn how a car data app is made.</string>
-    <string name="driving">Not while driving</string>
-    <string name="low_fuel">Low fuel</string>
-</resources>

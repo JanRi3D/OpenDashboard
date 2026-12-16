@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
 import me.ri3d.opendashboard.Launcher
+import me.ri3d.opendashboard.data.CarData
 import me.ri3d.opendashboard.data.Backup
 import me.ri3d.opendashboard.data.Profile
 import me.ri3d.opendashboard.platform.Exchange
@@ -175,7 +176,6 @@ open class SystemActivity : SceneActivity() {
 
             "launcher.mode" -> launcher.change { mode = v }
             "launcher.language" -> launcher.change { language = v }
-            "launcher.demo" -> launcher.change { demo = v.takeIf { it != "off" } }
             "launcher.palette.day" -> forTheme { it.day = v.ifEmpty { null } }
             "launcher.palette.night" -> forTheme { it.night = v.ifEmpty { null } }
             "launcher.option" -> forTheme { it.options[v.substringBefore('/')] = v.substringAfter('/') }
@@ -393,11 +393,11 @@ open class SystemActivity : SceneActivity() {
                 open("source")
             }
 
-            "launcher.source.connect" -> screens.found()?.let { if (!CarLinks.ask(this, it)) notice("This app cannot be connected", "Diese App lässt sich nicht verbinden") }
+            "launcher.source.connect" -> screens.found()?.let { if (it.builtIn) connect(it) else if (!CarLinks.ask(this, it)) notice("This app cannot be connected", "Diese App lässt sich nicht verbinden") }
             "launcher.source.disconnect" -> screens.found()?.let { launcher.car.disconnect(it.id) }
             "launcher.source.prefer" -> screens.found()?.let { launcher.car.prefer(it.id) }
             "launcher.source.settings" -> screens.found()?.let { f ->
-                if (f.settings == null || !start(Intent().setClassName(f.component.packageName, f.settings))) notice("This app has no settings", "Diese App hat keine Einstellungen")
+                if (launcher.car.settings(f)?.let(::start) != true) notice("There are no settings", "Es gibt keine Einstellungen")
             }
 
             "launcher.source.pick" -> launcher.car.pick(v)
@@ -570,11 +570,12 @@ open class SystemActivity : SceneActivity() {
         screens.refresh()
         if (pages.isNotEmpty()) open("import")
         val metrics = resources.displayMetrics
+        val data = launcher.store.copy()
         launcher.work {
             val result = try {
                 val file = open() ?: throw IOException("It is not there")
                 val bytes = file.use { it.readUpTo(ThemePackage.MAX_PACKAGE) }
-                if (bytes != null) launcher.themes.check(bytes, metrics.widthPixels, metrics.heightPixels)
+                if (bytes != null) launcher.themes.check(bytes, metrics.widthPixels, metrics.heightPixels, data, launcher.pictures::peek)
                 else Checked.refused("package.size", "The file is larger than ${ThemePackage.MAX_PACKAGE / 1024 / 1024} MB")
             } catch (e: Exception) {
                 // Since Android 4.4 a file manager has to share a file; its path alone does not let anybody read it.
@@ -652,14 +653,17 @@ open class SystemActivity : SceneActivity() {
         }
     }
 
+    private fun connect(source: CarData.Found) {
+        launcher.car.connect(source)
+        // Most of them need something from the user first, for example which adapter to use.
+        launcher.car.settings(source)?.let(::start)
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (resultCode != Activity.RESULT_OK) return
         if (requestCode == CarLinks.CONNECT) {
-            val f = screens.found() ?: return
-            launcher.car.connect(f)
-            // Most of them need something from the user first, for example which adapter to use.
-            if (f.settings != null) start(Intent().setClassName(f.component.packageName, f.settings))
+            screens.found()?.let(::connect)
             return
         }
         if (data == null) return

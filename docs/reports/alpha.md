@@ -2,7 +2,7 @@
 
 State: 16 December 2026. Plan: [roadmap](../blueprint/05-roadmap.md). Earlier: [Phase 0](phase-0.md), [engine core](phase-1.md).
 
-**Launcher, theme engine, default theme and Studio exist and work together. The whole way from the acceptance test has been walked on emulators and in a desktop browser. Nothing has run on the head unit yet, so the MVP is not accepted.** Values from a car come from separate apps since 16 December; they have only been tried with an invented car ([section 4](#4-car-data-phase-6)). Since the same day the Studio also makes modules, rules, palettes and layouts for other screens, and there are three themes ([section 5](#5-studio-2-phase-7)).
+**Launcher, theme engine, default theme and Studio exist and work together. The whole way from the acceptance test has been walked on emulators and in a desktop browser. Nothing has run on the head unit yet, so the MVP is not accepted.** Since 16 December values can come from a car; this has only been tried with a simulated one ([section 4](#4-car-data-phase-6)). Since the same day the Studio also makes modules, rules, palettes and layouts for other screens, and there are three themes ([section 5](#5-studio-2-phase-7)). A cleanup on the same day left one APK and no demo data ([record 0027](../adr/0027-one-apk-without-demo-data.md)).
 
 The project owner asked on 15 December 2026 to go on building before the two head-unit sessions. The roadmap warns against that: no phase should rest on something an earlier phase was to measure. Section 6 names what a session can still overturn.
 
@@ -30,8 +30,8 @@ Roadmap section 3 asks for the head unit and one current device. "Shown" here me
 | Part | Content |
 |---|---|
 | Engine (`engine/`) | Packages, theme documents, expressions, fonts and text, layout, all node types of format version 1, motion, display list. The same code in the launcher and in the browser |
-| Launcher (`app/`) | Home screen, start after boot, apps with search and favourites, shortcuts, folders, entries inside apps, own names and pictures for apps, profiles, backup and restore, weather, swiping between pages, music control, connections, day and night, units, English and German, theme import and export, fallback after crashes, rescue screen, diagnostics. Car data from other apps. 879 KB, no libraries beyond Kotlin's own |
-| Car data (`provider-sdk/`, `integrations/`) | The interface and library for such apps, one for ELM327 adapters and GPS (92 KB), and an example with invented values |
+| Launcher (`app/`) | Home screen, start after boot, apps with search and favourites, shortcuts, folders, entries inside apps, own names and pictures for apps, profiles, backup and restore, weather, swiping between pages, music control, connections, day and night, units, English and German, theme import and export, fallback after crashes, rescue screen, diagnostics, car data. **One APK of 346 KB with everything in it**, no libraries beyond Kotlin's own |
+| Car data (`provider-sdk/`, `integrations/`) | The reader for ELM327 adapters and GPS, built into the launcher's APK and running in its own process; the interface and library for other apps |
 | Themes | Minimal Black, Night Flight and Classic Dials, each with Home, Music, Vehicle and Climate for ultrawide, wide and tall screens (`themes/`). Only the first is built into the launcher; the launcher's own screens are a theme as well (`app/src/main/system/`) |
 | Studio (`studio/`) | Everything marked for the MVP in [03-studio.md](../blueprint/03-studio.md#5-scope-by-release), and most of what it marks for later ([section 5](#5-studio-2-phase-7)). 250 KB compressed |
 | Tool (`tools/odtheme-cli/`) | Checks, packs, unpacks and describes themes |
@@ -58,10 +58,10 @@ Against the roadmap:
 
 | Check | Result |
 |---|---|
-| Engine tests | 166 on the JVM, 163 under Node 26, all pass |
+| Engine tests | 167 on the JVM, 164 under Node 26, all pass |
 | Same drawing everywhere | Four reference frames, 1,200 random frames, and 400 frames of a page in motion that uses all 17 operations are identical on the JVM and in JavaScript |
-| Launcher unit tests | 50 pass. One of them runs every page of the default theme on eight screen shapes, with and without a car |
-| Car data library and OBD app | Unit tests pass, the OBD app's against a simulated adapter |
+| Launcher unit tests | 49 pass. One of them runs every page of the default theme on eight screen shapes, with and without a car |
+| Car data library and OBD reader | Unit tests pass, the reader's against a simulated adapter |
 | Android lint | 0 errors in all four parts |
 | Studio tests | 100 unit tests pass, and 29 browser tests in both Chrome and Edge. Three more write files for the launcher. One test failed in the first of many runs in Edge, while the page was still loading; 132 repetitions passed |
 | Undo | 40 random sequences of 40 steps over every editing command are undone and redone exactly. 400 sequences were run once by hand |
@@ -97,30 +97,34 @@ To make a theme fail on purpose, see `Fault.kt` in the launcher.
 
 ## 4. Car data (Phase 6)
 
-How it works: [decision record 0025](../adr/0025-car-data-apps.md). The acceptance criteria of the roadmap, shown on emulators with Android 4.1 and Android 17. Most of the walk on 17 used debug builds, that on 4.1 mostly release builds; the final release builds were installed and started on both:
+How it works: decision records [0025](../adr/0025-car-data-apps.md) and [0027](../adr/0027-one-apk-without-demo-data.md). The acceptance criteria of the roadmap, shown on emulators with Android 4.1 and Android 17. Most of the walk on 17 used debug builds, that on 4.1 mostly release builds; the final release builds were installed and started on both. The walk was made when the OBD reader was still a separate app and there was an example app with invented values. After the cleanup these were shown again with the release build: connecting and values on both, the language on 17, and ending the reader's process on 4.1:
 
 | Criterion | Result |
 |---|---|
 | Without an app, car modules say that nothing is available, and nothing else changes | Shown, and checked by a unit test for the home screen |
-| The example app brings values and the demo badge | Shown on both |
+| An app brings values | Shown on both, after the cleanup with the complete app printed in the [author guide](../car-data-apps.md), built from that text |
 | Killing an app's process makes its values old, and they come back | Shown on both: pale at once, back by themselves within seconds |
 | A theme cannot send a command without approval | Shown on both. Declining sends nothing; after allowing, later ones go directly |
 | Live values of the owner's car | **Open.** Needs the head unit |
 
 Also shown:
 
-- The OBD app with a simulated Wi-Fi adapter: connecting, 18 values, fault light, ignition off and on, a wrong address.
+- The OBD reader with a simulated Wi-Fi adapter: connecting, 18 values, fault light, ignition off and on, a wrong address.
 - Speed from simulated GPS, also as a replacement when the adapter falls silent.
-- Four hostile apps, part of the device check: one that never stops talking, one that sends nonsense, one that hangs and one that crashes. None of them harms the launcher.
+- Four hostile apps, part of the device check: one that never stops talking, one that sends nonsense, one that hangs and one that crashes. None of them harms the launcher in this check. A harsher attempt does, see below.
 - An app with the same name but another signature gets nothing.
 
 Found by these checks and corrected:
 
 - A list nested a hundred thousand levels deep ended the launcher. The same was possible with a backup file and with a forged weather answer.
 - An app signed by somebody else, once connected by the user, would have inherited the permission to send commands from the app whose name it took.
-- The OBD app could not start its settings on Android 4.1.
+- The OBD reader could not start its settings on Android 4.1.
+- A mistyped Wi-Fi address kept the reader looking for a long time. It is now refused at once.
+- If Android refused a single message because another app had filled the launcher's inbox, the library took the launcher for gone and stayed silent. It now sends the message again.
 - Pressing Home instead of Back on an app's settings page lost the connection just allowed.
 - An app that had forgotten the launcher could not be asked again without disconnecting it first.
+
+**Known limit: an app that floods on purpose can restart the launcher.** The launcher stops listening after 400 messages in a second, but Android offers no way to take the line away from the app. An app that goes on with six threads, and is kept alive by something else, fills the space in which Android's own messages to the launcher wait. Android 17 then took the launcher for dead and restarted it; after several times the launcher fell back to the theme before. It came back by itself each time. The user must have installed and allowed such an app. The remedy would be to receive apps from outside in the process of the OBD reader. That should be done before others are invited to write apps.
 
 ## 5. Studio 2 (Phase 7)
 
@@ -174,17 +178,17 @@ Found while building and corrected, among others:
 - **Car data in a car.** No real adapter, no real car, no Bluetooth connection: the emulators have none. How the many copies of the ELM327 differ is known from descriptions only. Many head units may keep their Bluetooth to themselves.
 - **How text is drawn** ([0019](../adr/0019-text-drawn-by-the-platform-for-now.md)). Session B may replace it in both painters. Themes are not affected.
 - **Android versions between 4.1 and 17**, in particular the encrypted weather connection on Android 5 to 7.0, which uses certificates of its own.
-- **Real music apps**, the access to notifications, and the Bluetooth permission. The music module has been seen with demo values only.
+- **Real music apps**, the access to notifications, and the Bluetooth permission. The music module has been seen with invented values only, now only in the Studio.
 - **USB sticks** on a real device, sleep and waking up with the ignition.
 - **Firefox and Safari** for the Studio.
 - **The workflows on GitHub.** Nothing has been pushed. The Studio's part was run on this computer from a clean installation.
-- **Reading by a driver.** The roadmap asks for a review of warnings and demo marks with that in mind before a release.
+- **Reading by a driver.** The roadmap asks for a review of warnings with that in mind before a release.
 
 ## 7. Decided while building
 
 For review by the project owner. Changing any of these is still cheap.
 
-- Decision records [0019](../adr/0019-text-drawn-by-the-platform-for-now.md) to [0026](../adr/0026-module-files-and-screen-differences.md).
+- Decision records [0019](../adr/0019-text-drawn-by-the-platform-for-now.md) to [0027](../adr/0027-one-apk-without-demo-data.md).
 - The lists "Decided while building" at the end of each [specification](../../spec/README.md) chapter.
 - The application id is `me.ri3d.opendashboard`, the fallback of [record 0015](../adr/0015-application-identity.md). **It has to be settled before anyone else gets a build**, because a different id is a different app for Android. The interface for car data apps carries the same name and has to be settled with it.
 - The large clock uses digits of natural width, the readings digits of equal width.
@@ -197,5 +201,5 @@ For review by the project owner. Changing any of these is still cheap.
 1. Session A, then session B at the head unit.
 2. Confirm or replace record 0019, then compare pictures automatically.
 3. The application id, and with it the package name of the car data interface.
-4. Try the OBD app with a real adapter. With the results of session A, decide on an app for the owner's car.
+4. Try the OBD reader with a real adapter. With the results of session A, decide on an app for the owner's car.
 5. The acceptance test on the head unit and one current device. After that the format can become 1.0.

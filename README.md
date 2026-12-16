@@ -4,7 +4,7 @@ A customisable Android launcher for car head units. Its interface is not built i
 
 ## Status
 
-**Alpha, not yet tried on a head unit.** Launcher, three themes and Studio work together on emulators with Android 4.1 and Android 17. Whether the launcher can be the home screen of a real head unit, and whether it is fast enough there, has not been measured. Values from the car come from separate apps; the one included here reads OBD-II adapters and has only been tried with a simulated car.
+**Alpha, not yet tried on a head unit.** Launcher, three themes and Studio work together on emulators with Android 4.1 and Android 17. Whether the launcher can be the home screen of a real head unit, and whether it is fast enough there, has not been measured. It can read OBD-II adapters, which has only been tried with a simulated car; other apps can add what they know about a car.
 
 **Do not rely on it while driving.** The instruments of the car are the ones to trust.
 
@@ -29,9 +29,9 @@ The theme format is not frozen: themes made now may need changes later.
 | `engine/` | The theme engine, shared by the launcher and the Studio (Kotlin Multiplatform: JVM and JavaScript) |
 | `studio/` | OpenDashboard Studio: the editor (`apps/studio`), its logic (`packages/studio-core`) and the browser's painter (`packages/painter-canvas`) |
 | `provider-sdk/` | The interface between the launcher and car data apps, and the library to write one |
-| `integrations/` | Car data apps: `obd` for ELM327 adapters and GPS, `demo-provider` as an example with invented values |
+| `integrations/` | Where car data comes from: `obd` reads ELM327 adapters and GPS. It is built into the launcher's APK and runs in its own process |
 | `themes/` | The default theme, Minimal Black, and two examples of a different character: Night Flight and Classic Dials |
-| `tools/` | `odtheme`, which checks and packs themes, and the script that makes the test fonts |
+| `tools/` | `odtheme`, which checks and packs themes, and the scripts that make the test fonts and shrink the built-in ones |
 | `spec/` | The theme format specification and the fixtures the tests read |
 | `spikes/` | Disposable measurement code for Phase 0. Removed once the head-unit sessions are done |
 | `docs/` | Guide, blueprint, decision records, reports |
@@ -46,11 +46,7 @@ The launcher:
 ./gradlew :app:assembleDebug
 ```
 
-The apps for car data:
-
-```
-./gradlew :integrations:obd:assembleDebug :integrations:demo-provider:assembleDebug
-```
+`:app:assembleRelease` makes the small one, about 350 KB. It contains everything: launcher, default theme and OBD reader.
 
 The Studio. The first line builds the engine it uses:
 

@@ -1,6 +1,0 @@
-<resources>
-    <string name="app_name">Beispielauto</string>
-    <string name="about">Erfundene Werte, um ein Dashboard auszuprobieren oder zu lernen, wie eine App für Fahrzeugdaten gebaut ist.</string>
-    <string name="driving">Nicht während der Fahrt</string>
-    <string name="low_fuel">Tank fast leer</string>
-</resources>

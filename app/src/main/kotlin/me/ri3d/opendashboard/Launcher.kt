@@ -32,7 +32,6 @@ import me.ri3d.opendashboard.theme.StartGuard
 import me.ri3d.opendashboard.theme.ThemeEntry
 import me.ri3d.opendashboard.theme.ThemeStore
 import me.ri3d.opendashboard.ui.Shortcuts
-import org.opendashboard.engine.data.DemoData
 import org.opendashboard.engine.expr.Cell
 import org.opendashboard.engine.expr.Kind
 import org.opendashboard.engine.expr.FormatSettings
@@ -149,7 +148,6 @@ class Launcher private constructor(val context: Context) {
             media.start()
             weather.use(profile.weather)
             weather.start()
-            restartDemo()
             car.start()
             updateNight()
         }
@@ -164,7 +162,6 @@ class Launcher private constructor(val context: Context) {
             media.stop()
             weather.stop()
             car.stop()
-            main.removeCallbacks(demoTick)
             // Whoever left the launcher got through its start.
             main.removeCallbacks(stable)
             guard.stable()
@@ -358,7 +355,7 @@ class Launcher private constructor(val context: Context) {
         applyLook()
         apps.publish()
         weather.use(profile.weather)
-        restartDemo()
+        car.speak()
         lookChanged(rebuild)
     }
 
@@ -431,10 +428,11 @@ class Launcher private constructor(val context: Context) {
     fun restore(backup: Backup, then: (Int) -> Unit) {
         val inUse = guard.active
         val metrics = context.resources.displayMetrics
+        val data = store.copy()
         worker.execute {
             var refused = 0
             for (bytes in backup.themes) {
-                val checked = themes.check(bytes, metrics.widthPixels, metrics.heightPixels)
+                val checked = themes.check(bytes, metrics.widthPixels, metrics.heightPixels, data, pictures::peek)
                 if (checked.theme == null) refused++ else themes.install(checked, inUse)
             }
             // Pictures are made anew, as if the user had just chosen them, and may get other names.
@@ -460,46 +458,7 @@ class Launcher private constructor(val context: Context) {
     /** What is built into a scene and cannot be exchanged while it runs. */
     private fun content(): String = language + (home?.let { profile.forTheme(it.theme.id).slots.toString() } ?: "")
 
-    // ---------------------------------------------------------------- invented data
-
-    private var demoStart = 0L
-    private var demoRuns: String? = null
-
-    private val demoTick = object : Runnable {
-        override fun run() {
-            val scenario = demoRuns ?: return
-            DemoData.write(store, scenario, (SystemClock.elapsedRealtime() - demoStart) / 1000.0)
-            changed()
-            main.postDelayed(this, 200)
-        }
-    }
-
-    private fun restartDemo() {
-        main.removeCallbacks(demoTick)
-        val wanted = profile.demo
-        if (wanted != null) {
-            if (demoRuns != wanted) demoStart = SystemClock.elapsedRealtime()
-            if (demoRuns == null) {
-                media.stop()
-                weather.silent = true
-                car.silent = true
-            }
-            demoRuns = wanted
-            demoTick.run()
-        } else if (demoRuns != null) {
-            demoRuns = null
-            // Nothing invented may stay behind.
-            DemoData.write(store, null, 0.0)
-            media.start()
-            weather.silent = false
-            weather.publish()
-            car.silent = false
-            changed()
-        }
-    }
-
-    /** What has to be written on the screen while invented data is shown. */
-    val badge: String? get() = if (profile.demo != null || car.simulated) "DEMO" else null
+    // ---------------------------------------------------------------- what no theme can hide
 
     /**
      * The first warning that means "stop now", for screens that do not show the car's warnings themselves. One the

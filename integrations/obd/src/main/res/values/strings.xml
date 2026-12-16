@@ -1,7 +1,6 @@
 <resources>
-    <string name="app_name">OpenDashboard Car Data</string>
     <string name="obd_name">OBD adapter</string>
-    <string name="obd_about">Reads speed, engine and fuel from an ELM327 adapter in the car\'s diagnostic socket. It only reads.</string>
+    <string name="obd_about">Speed, engine and fuel from an ELM327 adapter in the car. It only reads.</string>
     <string name="gps_name">Speed from the position</string>
     <string name="gps_about">For cars that tell nothing else. The position itself stays in this app.</string>
 

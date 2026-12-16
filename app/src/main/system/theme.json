@@ -62,7 +62,6 @@
     { "id": "files", "src": "pages/files.json" },
     { "id": "import", "src": "pages/import.json" },
     { "id": "units", "src": "pages/units.json" },
-    { "id": "demo", "src": "pages/demo.json" },
     { "id": "diagnostics", "src": "pages/diagnostics.json" },
     { "id": "folder", "src": "pages/folder.json" },
     { "id": "contents", "src": "pages/contents.json" },

@@ -37,7 +37,7 @@ import kotlin.math.min
  * Shows a [Scene]: one View for each of its layers, at most one update per screen refresh, and touch.
  *
  * What the theme draws cannot reach two things: a long press with three fingers, which always opens the
- * launcher's own menu, and the badge that marks invented data.
+ * launcher's own menu, and a warning of the car that the theme does not show.
  */
 @SuppressLint("ViewConstructor")
 class SceneView(context: Context, private val host: Host) : FrameLayout(context) {
@@ -66,14 +66,6 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
     private var originX = 0f
     private var originY = 0f
 
-    /** Set to mark invented data. */
-    var badge: String? = null
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
-
     /** A warning of the car that the theme does not show. Nothing a theme draws can cover it. */
     var alarm: String? = null
         set(value) {
@@ -82,7 +74,7 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
             invalidate()
         }
 
-    private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val alarmPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.DEFAULT_BOLD
         textAlign = Paint.Align.CENTER
     }
@@ -179,33 +171,24 @@ class SceneView(context: Context, private val host: Host) : FrameLayout(context)
 
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
-        val unit = min(width, height) / 720f
-        alarm?.let { warn(canvas, it, unit) }
-        val label = badge ?: return
-        badgePaint.textSize = 20f * unit
-        val w = badgePaint.measureText(label) + 28f * unit
-        val left = (width - w) / 2f
-        badgePaint.color = Color.rgb(255, 178, 36)
-        canvas.drawRect(left, 0f, left + w, 30f * unit, badgePaint)
-        badgePaint.color = Color.BLACK
-        canvas.drawText(label, width / 2f, 22f * unit, badgePaint)
+        alarm?.let { warn(canvas, it, min(width, height) / 720f) }
     }
 
     private fun warn(canvas: Canvas, text: String, unit: Float) {
         val high = 64f * unit
-        badgePaint.color = Color.rgb(176, 0, 32)
-        canvas.drawRect(0f, height - high, width.toFloat(), height.toFloat(), badgePaint)
-        badgePaint.color = Color.WHITE
-        badgePaint.textSize = 28f * unit
+        alarmPaint.color = Color.rgb(176, 0, 32)
+        canvas.drawRect(0f, height - high, width.toFloat(), height.toFloat(), alarmPaint)
+        alarmPaint.color = Color.WHITE
+        alarmPaint.textSize = 28f * unit
         val room = width - 2 * high
-        val fitting = badgePaint.breakText(text, true, room, null)
+        val fitting = alarmPaint.breakText(text, true, room, null)
         val shown = if (fitting < text.length) text.take(maxOf(fitting - 1, 0)) + "…" else text
-        canvas.drawText(shown, width / 2f, height - 22f * unit, badgePaint)
+        canvas.drawText(shown, width / 2f, height - 22f * unit, alarmPaint)
         // A cross: one touch puts it away.
-        badgePaint.strokeWidth = 3f * unit
+        alarmPaint.strokeWidth = 3f * unit
         val (x, y, r) = Triple(width - high / 2, height - high / 2, 9f * unit)
-        canvas.drawLine(x - r, y - r, x + r, y + r, badgePaint)
-        canvas.drawLine(x - r, y + r, x + r, y - r, badgePaint)
+        canvas.drawLine(x - r, y - r, x + r, y + r, alarmPaint)
+        canvas.drawLine(x - r, y + r, x + r, y - r, alarmPaint)
     }
 
     private var alarmPressed = false

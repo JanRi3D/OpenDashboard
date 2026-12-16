@@ -1,5 +1,5 @@
 import { Preview, chosenApps, differences, getIn, importPackage, isObject, ownLayout, sameAsOthers, screenLabel, setOwnLayout, type ThemeDocument } from '@opendashboard/studio-core'
-import { demoScenarios } from 'opendashboard-engine'
+import { sampleScenarios } from 'opendashboard-engine'
 import { useEffect, useRef, useState } from 'react'
 import { Compare } from './Compare.tsx'
 import { Check, Choice, IconButton, NumberField, Popover, Row, Switch } from './fields.tsx'
@@ -16,7 +16,7 @@ import { ThemeSettings } from './ThemeSettings.tsx'
 import { TryStage } from './TryStage.tsx'
 import { Values } from './Values.tsx'
 
-const SCENARIOS = demoScenarios().map((s) => [s.id, s.label] as const)
+const SCENARIOS = sampleScenarios().map((s) => [s.id, s.label] as const)
 
 export function App() {
   const s = useStudio()

@@ -27,11 +27,6 @@
             "visibleWhen": "launcher.source.about != ''", "text": "{{ launcher.source.about }}"
           },
           {
-            "type": "text", "id": "source.invented", "style": "$type.body", "color": "$color.warn", "maxLines": 3,
-            "visibleWhen": "launcher.source.simulated ?? false",
-            "text": "The values of this app are invented. A yellow sign says so as long as it is connected."
-          },
-          {
             "type": "text", "id": "source.fault", "style": "$type.body", "color": "$color.warn", "maxLines": 4,
             "visibleWhen": "!(launcher.source.usable ?? true)",
             "text": "This app does not describe properly what it offers: {{ launcher.source.fault }}"
@@ -51,7 +46,8 @@
                 "type": "use", "id": "source.connect", "component": "row",
                 "visibleWhen": "(launcher.source.usable ?? false) && (!(launcher.source.connected ?? true) || (launcher.source.refused ?? false))",
                 "props": {
-                  "title": "Connect", "icon": "assets/icons/link.svg", "detail": "The app asks you once for permission.",
+                  "title": "Connect", "icon": "assets/icons/link.svg",
+                  "detail": "{{ launcher.source.builtIn ? '' : 'The app asks you once for permission.' }}",
                   "tap": { "do": "command", "key": "launcher.source.connect" }
                 }
               },
@@ -59,7 +55,7 @@
                 "type": "use", "id": "source.settings", "component": "row",
                 "visibleWhen": "(launcher.source.connected ?? false) && (launcher.source.settings ?? false)",
                 "props": {
-                  "title": "Settings of this app", "icon": "assets/icons/settings.svg",
+                  "title": "Settings", "icon": "assets/icons/settings.svg",
                   "tap": { "do": "command", "key": "launcher.source.settings" }
                 }
               },
@@ -68,7 +64,7 @@
                 "visibleWhen": "(launcher.source.connected ?? false) && !(launcher.source.first ?? true)",
                 "props": {
                   "title": "Ask this one first", "icon": "assets/icons/star.svg",
-                  "detail": "For everything that several apps know",
+                  "detail": "For everything that several know",
                   "tap": { "do": "command", "key": "launcher.source.prefer" }
                 }
               },

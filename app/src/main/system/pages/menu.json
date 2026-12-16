@@ -92,7 +92,7 @@
                 "type": "use", "id": "menu.car", "component": "row",
                 "props": {
                   "title": "Car data", "icon": "assets/icons/car.svg",
-                  "detail": "{{ launcher.sources.names == '' ? 'Speed, fuel and more from other apps' : launcher.sources.names }}",
+                  "detail": "{{ launcher.sources.names == '' ? 'Speed, fuel and more' : launcher.sources.names }}",
                   "tap": { "do": "command", "key": "launcher.car" }
                 }
               },
@@ -109,14 +109,6 @@
                 "props": {
                   "title": "Backup", "icon": "assets/icons/backup.svg", "detail": "Save everything, or bring it back",
                   "tap": { "do": "command", "key": "launcher.open", "value": "backup" }
-                }
-              },
-              {
-                "type": "use", "id": "menu.demo", "component": "row",
-                "props": {
-                  "title": "Demo", "icon": "assets/icons/demo.svg",
-                  "detail": "Invented values for the car and the music",
-                  "tap": { "do": "command", "key": "launcher.open", "value": "demo" }
                 }
               },
               {

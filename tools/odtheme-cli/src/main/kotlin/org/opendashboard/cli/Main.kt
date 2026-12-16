@@ -14,7 +14,10 @@ private const val USAGE = """odtheme: tools for OpenDashboard themes
   odtheme check <theme>           checks a theme folder or .odtheme file
   odtheme pack <folder> <file>    checks a theme folder and writes it as an .odtheme file
   odtheme unpack <file> <folder>  writes the files of an .odtheme file into a new folder
-  odtheme info <theme>            says what a theme contains and uses"""
+  odtheme info <theme>            says what a theme contains and uses
+  odtheme bundle <folder> <name>=<theme> ...
+                                  checks themes that an app brings along and writes them for it: what they have
+                                  in common goes into the file 'shared', so that it is there only once"""
 
 fun main(args: Array<String>) {
     val ok = when {
@@ -22,6 +25,7 @@ fun main(args: Array<String>) {
         args.size == 3 && args[0] == "pack" -> pack(File(args[1]), File(args[2]))
         args.size == 3 && args[0] == "unpack" -> unpack(File(args[1]), File(args[2]))
         args.size == 2 && args[0] == "info" -> info(File(args[1]))
+        args.size > 2 && args[0] == "bundle" -> bundle(File(args[1]), args.drop(2).associate { it.substringBefore('=') to File(it.substringAfter('=')) })
         else -> {
             println(USAGE)
             false
@@ -73,6 +77,23 @@ private fun pack(folder: File, target: File): Boolean {
     target.absoluteFile.parentFile.mkdirs()
     target.writeBytes(bytes)
     println("$target: ${files.paths().size} files, ${(bytes.size + 1023) / 1024} KB")
+    return true
+}
+
+/** None of the files is a whole theme; the launcher puts them together again (its ThemeStore). */
+private fun bundle(folder: File, sources: Map<String, File>): Boolean {
+    val themes = sources.mapValues { load(it.value) ?: return false }
+    val one = themes.values.first()
+    val common = one.paths().filter { p -> p != "manifest.json" && themes.values.all { it.raw(p)?.contentEquals(one.raw(p)) ?: false } }
+    val shared = ThemeFiles()
+    for (p in common) ThemePackage.add(shared, p, one.raw(p)!!)
+    for (theme in themes.values) common.forEach(theme::remove)
+    folder.mkdirs()
+    for ((name, files) in themes + ("shared" to shared)) {
+        val bytes = ThemePackage.write(files, hashed = false)
+        File(folder, name).writeBytes(bytes)
+        println("$name: ${files.paths().size} files, ${(bytes.size + 1023) / 1024} KB")
+    }
     return true
 }
 

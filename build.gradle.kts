@@ -11,9 +11,8 @@ plugins {
     alias(libs.plugins.kotlin.jvm) apply false
 }
 
-// The launcher and the apps for car data are signed with the same key. keystore.properties is written by the release
-// workflow from the repository's secrets. Without it, a release build is signed with the debug key of this computer:
-// good enough to install and measure it, not to give it to anyone.
+// keystore.properties is written by the release workflow from the repository's secrets. Without it, a release build is
+// signed with the debug key of this computer: good enough to install and measure it, not to give it to anyone.
 val releaseKey = file("keystore.properties").takeIf { it.isFile }?.let { f -> Properties().apply { f.inputStream().use { load(it) } } }
 
 subprojects {

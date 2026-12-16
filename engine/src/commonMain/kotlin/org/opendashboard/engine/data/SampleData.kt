@@ -9,10 +9,10 @@ import org.opendashboard.engine.vector.Trig
 import kotlin.math.floor
 
 /**
- * Invented values, for designing a theme and for the launcher's demo mode. Whoever uses them has to say so on
- * screen: the launcher draws its DEMO badge above the theme, the Studio names the scenario.
+ * Invented values, so that a theme can be designed at a desk: the Studio's preview shows them and names the
+ * scenario. The launcher never uses them, and they are not in its APK (ADR 0027).
  */
-object DemoData {
+object SampleData {
     class Scenario internal constructor(
         val id: String,
         val label: String,
@@ -104,7 +104,7 @@ object DemoData {
         store.setText("media.state", if (s.playing) "playing" else "paused")
         store.setText("media.title", "Night Drive")
         store.setText("media.artist", "The Example Band")
-        store.setText("media.album", "Demo")
+        store.setText("media.album", "Example")
         store.setText("media.app", "Music")
         store.setNumber("media.position", at, Quantity.DURATION)
         store.setNumber("media.duration", TRACK, Quantity.DURATION)
@@ -123,9 +123,9 @@ object DemoData {
 
     /** Names of apps for previews, where no real device is at hand. */
     val apps: List<Pair<String, String>> = listOf(
-        "Maps" to "demo.maps", "Music" to "demo.music", "Phone" to "demo.phone", "Radio" to "demo.radio", "Podcasts" to "demo.podcasts",
-        "Browser" to "demo.browser", "Camera" to "demo.camera", "Files" to "demo.files", "Gallery" to "demo.gallery", "Messages" to "demo.messages",
-        "Weather" to "demo.weather", "Calendar" to "demo.calendar", "Clock" to "demo.clock", "Settings" to "demo.settings", "Video" to "demo.video",
+        "Maps" to "example.maps", "Music" to "example.music", "Phone" to "example.phone", "Radio" to "example.radio", "Podcasts" to "example.podcasts",
+        "Browser" to "example.browser", "Camera" to "example.camera", "Files" to "example.files", "Gallery" to "example.gallery", "Messages" to "example.messages",
+        "Weather" to "example.weather", "Calendar" to "example.calendar", "Clock" to "example.clock", "Settings" to "example.settings", "Video" to "example.video",
     )
 
     private const val TRACK = 214.0

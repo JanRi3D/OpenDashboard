@@ -22,6 +22,8 @@ import me.ri3d.opendashboard.provider.IProviderCallback
 class ProviderLink(
     private val context: Context,
     private val component: ComponentName,
+    /** In which the app is to say what its state is. */
+    private val language: String,
     /** Only these keys are listened to. */
     private val offered: Set<String>,
     private val main: Handler,
@@ -79,7 +81,7 @@ class ProviderLink(
         val flags = Context.BIND_AUTO_CREATE or if (Build.VERSION.SDK_INT >= 29) Context.BIND_INCLUDE_CAPABILITIES else 0
         bound = true
         val found = try {
-            context.bindService(Intent(Contract.ACTION_PROVIDE).setComponent(component), this, flags)
+            context.bindService(Intent(Contract.ACTION_PROVIDE).setComponent(component).putExtra(Contract.EXTRA_LANGUAGE, language), this, flags)
         } catch (e: SecurityException) {
             Log.w(TAG, "$component cannot be reached", e)
             false

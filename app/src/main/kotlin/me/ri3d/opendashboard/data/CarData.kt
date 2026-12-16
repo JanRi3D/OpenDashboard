@@ -13,6 +13,7 @@ import me.ri3d.opendashboard.platform.readSafely
 import me.ri3d.opendashboard.platform.readUpTo
 import me.ri3d.opendashboard.platform.writeSafely
 import me.ri3d.opendashboard.provider.Contract
+import me.ri3d.opendashboard.provider.Language
 import me.ri3d.opendashboard.provider.Result
 import me.ri3d.opendashboard.provider.Signer
 import me.ri3d.opendashboard.provider.State
@@ -25,13 +26,14 @@ import java.io.File
 import java.util.concurrent.Executor
 
 /**
- * Car data from other apps (ADR 0025). The launcher knows nothing about any car: it finds apps that offer data,
- * connects the ones the user chose, and checks what they say. Without any of them everything else works.
+ * Car data from sources outside the launcher's core (ADR 0025, 0027). The launcher knows nothing about any car: it
+ * finds what offers data, in this app or in others, connects the sources the user chose, and checks what they say.
+ * Without any of them everything else works.
  *
  * For the main thread.
  */
 class CarData(private val context: Context, private val store: DataStore, private val worker: Executor, val text: CarText, private val changed: () -> Unit) {
-    /** An app that offers car data, or one of several sources in it. */
+    /** One source of car data. An app can have several. */
     class Found(
         val component: ComponentName,
         val label: String,
@@ -42,6 +44,10 @@ class CarData(private val context: Context, private val store: DataStore, privat
         val fault: String?,
         /** Its own settings page. */
         val settings: String?,
+        /** It came with the launcher, and needs nobody's permission but the user's. */
+        val builtIn: Boolean,
+        /** The language the launcher spoke when it was found, and speaks with it. */
+        val language: String,
     ) {
         val id: String get() = component.flattenToShortString()
     }
@@ -49,7 +55,7 @@ class CarData(private val context: Context, private val store: DataStore, privat
     /** A source the user connected, while the launcher runs. */
     inner class Connected internal constructor(val found: Found) : ProviderLink.Host {
         internal val source = CarSources.Source(found.id, found.offers!!)
-        internal val link = ProviderLink(context, found.component, found.offers!!.keys.keys, main, this)
+        internal val link = ProviderLink(context, found.component, found.language, found.offers!!.keys.keys, main, this)
 
         /** One of [State], or [REFUSED], [FLOODED], [LOST]. */
         var state = State.CONNECTING
@@ -125,22 +131,8 @@ class CarData(private val context: Context, private val store: DataStore, privat
     /** The source whose values are being looked at one by one, by its id. */
     private var examined: String? = null
 
-    fun isConnected(id: String): Boolean = settings.sources.any { it.id == id }
-
-    /** Whether something on the screen may be invented by one of the sources. */
-    val simulated: Boolean get() = !silent && connected.any { it.source.offers.simulated && !it.source.refuses }
-
-    /** While the launcher shows its own invented values. */
-    var silent: Boolean
-        get() = sources.silent
-        set(value) {
-            sources.silent = value
-            if (!value) {
-                sources.use(connected.map { it.source }, SystemClock.elapsedRealtime())
-                pickedTexts = emptyList()
-                publishPicked()
-            }
-        }
+    /** The source's own page with its settings. */
+    fun settings(found: Found): Intent? = found.settings?.let { Intent().setClassName(found.component.packageName, it).putExtra(Contract.EXTRA_LANGUAGE, found.language) }
 
     // ---------------------------------------------------------------- coming and going
 
@@ -165,21 +157,32 @@ class CarData(private val context: Context, private val store: DataStore, privat
         main.postDelayed(rest, REST_MILLIS)
     }
 
-    /** Looks for apps that offer car data. Also needed after one was installed, updated or removed. */
-    fun refresh() = worker.execute {
-        val now = look()
-        main.post {
-            found = now
-            connect()
-            watcher?.invoke()
+    /** Looks for sources. Also needed after an app was installed, updated or removed, and in another language. */
+    fun refresh() {
+        val language = text.language()
+        worker.execute {
+            val now = look(language)
+            main.post {
+                found = now
+                connect()
+                watcher?.invoke()
+            }
         }
     }
 
-    private fun look(): List<Found> {
+    /** The user may have chosen another language. */
+    fun speak() {
+        if (found.orEmpty().any { it.language != text.language() }) refresh()
+    }
+
+    private fun look(language: String): List<Found> {
         val manager = context.packageManager
+        // What is built in speaks the launcher's language; other apps speak Android's.
+        val own = Language.resources(context, language) ?: context.resources
         return manager.queryIntentServices(Intent(Contract.ACTION_PROVIDE), PackageManager.GET_META_DATA).mapNotNull { r ->
             val s: ServiceInfo = r.serviceInfo ?: return@mapNotNull null
-            val signer = Signer.of(context, s.packageName) ?: return@mapNotNull null
+            val builtIn = s.packageName == context.packageName
+            val signer = if (builtIn) "" else Signer.of(context, s.packageName) ?: return@mapNotNull null
             var fault: String? = null
             val offers = try {
                 val bytes = manager.getResourcesForApplication(s.packageName).openRawResource(s.metaData.getInt(Contract.META_DESCRIPTION)).use { it.readUpTo(ProviderDescription.MAX_SIZE) }
@@ -190,12 +193,13 @@ class CarData(private val context: Context, private val store: DataStore, privat
                 Log.w(TAG, "${s.packageName} offers car data but does not describe it properly", e)
                 null
             }
-            val about = if (s.descriptionRes == 0) "" else manager.getText(s.packageName, s.descriptionRes, s.applicationInfo)?.toString().orEmpty()
+            val label = if (builtIn) own.getString(s.labelRes) else r.loadLabel(manager).toString()
+            val about = if (s.descriptionRes == 0) "" else if (builtIn) own.getString(s.descriptionRes) else manager.getText(s.packageName, s.descriptionRes, s.applicationInfo)?.toString().orEmpty()
             Found(
-                ComponentName(s.packageName, s.name), CarSources.plain(r.loadLabel(manager).toString(), 80), CarSources.plain(about, 200), signer, offers, fault,
-                s.metaData?.getString(Contract.META_SETTINGS),
+                ComponentName(s.packageName, s.name), CarSources.plain(label, 80), CarSources.plain(about, 200), signer, offers, fault,
+                s.metaData?.getString(Contract.META_SETTINGS), builtIn, language,
             )
-        }.sortedBy { it.label.lowercase() }
+        }.sortedWith(compareBy({ !it.builtIn }, { it.label.lowercase() }))
     }
 
     /** Makes [connected] what the user chose, as far as it is on this device and still the same app. */
@@ -205,7 +209,7 @@ class CarData(private val context: Context, private val store: DataStore, privat
             val f = here.firstOrNull { it.id == chosen.id }
             // Signed by somebody else it is another app, whatever its name.
             if (f?.offers == null || f.signer != chosen.signer) return@mapNotNull null
-            connected.firstOrNull { it.found.id == f.id && it.source.offers.keys.keys == f.offers.keys.keys && it.source.offers.commands.keys == f.offers.commands.keys } ?: Connected(f)
+            connected.firstOrNull { it.found.id == f.id && it.found.language == f.language && it.source.offers.keys.keys == f.offers.keys.keys && it.source.offers.commands.keys == f.offers.commands.keys } ?: Connected(f)
         }
         for (c in connected) if (c !in next) c.link.close()
         connected = next
@@ -220,7 +224,7 @@ class CarData(private val context: Context, private val store: DataStore, privat
         worker.execute { file.writeSafely(bytes) }
     }
 
-    /** The user said yes, in the app and here. */
+    /** The user said yes, here and, if it is another app, there. */
     fun connect(found: Found) {
         settings.connect(found.id, found.signer)
         keep()
@@ -309,7 +313,6 @@ class CarData(private val context: Context, private val store: DataStore, privat
     }
 
     private fun publishPicked(): Boolean {
-        if (silent) return false
         val now = SystemClock.elapsedRealtime()
         val next = settings.picked.mapNotNull { key ->
             val source = sources.best(key, now) ?: return@mapNotNull null
@@ -332,8 +335,8 @@ class CarData(private val context: Context, private val store: DataStore, privat
 
     /** True if the car is known to be moving. Not knowing is not the same as standing still. */
     val moving: Boolean
-        get() = !silent && connected.any { c ->
-            !c.source.offers.simulated && SPEED in c.source.offers.keys && c.statusOf(SPEED) == Status.OK && (c.reading(SPEED)?.number ?: 0.0) > WALKING
+        get() = connected.any { c ->
+            SPEED in c.source.offers.keys && c.statusOf(SPEED) == Status.OK && (c.reading(SPEED)?.number ?: 0.0) > WALKING
         }
 
     // ---------------------------------------------------------------- commands

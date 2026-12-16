@@ -31,7 +31,7 @@ class OfferedCommand(val key: String, val label: Pair<String, String>, val kind:
  * What a car data app says it offers: a file in the app, read without starting any of it (spec/format/providers.md).
  * What it says about the keys of the catalogue is not asked for; those mean the same everywhere.
  */
-class ProviderDescription(val id: String, val simulated: Boolean, val keys: Map<String, OfferedKey>, val commands: Map<String, OfferedCommand>) {
+class ProviderDescription(val id: String, val keys: Map<String, OfferedKey>, val commands: Map<String, OfferedCommand>) {
     companion object {
         const val MAX_SIZE = 512 * 1024
         private const val MAX_KEYS = 1_000
@@ -61,7 +61,7 @@ class ProviderDescription(val id: String, val simulated: Boolean, val keys: Map<
             for (e in entries(o.optJSONArray("commands"))) command(e, id).let { require(commands.put(it.key, it) == null) { "'${it.key}' is there twice" } }
             require(keys.isNotEmpty() || commands.isNotEmpty()) { "It offers nothing" }
             require(keys.size + commands.size <= MAX_KEYS) { "More than $MAX_KEYS keys" }
-            return ProviderDescription(id, o.optBoolean("simulated"), keys, commands)
+            return ProviderDescription(id, keys, commands)
         }
 
         private fun entries(a: JSONArray?): List<Any> = List(a?.length() ?: 0) { a!!.get(it) }

@@ -54,20 +54,15 @@ class CarSources(private val store: DataStore) {
     private var written: Set<String> = emptySet()
     private var settable: Set<String> = emptySet()
 
-    /** While invented data is shown, nothing real may mix with it. */
-    var silent = false
-
     /** Takes over the sources that are in use now, and lets go of what only others offered. */
     fun use(next: List<Source>, now: Long) {
         sources = next
         val keys = next.flatMapTo(LinkedHashSet()) { it.offers.keys.keys }
         val commands = next.filter { !it.refuses }.flatMapTo(LinkedHashSet()) { it.offers.commands.keys }
-        if (!silent) {
-            for (k in written - keys) store.setMissing(k, Status.UNSUPPORTED)
-            // A theme shows the buttons for what can be done, and only for that.
-            for (k in settable - commands) store.setMissing(k, Status.UNSUPPORTED)
-            for (k in commands) store.setBoolean(k, true)
-        }
+        for (k in written - keys) store.setMissing(k, Status.UNSUPPORTED)
+        // A theme shows the buttons for what can be done, and only for that.
+        for (k in settable - commands) store.setMissing(k, Status.UNSUPPORTED)
+        for (k in commands) store.setBoolean(k, true)
         written = keys
         settable = commands
         write(now)
@@ -120,7 +115,7 @@ class CarSources(private val store: DataStore) {
                     bestStatus = status
                 }
             }
-            if (best != null && !silent) write(best.offers.keys.getValue(key), best.readings[key], bestStatus)
+            if (best != null) write(best.offers.keys.getValue(key), best.readings[key], bestStatus)
         }
         return next
     }

@@ -54,6 +54,11 @@ internal class Outbox {
         }
     }
 
+    /** What [reader] was told last of [key] did not arrive. Its pace stays the same. */
+    fun lost(reader: Reader, key: String) {
+        reader.lines[key]?.sent = null
+    }
+
     /** What [reader] should be told at [now]; null if nothing. */
     fun take(reader: Reader, now: Long): Batch? {
         var out: Batch? = null

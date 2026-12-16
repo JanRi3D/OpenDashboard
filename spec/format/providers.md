@@ -13,7 +13,7 @@ An app offers one or more sources. Each is an exported service that answers to t
 | `android:label` | The name the user sees |
 | `android:description` | One or two sentences about it. Optional |
 | `<meta-data android:name="me.ri3d.opendashboard.provider" android:resource="@raw/…">` | The description, section 2 |
-| `<meta-data android:name="me.ri3d.opendashboard.provider.SETTINGS" android:value="…">` | Class name of an exported activity with the settings. Optional. The launcher opens it right after the source was connected, and whenever the user asks |
+| `<meta-data android:name="me.ri3d.opendashboard.provider.SETTINGS" android:value="…">` | Class name of an exported activity with the settings. Optional. The launcher opens it right after the source was connected, and whenever the user asks, with the extra `language` (section 4) |
 
 ## 2. The description
 
@@ -38,7 +38,6 @@ A JSON file of at most 512 KB. The launcher reads it from the installed app with
 |---|---|
 | `interface` | 1 |
 | `id` | 2 to 24 small letters and digits, beginning with a letter. All own names begin with it |
-| `simulated` | `true` if the values are invented. The launcher then marks the screen |
 | `keys` | What it can deliver. A name from [data-keys](data-keys.md), or an object for an own value |
 | `commands` | What it can do. A name from data-keys with `.set` after it, for numbers and for true or false; or an object for an own command |
 
@@ -65,11 +64,13 @@ The launcher opens `me.ri3d.opendashboard.provider.CONNECT` in the app, for a re
 - The app remembers the caller together with the key it is signed with, and refuses everybody else.
 - A question covered by another window must not be answered.
 
+Sources that are part of the launcher's own APK are not exported and are connected without the question. Everything else in this chapter applies to them as well.
+
 ## 4. The connection
 
 `IProvider` and `IProviderCallback` in `provider-sdk/src/main/aidl`. Every call is `oneway`. The call numbers are fixed.
 
-1. The launcher binds to the service and calls `connect` with its version and a callback.
+1. The launcher binds to the service with the language the user chose, such as `de`, in the extra `language`, and calls `connect` with its version and a callback.
 2. The app checks the caller and answers `onConnected` with its version, or `onRefused`.
 3. The launcher calls `subscribe` with the names it wants, the shortest time between two values and the time after which a value is old, each in milliseconds. Every call replaces the one before. None at all means that nobody is looking: the app should let go of the car.
 4. The app sends `onValues`, and `onState` when its connection to the car changes.

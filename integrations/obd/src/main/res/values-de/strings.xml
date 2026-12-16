@@ -1,7 +1,6 @@
 <resources>
-    <string name="app_name">OpenDashboard Fahrzeugdaten</string>
     <string name="obd_name">OBD-Adapter</string>
-    <string name="obd_about">Liest Geschwindigkeit, Motor und Tank aus einem ELM327-Adapter in der Diagnosebuchse. Die App liest nur.</string>
+    <string name="obd_about">Geschwindigkeit, Motor und Tank aus einem ELM327-Adapter im Auto. Liest nur.</string>
     <string name="gps_name">Geschwindigkeit aus der Position</string>
     <string name="gps_about">Für Autos, die sonst nichts verraten. Die Position selbst bleibt in dieser App.</string>
 

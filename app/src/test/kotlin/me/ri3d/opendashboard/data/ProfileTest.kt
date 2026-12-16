@@ -16,7 +16,6 @@ class ProfileTest {
         p.language = "de"
         p.reduceMotion = true
         p.fullscreen = false
-        p.demo = "city"
         p.places["home.1"] = "org.example.maps"
         p.favorites.add("org.example.music")
         p.forTheme("a").day = "paper"

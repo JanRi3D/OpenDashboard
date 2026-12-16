@@ -19,6 +19,12 @@ object Contract {
 
     /** With [ACTION_CONNECT]: the class name of the service. */
     const val EXTRA_SERVICE = "service"
+
+    /**
+     * With the intent that binds to a source or opens its settings: the language the launcher speaks, such as `de`.
+     * The user can choose it there, so it need not be Android's.
+     */
+    const val EXTRA_LANGUAGE = "language"
 }
 
 /** Where a value is in the arrays of `onValues` and `invoke`. */

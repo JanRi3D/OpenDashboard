@@ -24,7 +24,7 @@
         "children": [
           {
             "type": "text", "id": "car.about", "style": "$type.body", "color": "$color.dim", "maxLines": 4,
-            "text": "What OpenDashboard knows about the car comes from other apps. If several know the same, the first one counts."
+            "text": "OpenDashboard can read an OBD adapter and take the speed from the position. Other apps can add what they know about the car. If several know the same, the first one counts."
           },
           {
             "type": "repeat", "id": "car.list", "source": "launcher.sources", "as": "source", "layout": { "type": "grid", "columns": 3, "gap": "$space.gap" },
@@ -57,11 +57,6 @@
                 "tap": { "do": "command", "key": "launcher.source", "value": "{{ source.id }}" }
               }
             }
-          },
-          {
-            "type": "text", "id": "car.none", "color": "$color.ink", "style": "$type.body", "maxLines": 5,
-            "visibleWhen": "count(launcher.sources) == 0 && count(launcher.sources.more) == 0",
-            "text": "No app on this device offers car data. “OpenDashboard Car Data” reads it from an OBD adapter and from the position. It is installed separately."
           }
         ]
       }

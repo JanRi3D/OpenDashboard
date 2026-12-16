@@ -3,7 +3,7 @@
 package org.opendashboard.engine.js
 
 import org.opendashboard.engine.data.DataCatalog
-import org.opendashboard.engine.data.DemoData
+import org.opendashboard.engine.data.SampleData
 import org.opendashboard.engine.expr.Cell
 import org.opendashboard.engine.expr.Evaluator
 import org.opendashboard.engine.expr.Expr
@@ -346,7 +346,7 @@ class EngineSession(private val engineTheme: EngineTheme) {
         Item(mapOf("assigned" to true, "label" to label, "package" to packageName, "icon" to ImageValue(icon, iconSize, iconSize)))
 
     /** Writes the invented values of a scenario, or none with an empty name. */
-    fun demo(scenario: String, seconds: Double) = DemoData.write(data, scenario, seconds)
+    fun sample(scenario: String, seconds: Double) = SampleData.write(data, scenario, seconds)
 
     /** [choices] holds option id and choice id in turn. */
     fun select(palette: String?, night: Boolean, choices: Array<String>) {
@@ -559,11 +559,11 @@ fun inspectFont(bytes: ByteArray): FontReport = try {
 }
 
 @JsExport
-fun demoScenarios(): Array<NamedItem> = DemoData.scenarios.map { NamedItem(it.id, it.label, "") }.toTypedArray()
+fun sampleScenarios(): Array<NamedItem> = SampleData.scenarios.map { NamedItem(it.id, it.label, "") }.toTypedArray()
 
 /** App names and package names in turn, for previews without a device. */
 @JsExport
-fun demoApps(): Array<String> = DemoData.apps.flatMap { listOf(it.first, it.second) }.toTypedArray()
+fun sampleApps(): Array<String> = SampleData.apps.flatMap { listOf(it.first, it.second) }.toTypedArray()
 
 /** Number of arguments of the operation that starts at [at] in [ops]. */
 @JsExport

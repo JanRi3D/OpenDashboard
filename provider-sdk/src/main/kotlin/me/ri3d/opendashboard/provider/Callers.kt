@@ -1,6 +1,7 @@
 package me.ri3d.opendashboard.provider
 
 import android.content.Context
+import android.os.Process
 
 /**
  * Which apps may use which source. Only the user adds one, in [ConnectActivity]; without it any app on the device
@@ -14,8 +15,11 @@ internal class Callers(private val context: Context) {
         return kept.edit().putString("$service|$packageName", signer).commit()
     }
 
-    /** Several apps can share one uid; then each of them can act as the other, so one allowed is enough. */
-    fun allows(service: String, uid: Int): Boolean = context.packageManager.getPackagesForUid(uid).orEmpty().any { name ->
+    /**
+     * An app may use its own sources: the launcher has some built in. Several apps can share one uid; then each of
+     * them can act as the other, so one allowed is enough.
+     */
+    fun allows(service: String, uid: Int): Boolean = uid == Process.myUid() || context.packageManager.getPackagesForUid(uid).orEmpty().any { name ->
         val signer = kept.getString("$service|$name", null)
         signer != null && signer == Signer.of(context, name)
     }

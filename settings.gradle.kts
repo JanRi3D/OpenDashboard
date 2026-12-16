@@ -26,6 +26,5 @@ rootProject.name = "OpenDashboard"
 include(":app")
 include(":engine")
 include(":provider-sdk")
-include(":integrations:demo-provider")
 include(":integrations:obd")
 include(":tools:odtheme-cli")

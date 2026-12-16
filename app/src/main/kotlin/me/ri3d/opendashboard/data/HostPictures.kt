@@ -17,7 +17,7 @@ import java.util.concurrent.Executor
  * Pictures that do not come from a theme: app icons and covers. A display list names them by a number. Icons are
  * drawn in the background when somebody looks for them, and forgotten again when there are too many.
  *
- * For the main thread only.
+ * For the main thread only, apart from [peek].
  */
 class HostPictures(
     private val context: Context,
@@ -31,8 +31,8 @@ class HostPictures(
     private val names = HashMap<Int, String>()
     private val waiting = HashSet<Int>()
     private var next = 1
-    private var cover: Bitmap? = null
-    private var coverNumber = 0
+    @Volatile private var cover: Bitmap? = null
+    @Volatile private var coverNumber = 0
     private var preview: Bitmap? = null
     private var previewNumber = 0
 
@@ -88,6 +88,9 @@ class HostPictures(
         }
         return null
     }
+
+    /** What is there already, for any thread. Nothing is drawn for it. */
+    fun peek(id: Int): Bitmap? = if (id == coverNumber) cover else icons.get(id)
 
     /** An app was updated and may look different. */
     fun forgetIcons() {

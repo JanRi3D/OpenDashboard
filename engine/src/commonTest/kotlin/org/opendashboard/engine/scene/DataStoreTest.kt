@@ -2,6 +2,7 @@ package org.opendashboard.engine.scene
 
 import org.opendashboard.engine.expr.Cell
 import org.opendashboard.engine.expr.Kind
+import org.opendashboard.engine.expr.Quantity
 import org.opendashboard.engine.expr.Status
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,5 +33,23 @@ class DataStoreTest {
         }
         val store = DataStore()
         repeat(200) { assertEquals(Status.UNSUPPORTED, store.statusOf("key.$it")) }
+    }
+
+    @Test
+    fun aCopyStaysAsItWas() {
+        val store = DataStore()
+        repeat(50) { store.setNumber("key.$it", it.toDouble(), Quantity.SPEED) }
+        store.setMissing("gone", Status.DENIED)
+        val copy = store.copy()
+        repeat(50) { store.setNumber("key.$it", -1.0) }
+        store.setText("new", "a")
+        val cell = Cell()
+        repeat(50) {
+            copy.read("key.$it", cell)
+            assertEquals(it.toDouble(), cell.number)
+            assertEquals(Quantity.SPEED, copy.quantity(copy.slotOf("key.$it")))
+        }
+        assertEquals(Status.DENIED, copy.statusOf("gone"))
+        assertEquals(Status.UNSUPPORTED, copy.statusOf("new"))
     }
 }

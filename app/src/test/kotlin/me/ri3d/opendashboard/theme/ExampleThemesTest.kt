@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
-import org.opendashboard.engine.data.DemoData
+import org.opendashboard.engine.data.SampleData
 import org.opendashboard.engine.expr.Formats
 import org.opendashboard.engine.model.Diagnostics
 import org.opendashboard.engine.scene.DataStore
@@ -53,15 +53,15 @@ class ExampleThemesTest(name: String) {
 
     @Test
     fun everyPageWorksOnEveryScreenWithAndWithoutACar() {
-        for (car in DemoData.scenarios.map { it.id } + null) {
-            DemoData.write(data, car, 3.0)
+        for (car in SampleData.scenarios.map { it.id } + null) {
+            SampleData.write(data, car, 3.0)
             for ((w, h) in SCREENS) for (page in theme.pages.map { it.id }) scene(page, w, h)
         }
     }
 
     @Test
     fun withoutACarNothingOfItIsOnTheHomeScreen() {
-        DemoData.write(data, null, 0.0)
+        SampleData.write(data, null, 0.0)
         for ((w, h) in SCREENS) {
             val s = scene("home", w, h)
             val shown = ArrayList<String>().also { collect(s.root, it) }

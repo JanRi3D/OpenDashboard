@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission
         android:name="android.permission.BLUETOOTH"
@@ -9,6 +8,7 @@
     <!-- For adapters with Wi-Fi. Nothing is sent to the internet. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Asked for only when the user chooses the speed from the position. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
@@ -21,40 +21,35 @@
     <uses-feature
         android:name="android.hardware.location"
         android:required="false" />
-    <uses-feature
-        android:name="android.hardware.touchscreen"
-        android:required="false" />
 
-    <application
-        android:allowBackup="false"
-        android:icon="@mipmap/icon"
-        android:label="@string/app_name"
-        android:supportsRtl="true"
-        android:theme="@style/Setup">
-
+    <!--
+        All of it in one process of its own: whatever an adapter does to it, the launcher goes on. The pages are there
+        too, because they work with the same connection. Nothing here can be opened by another app.
+    -->
+    <application>
         <activity
             android:name=".SetupActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
-            android:exported="true"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="false"
+            android:label="@string/obd_name"
+            android:process=":car"
+            android:theme="@style/CarSetup"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".PositionActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
-            android:exported="true" />
+            android:exported="false"
+            android:label="@string/gps_name"
+            android:process=":car"
+            android:theme="@style/CarSetup" />
 
-        <!-- Anybody can bind to these two, and gets nothing: the library asks the user first. -->
         <service
             android:name=".ObdProvider"
             android:description="@string/obd_about"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/obd_name"
-            tools:ignore="ExportedService">
+            android:process=":car">
             <intent-filter>
                 <action android:name="me.ri3d.opendashboard.provider.PROVIDE" />
             </intent-filter>
@@ -69,9 +64,9 @@
         <service
             android:name=".GpsProvider"
             android:description="@string/gps_about"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/gps_name"
-            tools:ignore="ExportedService">
+            android:process=":car">
             <intent-filter>
                 <action android:name="me.ri3d.opendashboard.provider.PROVIDE" />
             </intent-filter>

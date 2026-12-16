@@ -7,6 +7,8 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Resources
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -18,6 +20,8 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import me.ri3d.opendashboard.provider.Contract
+import me.ri3d.opendashboard.provider.Language
 
 /** Which adapter, and the permissions. While it is open, the connection is tried, so that its state can be seen here. */
 open class SetupActivity : Activity(), Obd.Watcher {
@@ -26,9 +30,14 @@ open class SetupActivity : Activity(), Obd.Watcher {
     private lateinit var column: LinearLayout
     private var status: TextView? = null
     private var words = ""
+    private var translated: Resources? = null
+
+    override fun getResources(): Resources = translated ?: super.getResources()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        translated = Language.resources(this, intent.getStringExtra(Contract.EXTRA_LANGUAGE))
+        setTitle(if (adapter) R.string.obd_name else R.string.gps_name)
         column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
         column.setPadding(dp(32), dp(16), dp(32), dp(32))
@@ -42,7 +51,10 @@ open class SetupActivity : Activity(), Obd.Watcher {
     override fun onStart() {
         super.onStart()
         fill()
-        if (adapter) Obd.get(this).watch(this)
+        if (!adapter) return
+        val obd = Obd.get(this)
+        obd.resources = resources
+        obd.watch(this)
     }
 
     override fun onStop() {
@@ -88,7 +100,8 @@ open class SetupActivity : Activity(), Obd.Watcher {
         button(R.string.setup_use) {
             val h = host.text.toString().trim()
             val p = port.text.toString().toIntOrNull() ?: 0
-            if (!ADDRESS.matches(h) || p !in 1..65_535) port.error = getString(R.string.setup_wrong) else use(Choice(null, "$h:$p", h, p))
+            val wrong = if (!ADDRESS.matches(h)) host else if (p !in 1..65_535) port else null
+            if (wrong != null) wrong.error = getString(R.string.setup_wrong) else use(Choice(null, "$h:$p", h, p))
         }
         text(getString(R.string.setup_unplug))
     }
@@ -145,12 +158,14 @@ open class SetupActivity : Activity(), Obd.Watcher {
 
     private fun text(words: String, large: Boolean = false): TextView = TextView(this).apply {
         text = words
+        setTextColor(INK)
         textSize = if (large) 22f else 16f
         add(this, 8)
     }
 
     private fun heading(words: Int) = TextView(this).apply {
         setText(words)
+        setTextColor(Color.WHITE)
         textSize = 26f
         add(this, 24)
     }
@@ -194,7 +209,11 @@ open class SetupActivity : Activity(), Obd.Watcher {
     }
 
     private companion object {
-        val ADDRESS = Regex("[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?")
+        /** Newer versions of Android write too faintly for a car. */
+        const val INK = 0xFFC8CCD0.toInt()
+
+        /** Four numbers. Adapters have no names, and Android can take a minute to find out that a mistyped one has none. */
+        val ADDRESS = "(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])".let { Regex("$it(\\.$it){3}") }
     }
 }
 

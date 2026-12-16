@@ -1,1 +1,13 @@
-# The launcher uses no reflection. What the manifest names is kept by the build itself.
+# Nothing is found by its name at run time, so nothing has to be kept but what the manifest names.
+
+# Short names for everything, in one package.
+-repackageclasses
+
+# Kotlin checks at the start of every function that no parameter is null. Only Kotlin calls these functions, and its
+# compiler has checked it before. A "!!" in the source stays what it is.
+-assumenosideeffects class kotlin.jvm.internal.Intrinsics {
+    public static void checkNotNullParameter(java.lang.Object, java.lang.String);
+    public static void checkNotNullExpressionValue(java.lang.Object, java.lang.String);
+    public static void checkParameterIsNotNull(java.lang.Object, java.lang.String);
+    public static void checkExpressionValueIsNotNull(java.lang.Object, java.lang.String);
+}

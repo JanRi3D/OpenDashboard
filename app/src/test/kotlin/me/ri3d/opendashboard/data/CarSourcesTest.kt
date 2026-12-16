@@ -143,17 +143,6 @@ class CarSourcesTest {
     }
 
     @Test
-    fun inventedAndRealValuesDoNotMix() {
-        val bus = source("bus", "vehicle.speed")
-        sources.use(listOf(bus), 0)
-        sources.silent = true
-        store.setNumber("vehicle.speed", 1.0)
-        bus.says("vehicle.speed", number(10.0, 0), 0)
-        sources.write(0)
-        assertEquals("1.0", shown("vehicle.speed"))
-    }
-
-    @Test
     fun aDescriptionOffersOnlyWhatItMay() {
         val d = ProviderDescription.parse(
             """{"interface": 1, "id": "bus", "keys": ["vehicle.speed", {"key": "ext.bus.boost", "label": {"en": "Boost", "de": "Ladedruck"}, "quantity": "pressure", "min": 0, "max": 300},
@@ -220,15 +209,11 @@ class CarSourcesTest {
         assertNotEquals("1.0", shown("vehicle.climate.fan.set"))
     }
 
-    /** The apps that come with the launcher describe themselves with files; those must be ones it accepts. */
+    /** What is built in describes itself with files like any app; those must be ones the launcher accepts. */
     @Test
-    fun theAppsOfThisRepositoryAreUnderstood() {
+    fun whatIsBuiltInIsUnderstood() {
         fun read(file: String) = ProviderDescription.parse(File("../integrations/$file").readText())
-        val demo = read("demo-provider/src/main/res/raw/provider.json")
-        assertEquals(true, demo.simulated)
-        assertEquals(true, "vehicle.climate.fan.set" in demo.commands)
         val obd = read("obd/src/main/res/raw/obd.json")
-        assertEquals(false, obd.simulated)
         // It only reads.
         assertEquals(0, obd.commands.size)
         assertEquals(setOf("vehicle.speed", "ext.gps.altitude", "ext.gps.direction"), read("obd/src/main/res/raw/gps.json").keys.keys)

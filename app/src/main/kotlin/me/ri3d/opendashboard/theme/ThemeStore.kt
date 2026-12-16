@@ -7,7 +7,6 @@ import android.graphics.Color
 import me.ri3d.opendashboard.platform.PictureDecoder
 import me.ri3d.opendashboard.platform.decodePicture
 import me.ri3d.opendashboard.platform.readUpTo
-import org.opendashboard.engine.data.DemoData
 import org.opendashboard.engine.expr.FormatSettings
 import org.opendashboard.engine.expr.Formats
 import org.opendashboard.engine.model.Diagnostics
@@ -31,7 +30,7 @@ class Checked(
     val warnings: List<String>,
     /** The longest time a page took for its first picture. */
     val slowestPageMillis: Double,
-    /** Its start page with invented data, for the question whether to use it. */
+    /** Its start page with what is known right now, for the question whether to use it. */
     val preview: Bitmap?,
     /** The apps its author chose for places of the theme, if the package brings them along. */
     val apps: List<PersonalApp>,
@@ -48,23 +47,32 @@ class ThemeStore(private val context: Context, private val hostPictures: (Int) -
     private val fonts = File(context.cacheDir, "fonts")
     private val decoder = PictureDecoder(context, File(context.cacheDir, "pictures"))
 
-    fun builtIn(): LoadedTheme = load(null, asset("default.odtheme"), trusted = true)
+    fun builtIn(): LoadedTheme = bundled("default")
 
     /** The launcher's own screens. They are drawn by the same engine but cannot be replaced by a theme. */
-    fun system(): LoadedTheme = load(null, asset("system.odtheme"), trusted = true)
+    fun system(): LoadedTheme = bundled("system")
 
-    fun load(file: String?): LoadedTheme = if (file == null) builtIn() else load(file, folder.file(file).readBytes(), trusted = false)
+    fun load(file: String?): LoadedTheme = if (file == null) builtIn() else usable { d -> ThemePackage.open(folder.file(file).readBytes(), d)?.let { loaded(file, it, d, trusted = false) } }
 
-    private fun asset(name: String): ByteArray = context.assets.open(name).use { it.readUpTo(ThemePackage.MAX_PACKAGE)!! }
+    private fun bundled(name: String): LoadedTheme = usable { loaded(null, files(name), it, trusted = true) }
 
-    private fun load(file: String?, bytes: ByteArray, trusted: Boolean): LoadedTheme {
+    private fun <T> usable(open: (Diagnostics) -> T?): T {
         val d = Diagnostics(20)
-        val files = ThemePackage.open(bytes, d)
-        return files?.let { loaded(file, it, d, trusted) } ?: throw IllegalStateException("The theme cannot be used: " + d.items.firstOrNull())
+        return open(d) ?: throw IllegalStateException("The theme cannot be used: " + d.items.firstOrNull())
     }
 
+    /** A theme inside the app. What both of them need, above all the fonts, is there only once (`odtheme bundle`). */
+    private fun files(name: String): ThemeFiles {
+        val files = part(name)
+        val shared = part("shared")
+        for (p in shared.paths()) if (p != "manifest.json") ThemePackage.add(files, p, shared.raw(p)!!)
+        return files
+    }
+
+    private fun part(name: String): ThemeFiles = usable { d -> ThemePackage.open(context.assets.open("themes/$name").use { it.readUpTo(ThemePackage.MAX_PACKAGE)!! }, d) }
+
     /** Only what came with the app is [trusted]: pictures from anywhere else are decoded in a process of their own. */
-    private fun loaded(file: String?, files: ThemeFiles, d: Diagnostics, trusted: Boolean): LoadedTheme? {
+    private fun loaded(file: String?, files: ThemeFiles, d: Diagnostics, trusted: Boolean, hostPictures: (Int) -> Bitmap? = this.hostPictures): LoadedTheme? {
         val theme = ThemeReader.read(files, d) ?: return null
         val use = ThemeValidator.validate(theme, d)
         if (d.hasErrors) return null
@@ -77,9 +85,9 @@ class ThemeStore(private val context: Context, private val hostPictures: (Int) -
 
     /**
      * Opens, validates and draws a package once, on every page, without showing it (architecture 3.4). Only what
-     * survives this can be activated.
+     * survives this can be activated. [data] and [hostPictures] must be usable on this thread.
      */
-    fun check(bytes: ByteArray, width: Int, height: Int): Checked {
+    fun check(bytes: ByteArray, width: Int, height: Int, data: DataStore, hostPictures: (Int) -> Bitmap?): Checked {
         val d = Diagnostics(60)
         var theme: LoadedTheme? = null
         var apps = emptyList<PersonalApp>()
@@ -87,13 +95,13 @@ class ThemeStore(private val context: Context, private val hostPictures: (Int) -
         try {
             theme = ThemePackage.open(bytes, d)?.let {
                 apps = PersonalPart.apps(it, d)
-                loaded(null, it, d, trusted = false)
+                loaded(null, it, d, trusted = false, hostPictures)
             }
             if (theme != null) {
                 for (p in theme.unreadable) d.warning("image.unreadable", "This device cannot show the picture $p", null)
                 if (!theme.use.reachesApps) d.error("theme.apps", "From its start page the list of all apps cannot be reached", null)
                 if (!theme.use.reachesSettings) d.error("theme.settings", "From its start page the launcher's settings cannot be reached", null)
-                trial.run(theme, width, height, d)
+                trial.run(theme, width, height, data, d)
             }
         } catch (e: Exception) {
             d.error("theme.trial", "The theme failed on this device: $e", null)
@@ -114,16 +122,13 @@ class ThemeStore(private val context: Context, private val hostPictures: (Int) -
         var slowest = 0.0
         var preview: Bitmap? = null
 
-        fun run(loaded: LoadedTheme, width: Int, height: Int, d: Diagnostics) {
+        fun run(loaded: LoadedTheme, width: Int, height: Int, data: DataStore, d: Diagnostics) {
             val match = loaded.theme.matchScreen(width.toDouble(), height.toDouble())
             if (match == null) {
                 d.error("theme.screen", "The theme has no layout for this screen", null)
                 return
             }
             if (match.letterboxed) d.warning("theme.screen", "The theme was not made for a screen of this shape and gets bars around it", null)
-            val data = DataStore()
-            DemoData.write(data, "parked", 0.0)
-            data.setInstant("system.time", 1_700_000_000_000.0)
             val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(picture)
             loaded.painter.scale = match.scale.toFloat()
@@ -158,7 +163,7 @@ class ThemeStore(private val context: Context, private val hostPictures: (Int) -
     /** The package as it can be given to others: without the choices of the person it came from. */
     fun toPassOn(file: String?): ByteArray = PersonalPart.without(bytes(file))
 
-    private fun bytes(file: String?): ByteArray = if (file == null) asset("default.odtheme") else folder.file(file).readBytes()
+    private fun bytes(file: String?): ByteArray = if (file == null) ThemePackage.write(files("default")) else folder.file(file).readBytes()
 
     /** The packages the user installed, for a backup. */
     fun installed(): List<ByteArray> = folder.list(null).mapNotNull { it.file }.map { folder.file(it).readBytes() }

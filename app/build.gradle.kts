@@ -29,14 +29,16 @@ android {
         }
     }
     buildFeatures { buildConfig = true }
+    // A list of the libraries in the app that only Google Play can read.
+    dependenciesInfo { includeInApk = false }
+    // Descriptions of Kotlin's own types, for compilers and reflection. Nothing here reads them.
+    packaging { resources { excludes += listOf("**/*.kotlin_builtins", "**/*.kotlin_module", "META-INF/*.version", "META-INF/**/LICENSE*", "DebugProbesKt.bin") } }
     // The check asks for AndroidX's annotation; this app has no AndroidX, the platform's own says the same.
     lint { disable += "UseRequiresApi" }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-    // Themes are opened as one piece; compressing a package a second time gains nothing.
-    androidResources { noCompress += "odtheme" }
 }
 
 // The theme the launcher ships and its own screens are ordinary themes. They are checked and packed by the same
@@ -63,15 +65,12 @@ abstract class PackThemes @Inject constructor(private val exec: ExecOperations) 
 
     @TaskAction
     fun run() {
-        pack(defaultTheme.get().asFile, "default.odtheme")
-        pack(systemScreens.get().asFile, "system.odtheme")
-    }
-
-    private fun pack(from: File, name: String) {
+        // Gradle leaves in the folder what an earlier build wrote there, and everything in it goes into the APK.
+        output.get().asFile.deleteRecursively()
         exec.javaexec {
             classpath = tool
             mainClass.set("org.opendashboard.cli.MainKt")
-            args("pack", from.path, output.get().file(name).asFile.path)
+            args("bundle", output.get().dir("themes").asFile.path, "default=" + defaultTheme.get().asFile.path, "system=" + systemScreens.get().asFile.path)
         }
     }
 }
@@ -89,6 +88,8 @@ androidComponents {
 dependencies {
     implementation(project(":engine"))
     implementation(project(":provider-sdk"))
+    // Found through the manifest, like any other app with car data: nothing in the launcher's code refers to it.
+    runtimeOnly(project(":integrations:obd"))
     "themeTool"(project(":tools:odtheme-cli"))
     testImplementation(libs.junit)
     // Android's own JSON classes are empty shells in tests that run on the computer.
