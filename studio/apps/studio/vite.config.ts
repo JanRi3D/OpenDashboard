@@ -33,7 +33,8 @@ export default defineConfig({
   // Relative addresses: the Studio runs from any folder of any web server.
   base: './',
   plugins: [templates(), react()],
-  build: { target: 'es2023', chunkSizeWarningLimit: 1500 },
+  // The licences of the libraries in the bundle ask to be passed on with it.
+  build: { target: 'es2023', chunkSizeWarningLimit: 1500, license: { fileName: 'licences.md' } },
   server: { port: 5174, strictPort: true, fs: { allow: [join(here, '../../..')] } },
   preview: { port: 5175, strictPort: true },
 })

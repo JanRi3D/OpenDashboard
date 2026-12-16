@@ -15,6 +15,7 @@ The theme format is not frozen: themes made now may need changes later.
 | | |
 |---|---|
 | Use it | [Guide](docs/guide.md) |
+| Open the Studio | https://janri3d.github.io/OpenDashboard/ |
 | Design a theme | [Theme guide](docs/theme-guide.md) |
 | What works, what has not been verified | [Alpha report](docs/reports/alpha.md) |
 | Plan and decisions | [Blueprint](docs/blueprint/README.md), [decision records](docs/adr/README.md) |
@@ -57,7 +58,7 @@ npm ci
 npm run dev
 ```
 
-`npm run build` writes the Studio as static files to `studio/apps/studio/dist`. Tests and lint are described in [CONTRIBUTING.md](CONTRIBUTING.md#building-and-testing).
+`npm run build` writes the Studio as static files to `studio/apps/studio/dist`. GitHub publishes them after every push ([workflow](.github/workflows/pages.yml)). Tests and lint are described in [CONTRIBUTING.md](CONTRIBUTING.md#building-and-testing).
 
 A theme from the command line:
 

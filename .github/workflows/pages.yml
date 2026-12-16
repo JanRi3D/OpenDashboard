@@ -1,0 +1,57 @@
+name: Website
+
+# Publishes the Studio: https://janri3d.github.io/OpenDashboard/
+on:
+  push:
+    branches: [main, v2-rework]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One at a time, and the one that is running may finish: half a website helps nobody.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # The Studio uses the engine as a package, so it has to exist before npm looks for it.
+      - name: Engine as a JavaScript package
+        run: ./gradlew :engine:jsNodeProductionLibraryDistribution
+
+      - name: Studio
+        working-directory: studio
+        run: npm ci && npm test && npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: studio/apps/studio/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

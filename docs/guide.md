@@ -35,15 +35,9 @@ Speed, range and everything else from the car shows "—" or stays hidden until 
 
 ## 3. Make your own dashboard
 
-The Studio runs in a browser on a computer. It sends nothing anywhere; projects stay in that browser.
+The Studio runs in a browser on a computer: **https://janri3d.github.io/OpenDashboard/**
 
-```
-cd studio
-npm ci
-npm run dev
-```
-
-Building the engine comes first, see the [README](../README.md#building).
+It sends nothing anywhere; projects stay in that browser. Erasing the browser's data erases them too, so export what you want to keep. To run the Studio from your own computer, see the [README](../README.md#building).
 
 1. **Tell the Studio about your device.** On the device: Settings → Diagnostics → **Save a description of this device**. Copy the `.oddevice` file to the computer and open it in the Studio with **Import**. The preview gets the right size, and you can choose from your apps.
 2. **Start with one of the three themes:** Minimal Black, Night Flight or Classic Dials. Or with an empty page.
