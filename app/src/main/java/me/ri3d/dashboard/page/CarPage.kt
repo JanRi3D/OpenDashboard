@@ -202,13 +202,28 @@ class CarPage(home: HomeActivity) : Page(home) {
     private fun Box.seats(wide: Boolean, edge: Int) {
         val driver = listOf(Signal.HEAT_LEFT, Signal.VENT_LEFT, Signal.RUB_LEFT, Signal.PROGRAMME_LEFT)
         val passenger = listOf(Signal.HEAT_RIGHT, Signal.VENT_RIGHT, Signal.RUB_RIGHT, Signal.PROGRAMME_RIGHT)
-        val columns = listOf(R.string.driver to driver, R.string.passenger to passenger).filter { car.knowsAny(it.second) }
+        val front = listOf(R.string.driver to driver, R.string.passenger to passenger)
+        val rear = listOf(
+            R.string.rear_left to listOf(Signal.HEAT_RL, Signal.VENT_RL),
+            R.string.rear_right to listOf(Signal.HEAT_RR, Signal.VENT_RR),
+        )
+        val twoRows = rear.any { car.knowsAny(it.second) }
         val more = listOf(Signal.WHEEL, Signal.WARM_ITSELF, Signal.COOL_ITSELF, Signal.ENTRY).filter { car.knows(it) }
+        fun Stack.controls(seat: Pair<Int, List<Signal>>, keys: List<Signal> = seat.second) {
+            val shown = keys.filter { car.knows(it) }
+            if (shown.isEmpty()) return
+            text(s(seat.first), 24, Weight.MEDIUM, kit.colors.muted, 36, Place(top = if (childCount > 0) 18 else 0, bottom = if (twoRows) 6 else 12))
+            for ((i, signal) in shown.withIndex()) levels(signal, i > 0, seat.second, if (twoRows) 88 else 104)
+        }
         scroll(Place(left = edge, right = edge, top = 118, bottom = 0)) {
             grid(if (wide) 3 else 2, if (wide) 64 else 40, 12) {
-                for ((name, signals) in columns) column {
-                    text(s(name), 24, Weight.MEDIUM, kit.colors.muted, 36, Place(bottom = 12))
-                    for ((i, signal) in signals.filter { car.knows(it) }.withIndex()) levels(signal, i > 0, signals)
+                // Keep both rows of heating and ventilation together. Massage controls can follow below.
+                for ((i, seat) in front.withIndex()) if (car.knowsAny(seat.second) || car.knowsAny(rear[i].second)) column {
+                    if (!twoRows) controls(seat) else {
+                        controls(seat, seat.second.take(2))
+                        controls(rear[i])
+                        controls(seat, seat.second.drop(2))
+                    }
                 }
                 if (more.isNotEmpty()) column {
                     text(s(R.string.more_comfort), 24, Weight.MEDIUM, kit.colors.muted, 36, Place(bottom = 12))
@@ -226,7 +241,7 @@ class CarPage(home: HomeActivity) : Page(home) {
         }
     }
 
-    private fun Stack.levels(signal: Signal, line: Boolean, seat: List<Signal>) = box(size(w = FILL, h = 104)) {
+    private fun Stack.levels(signal: Signal, line: Boolean, seat: List<Signal>, height: Int) = box(size(w = FILL, h = height)) {
         if (line) area(kit.colors.line, Place(left = 0, right = 0, top = 0, h = 1))
         row(Place(left = 0, right = 0, top = 0, bottom = 0), 18) {
             val (path, name) = when (seat.indexOf(signal)) {
@@ -237,12 +252,13 @@ class CarPage(home: HomeActivity) : Page(home) {
             }
             icon(path, 34, 1.8)
             text(s(name), 26, Weight.SEMI, line = 32, place = size(grow = 1)).shrinks()
-            val programme = signal == seat[3]
+            val programme = signal == seat.getOrNull(3)
             segments(size(h = 72), if (programme) listOf("1", "2", "3", "4") else listOf(s(R.string.off), "1", "2", "3"), 24, 19, 15, 78, 8, kit.colors.tile) {
-                set(signal, it)
-                // Warm and cool air at the same time make no sense.
-                val other = if (signal == seat[0]) seat[1] else if (signal == seat[1]) seat[0] else null
-                if (it > 0 && other != null && car.on(other)) set(other, 0)
+                home.app.sources.change(home, signal, it.toFloat()) {
+                    // A translator can need a second request. ADAYO has already set both levels.
+                    val other = if (signal == seat[0]) seat[1] else if (signal == seat[1]) seat[0] else null
+                    if (it > 0 && other != null && car.on(other)) set(other, 0)
+                }
             }.live { at = car.int(signal, -1) }
         }
     }
@@ -448,7 +464,8 @@ class CarPage(home: HomeActivity) : Page(home) {
     companion object {
         /** What stands in the list, in its order. */
         val VALUES = listOf(
-            Signal.GEAR, Signal.RPM, Signal.COOLANT, Signal.OIL, Signal.INSIDE, Signal.OUTSIDE, Signal.VOLTAGE, Signal.USE, Signal.TOTAL,
+            Signal.GEAR, Signal.RPM, Signal.COOLANT, Signal.OIL, Signal.INSIDE, Signal.OUTSIDE, Signal.VOLTAGE, Signal.CHARGE, Signal.USE, Signal.TOTAL,
+            Signal.CLIMATE_POWER, Signal.AQS, Signal.PM25, Signal.REAR_CLIMATE, Signal.TEMP_REAR,
         )
         private val COLORS = listOf(
             R.string.white to 0xFFF1DC, R.string.amber to 0xFFB063, R.string.red to 0xFF5A4A, R.string.pink to 0xFF6FB1,

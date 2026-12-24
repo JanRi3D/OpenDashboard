@@ -14,8 +14,22 @@ class AdayoCarTest {
     private var now = 1000L
 
     init {
-        // What the service answers before the car has said anything.
-        for (table in Table.entries) for (number in table.preset) car.put(table, number, 1f, false)
+        // The nonzero defaults from the HM4Q02D service, before the first packet.
+        val initial = Table.entries.associateWith { FloatArray(it.size) }
+        fun defaults(table: Table, value: Int, vararg fields: Int) {
+            for (field in fields) initial.getValue(table)[field] = value.toFloat()
+        }
+        defaults(Table.CLIMATE, 1, 3, 25)
+        defaults(Table.CLIMATE, 15, 8)
+        defaults(Table.CLIMATE, 18, 17, 18, 19)
+        defaults(Table.BODY, 3, 79)
+        defaults(Table.COMFORT, 1, 2, 7, 30, 48, 54, 55, 63, 65, 66, 69, 70)
+        defaults(Table.COMFORT, 2, 6, 24, 25, 26, 27, 28, 29, 47, 67, 71)
+        defaults(Table.COMFORT, 4, 46)
+        defaults(Table.PARKING, 4, 11)
+        for ((table, row) in initial) for ((field, value) in row.withIndex()) {
+            if (table.isRead(field)) car.put(table, field, value, false)
+        }
     }
 
     private fun say(table: Table, vararg numbers: Pair<Int, Int>) {
@@ -48,10 +62,206 @@ class AdayoCarTest {
     }
 
     @Test
+    fun `a value unlike its factory default proves the first report even if it is zero`() {
+        car.put(Table.CLIMATE, 3, 0f, false)
+        assertEquals(0f, tells(Signal.FAN))
+        has(0 to 1, 5 to 1)
+        car.put(Table.COMFORT, 6, 1f, false)
+        assertEquals(0f, tells(Signal.HEAT_LEFT))
+    }
+
+    @Test
+    fun `a new connection cannot reuse the previous Park reading or seat levels`() {
+        has(0 to 67, 5 to 1)
+        say(Table.BODY, 1 to 7)
+        say(Table.COMFORT, 94 to 4)
+        car.forget()
+        assertFalse(car.stands)
+        say(Table.BODY, 7 to 1)
+        say(Table.COMFORT, 60 to 1)
+        assertNull(tells(Signal.GEAR))
+        assertNull(tells(Signal.HEAT_LEFT))
+    }
+
+    @Test
+    fun `the full reader covers every indexed field except the four key bytes`() {
+        val fields = Table.entries.sumOf { t -> (0 until t.size).count(t::isRead) }
+        assertEquals(400, fields)
+        assertTrue(Table.BODY.isRead(94))
+        assertTrue(Table.COMFORT.isRead(91))
+        assertFalse(Table.COMFORT.isRead(-1))
+        assertFalse(Table.BODY.isRead(115))
+        assertTrue((80..83).none { Table.COMFORT.isRead(it) })
+    }
+
+    @Test
+    fun `missing seat feedback is not the highest setting`() {
+        has(0 to 67, 5 to 1, 9 to 1, 64 to 1)
+        say(Table.COMFORT, 94 to 7, 98 to 5)
+        say(Table.BODY, 111 to 7)
+        assertNull(tells(Signal.HEAT_LEFT))
+        assertNull(tells(Signal.VENT_LEFT))
+        assertNull(tells(Signal.WHEEL))
+        say(Table.COMFORT, 94 to 1, 98 to 4)
+        say(Table.BODY, 111 to 2)
+        assertEquals(0f, tells(Signal.HEAT_LEFT))
+        assertEquals(3f, tells(Signal.VENT_LEFT))
+        assertEquals(1f, tells(Signal.WHEEL))
+    }
+
+    @Test
+    fun `unknown speed never rounds down a fractional gear to Park`() {
+        car.put(Table.BODY, 1, 7.5f, true)
+        assertFalse(car.stands)
+        assertNull(tells(Signal.GEAR))
+    }
+
+    @Test
+    fun `a failed read does not become an active climate or a zero gear`() {
+        car.put(Table.BODY, 1, Float.NaN, false)
+        car.put(Table.CLIMATE, 3, Float.NaN, false)
+        assertTrue(car.tells(now).isEmpty())
+    }
+
+    @Test
+    fun `climate loss and sentinel levels do not advertise false values`() {
+        say(Table.CLIMATE, 3 to 0, 27 to 1, 17 to 23, 12 to 15, 8 to 15)
+        assertNull(tells(Signal.FAN))
+        assertEquals(-1f, tells(Signal.AIR))
+        say(Table.CLIMATE, 20 to 1, 31 to 1, 38 to 24)
+        assertNull(tells(Signal.MAX))
+        assertEquals(24f, tells(Signal.INSIDE))
+    }
+
+    @Test
+    fun `windscreen only is a fifth outlet independent of defrost`() {
+        say(Table.CLIMATE, 3 to 0, 8 to 4, 0 to 0)
+        assertEquals(4f, tells(Signal.AIR))
+        assertEquals(0f, tells(Signal.FRONT))
+        assertEquals(listOf(air(13, 4)), orders(Signal.AIR, 4))
+    }
+
+    @Test
+    fun `the rear row has independent paired heating and ventilation on equipped ICE15 cars`() {
+        has(0 to 67, 53 to 1, 54 to 1)
+        say(Table.COMFORT, 96 to 3, 97 to 1, 100 to 1, 101 to 4)
+        val levels = car.tells(now).mapKeys { it.key.key }
+        assertEquals(2f, levels["seat.rl.heat"])
+        assertEquals(0f, levels["seat.rl.cool"])
+        assertEquals(0f, levels["seat.rr.heat"])
+        assertEquals(3f, levels["seat.rr.cool"])
+        assertEquals(listOf(rest(95 to 4, 99 to 1)), orders(Signal["seat.rl.heat"]!!, 3))
+        assertEquals(listOf(rest(96 to 1, 100 to 2)), orders(Signal["seat.rr.cool"]!!, 1))
+        has(54 to 0)
+        assertNull(tells(Signal["seat.rr.cool"]!!))
+        has(0 to 1)
+        assertNull(tells(Signal["seat.rl.heat"]!!))
+        assertTrue(orders(Signal["seat.rl.heat"]!!, 2).isEmpty())
+    }
+
+    @Test
+    fun `a charge reading prefers the cluster and falls back to tenths of a percent`() {
+        fun charge() = car.tells(now).entries.find { it.key.key == "charge" }?.value
+        say(Table.BODY, 104 to 72, 108 to 705)
+        assertEquals(72f, charge())
+        say(Table.BODY, 104 to 127)
+        assertEquals(70.5f, charge())
+        say(Table.BODY, 108 to 1023)
+        assertNull(charge())
+    }
+
+    @Test
+    fun `the climate has independent air quality and rear readings`() {
+        has(4 to 1, 27 to 1, 21 to 1, 22 to 1)
+        say(Table.CLIMATE, 3 to 0, 17 to 23, 18 to 21, 19 to 20, 1 to 1, 24 to 6, 28 to 1)
+        fun data() = car.tells(now).mapKeys { it.key.key }
+        val before = data()
+        assertEquals(1f, before["climate.power"])
+        assertEquals(1f, before["climate.aqs"])
+        assertEquals(6f, before["pm25"])
+        assertEquals(20f, before["climate.rear.temp"])
+        assertEquals(1f, before["climate.rear.active"])
+        assertEquals(23f, tells(Signal.TEMP_LEFT))
+        assertEquals(21f, tells(Signal.TEMP_RIGHT))
+        say(Table.CLIMATE, 26 to 1, 33 to 1, 3 to 1)
+        val after = data()
+        assertEquals(0f, after["climate.power"])
+        assertNull(after["pm25"])
+        assertNull(after["climate.rear.active"])
+        assertNull(after["climate.rear.temp"])
+        say(Table.CLIMATE, 26 to 0, 24 to 15, 20 to 1)
+        assertNull(data()["pm25"])
+        assertNull(data()["climate.aqs"])
+        assertNull(data()["climate.power"])
+    }
+
+    @Test
+    fun `unavailable obstacle distances are never reported as clear`() {
+        say(Table.PARKING, 16 to 15, 18 to 8, 19 to 7, 17 to 4)
+        assertEquals(listOf(null, null, 3f, null), Signal.SENSORS.map { tells(it) })
+    }
+
+    @Test
+    fun `a diagnostic report names fields and never stores skipped key identifiers`() {
+        say(Table.COMFORT, 80 to 237, 94 to 3, 91 to 71)
+        say(Table.BODY, 94 to 10)
+        val text = car.asText()
+        assertFalse("COMFORT 80 =" in text)
+        assertFalse("= 237" in text)
+        assertTrue("Front left seat heating level" in text)
+        assertTrue("Steering angle" in text)
+        assertTrue("Instrument cluster display speed" in text)
+    }
+
+    @Test
+    fun `every visible ordinal has a label and skipped fields cannot appear in the reader`() {
+        for (table in Table.entries) for (number in 0 until table.size) {
+            assertEquals("$table $number", table.isRead(number), table.fieldName(number).isNotBlank())
+            assertEquals("$table $number DE", table.isRead(number), table.fieldName(number, german = true).isNotBlank())
+        }
+        assertEquals("Steering wheel heating level", Table.BODY.fieldName(111))
+        assertEquals("Heizstufe vorne links", Table.COMFORT.fieldName(94, german = true))
+        assertEquals("Second row right seat ventilation level", Table.COMFORT.fieldName(101))
+        assertEquals("DVR command result", Table.AVM.fieldName(9))
+        assertEquals("–", car.snapshot(Table.COMFORT).text(80))
+    }
+
+    @Test
+    fun `the camera reader distinguishes defaults from a missing service without losing the car`() {
+        say(Table.BODY, 1 to 7)
+        val original = car.snapshot(Table.AVM)
+        assertTrue(original.available)
+        assertFalse(original.received)
+        say(Table.AVM, 8 to 2)
+        assertEquals("0", original.text(8))
+        assertEquals("2", car.snapshot(Table.AVM).text(8))
+        assertTrue(car.snapshot(Table.AVM).received)
+        car.forget(Table.AVM)
+        assertFalse(car.snapshot(Table.AVM).available)
+        assertEquals("–", car.snapshot(Table.AVM).text(8))
+        assertEquals(0f, tells(Signal.GEAR))
+    }
+
+    @Test
+    fun `the reader keeps short changes even if the value returns before the next refresh`() {
+        val before = car.snapshot(Table.BODY)
+        say(Table.BODY, 7 to 1, 7 to 0, 6 to 0)
+        val after = car.snapshot(Table.BODY)
+        assertEquals(before.text(7), after.text(7))
+        assertTrue(after.changedSince(before, 7))
+        assertFalse(after.changedSince(before, 6))
+        assertFalse(after.changedSince(after, 7))
+        car.forget()
+        say(Table.BODY, 7 to 1)
+        assertFalse(car.snapshot(Table.BODY).changedSince(after, 7))
+    }
+
+    @Test
     fun `a car that does not know its speed is not fast`() {
         // Parked, on 24 December 2026: 461 km/h. That is 13 bits, all of them set, in steps of 0.05625.
         car.speed = 0x1FFF * .05625f
         assertNull(tells(Signal.SPEED))
+        assertNull(car.snapshot(Table.BODY).speed)
         for ((lever, stands) in listOf(7 to true, 6 to false, 4 to false, 0 to false)) {
             say(Table.BODY, 1 to lever)
             assertEquals("lever $lever", stands, car.stands)
@@ -59,6 +269,7 @@ class AdayoCarTest {
         assertTrue("460.7" in car.asText())
         car.speed = 0x320 * .05625f
         assertEquals(45f, tells(Signal.SPEED))
+        assertEquals(45f, car.snapshot(Table.BODY).speed)
         assertFalse(car.stands)
     }
 
@@ -121,7 +332,7 @@ class AdayoCarTest {
         assertNull(tells(Signal.TEMP_RIGHT))
         assertEquals("off", 0f, tells(Signal.FAN))
         assertEquals(0f, tells(Signal.COOL))
-        assertEquals("only the windscreen is none of the four", -1f, tells(Signal.AIR))
+        assertEquals("no active outlet while off", -1f, tells(Signal.AIR))
     }
 
     @Test
@@ -235,7 +446,7 @@ class AdayoCarTest {
     }
 
     @Test
-    fun `only speaks to a car that stands`() {
+    fun `standstill needs a low speed or Park if the speed is unknown`() {
         assertFalse("nobody knows", car.stands)
         say(Table.BODY, 1 to 4)
         assertFalse(car.stands)

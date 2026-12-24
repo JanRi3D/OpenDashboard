@@ -9,6 +9,7 @@ import me.ri3d.dashboard.look.Box
 import me.ri3d.dashboard.look.FILL
 import me.ri3d.dashboard.look.Form
 import me.ri3d.dashboard.look.Grid
+import me.ri3d.dashboard.look.Host
 import me.ri3d.dashboard.look.Icon
 import me.ri3d.dashboard.look.Label
 import me.ri3d.dashboard.look.Place
@@ -34,7 +35,7 @@ class ClimatePage(home: HomeActivity) : Page(home) {
     override val layer = Layer.SHEET
     private val car get() = live.car
 
-    private fun known() = Signal.entries.filter { (it.kind == Signal.Kind.CLIMATE || it in SEATS) && car.knows(it) }
+    private fun known() = CONTROLS.filter { car.knows(it) }
 
     override fun shape() = known()
 
@@ -46,21 +47,23 @@ class ClimatePage(home: HomeActivity) : Page(home) {
         sheet(this, 440, s(R.string.close_climate)) {
             val edge = if (wide) 56 else 40
             val gap = if (wide) 32 else 20
+            val temperatures = Signal.TEMP_LEFT in known || Signal.TEMP_RIGHT in known
             val left = if (wide) 500 else 290
+            val start = if (temperatures) edge + left + gap else edge
             val right = if (wide) 560 else 364
-            column(at(edge, 48, left, 364), 12) {
+            val across = !wide && Signal.AIR in known
+            val height = if (across) 267 else 364
+            if (temperatures) column(at(edge, 48, left, height), 12) {
                 if (Signal.TEMP_LEFT in known) person(Signal.TEMP_LEFT, R.string.driver, wide)
                 if (Signal.TEMP_RIGHT in known) person(Signal.TEMP_RIGHT, R.string.passenger, wide)
             }
-            column(Place(left = edge + left + gap, right = edge + right + gap, top = 48, h = 364), 12) {
+            column(Place(left = start, right = edge + right + gap, top = 48, h = height), 12) {
                 if (Signal.FAN in known) level(Signal.FAN, R.string.fan, 8)
                 if (Signal.HEAT_LEFT in known) level(Signal.HEAT_LEFT, R.string.seat_heating_driver, 3)
                 if (Signal.HEAT_RIGHT in known) level(Signal.HEAT_RIGHT, R.string.seat_heating_passenger, 3)
-                if (Signal.AIR in known) segments(
-                    size(w = FILL, h = 85), listOf(R.string.face, R.string.face_feet, R.string.feet, R.string.feet_window).map { s(it) },
-                    if (wide) 23 else 20, 18, 14, 77, 14, kit.colors.tile,
-                ) { set(Signal.AIR, it) }.live { at = car.int(Signal.AIR, -1) }
+                if (!across && Signal.AIR in known) outlets(size(w = FILL, h = 85))
             }
+            if (across) outlets(Place(left = edge, right = edge + right + gap, top = 327, h = 85))
             val columns = if (wide) 3 else 2
             val high = if (wide) 176 else (364 - 24) / 3
             grid(columns, 12, 12, Place(right = edge, top = 48, w = right)) {
@@ -73,6 +76,10 @@ class ClimatePage(home: HomeActivity) : Page(home) {
             }
         }
     }
+
+    private fun Host.outlets(place: Place) = segments(
+        place, SignalWords.OUTLETS.map { s(it) }, 23, 18, 14, 72, 12, kit.colors.tile,
+    ) { set(Signal.AIR, it) }.live { at = car.int(Signal.AIR, -1) }
 
     private fun Stack.person(signal: Signal, name: Int, wide: Boolean) = box(size(w = FILL, grow = 1)) {
         plate(kit, kit.colors.tile, 18, kit.colors.edge)
@@ -116,8 +123,8 @@ class ClimatePage(home: HomeActivity) : Page(home) {
         }
     }
 
-    private companion object {
-        val SEATS = listOf(Signal.HEAT_LEFT, Signal.HEAT_RIGHT)
+    companion object {
+        val CONTROLS = Signal.entries.filter { it.kind == Signal.Kind.CLIMATE || it == Signal.HEAT_LEFT || it == Signal.HEAT_RIGHT }
     }
 }
 

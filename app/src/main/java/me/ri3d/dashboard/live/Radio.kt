@@ -28,14 +28,15 @@ class Radio(private val context: Context, private val prefs: Prefs, private val 
     /** Something on this radio speaks the language. */
     val found get() = heard.isNotEmpty()
 
-    /** Whether the car may be told something now. What goes through another app is for that one to decide. */
-    val listens get() = adayo.stands
+    /** Check the speed on screen as well, in case it comes from another source. */
+    internal fun listens(request: CarChange) = request.allowed(adayo.stands && !live.car.moves)
 
     /** The radio's own window for the climate, if it has one that can be switched off. */
     val window get() = adayo.window.takeIf { it.state != null }
+    val reader get() = adayo.reader
 
     /** What was changed a moment ago, and has not been confirmed. */
-    private class Wish(val value: Float, val before: Float?, val at: Long)
+    private class Wish(val value: Float, val at: Long)
 
     private val wishes = HashMap<Signal, Wish>()
 
@@ -47,7 +48,10 @@ class Radio(private val context: Context, private val prefs: Prefs, private val 
 
     /** Uses the car or leaves it, as chosen. */
     fun use(wanted: Boolean) {
-        if (!wanted) return live.car.forget(Source.RADIO)
+        if (!wanted) {
+            wishes.clear()
+            return live.car.forget(Source.RADIO)
+        }
         if (live.car.said(Source.RADIO).isEmpty()) {
             for ((signal, value) in heard) live.car.set(Source.RADIO, signal, value)
             context.sendBroadcast(Intent(ASK))
@@ -72,7 +76,7 @@ class Radio(private val context: Context, private val prefs: Prefs, private val 
             val wish = wishes[signal]
             if (wish != null) {
                 // While several taps are on their way, the answers to the first ones would make the value jump.
-                if (value != wish.value && now - wish.at < PATIENCE) continue
+                if (value != null && value != wish.value && now - wish.at < PATIENCE) continue
                 wishes.remove(signal)
             }
             if (prefs.radioCar) changed = live.car.set(Source.RADIO, signal, value) || changed
@@ -88,18 +92,31 @@ class Radio(private val context: Context, private val prefs: Prefs, private val 
     }?.takeIf { !it.isNaN() && !it.isInfinite() }
 
     /** Asks the car to change something. The page shows it at once, and takes it back if the car does not follow. */
-    fun change(signal: Signal, value: Float) {
+    internal fun change(request: CarChange): Boolean {
+        val signal = request.signal
+        val value = request.value
+        // A temporary disconnect must not turn a private service call into a broadcast.
+        if (adayo.present) {
+            if (!adayo.change(request)) return false
+            // The service sets both levels in one message, including from the bottom bar.
+            if (value > 0) AdayoCar.otherSeatMode(signal)?.let { other ->
+                if (live.car.on(other)) expect(other, 0f)
+            }
+        } else context.sendBroadcast(Intent(CHANGE).putExtra(signal.key, value))
+        expect(signal, value)
+        live.changed()
+        return true
+    }
+
+    private fun expect(signal: Signal, value: Float) {
         val car = live.car
-        val before = wishes[signal]?.before ?: car.said(Source.RADIO)[signal]
-        val wish = Wish(value, before, SystemClock.elapsedRealtime())
+        val wish = Wish(value, SystemClock.elapsedRealtime())
         wishes[signal] = wish
         car.set(Source.RADIO, signal, value)
-        live.changed()
-        if (!adayo.change(signal, value)) context.sendBroadcast(Intent(CHANGE).putExtra(signal.key, value))
         main.postDelayed({
             if (wishes[signal] !== wish) return@postDelayed
             wishes.remove(signal)
-            val real = heard[signal] ?: wish.before
+            val real = heard[signal]
             if (real != value) Log.write("Radio", "The car did not follow: ${signal.key} = $value")
             if (car.set(Source.RADIO, signal, real)) live.changed()
         }, PATIENCE)

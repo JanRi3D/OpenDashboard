@@ -58,6 +58,7 @@ class Bar(home: HomeActivity) : Page(home) {
 
     override fun shape() = listOf(
         prefs.layout == Layout.ALL, showIn(Slot.BAR_LEFT), atRight, car.knows(Signal.TEMP_LEFT), car.knows(Signal.HEAT_LEFT), car.knows(Signal.REAR),
+        car.knowsAny(ClimatePage.CONTROLS),
         car.knows(Signal.INSIDE), car.knows(Signal.OUTSIDE), Slot.APPS.map { slot -> prefs.slot(slot)?.let { home.thing(it) != null } },
         live.song == null, live.trip == null,
     )
@@ -131,7 +132,7 @@ class Bar(home: HomeActivity) : Page(home) {
         val high = if (wide) 88 else 70
         val show = showIn(Slot.BAR_LEFT)
         if (show == Show.NOTHING) return false
-        if (show == Show.OUTSIDE || !car.knows(Signal.TEMP_LEFT)) {
+        if (show == Show.OUTSIDE || !car.knowsAny(ClimatePage.CONTROLS)) {
             val signal = if (show == Show.TEMPERATURE && car.knows(Signal.INSIDE)) Signal.INSIDE else Signal.OUTSIDE
             if (!car.knows(signal)) return false
             column(next(if (wide) 120 else 84, high)) {
@@ -150,12 +151,17 @@ class Bar(home: HomeActivity) : Page(home) {
             icon(path, size.chevron, 1.8, kit.colors.muted, Place(align = Gravity.CENTER))
             tap(s(name)) { home.app.sources.change(home, Signal.TEMP_LEFT, car.warmer(Signal.TEMP_LEFT, by).toFloat()) }
         }
-        step(Icon.LEFT, R.string.cooler, -1)
-        text("", size.degreeText, Weight.SEMI, place = next(size.degrees, high), side = Label.Side.CENTER).even().apply {
-            plate(kit, 0, 14)
-            tap(s(R.string.climate)) { home.open(ClimatePage(home)) }
-        }.live { text = car[Signal.TEMP_LEFT]?.let { words.degrees(it) } ?: "–" }
-        step(Icon.RIGHT, R.string.warmer, 1)
+        if (car.knows(Signal.TEMP_LEFT)) {
+            step(Icon.LEFT, R.string.cooler, -1)
+            text("", size.degreeText, Weight.SEMI, place = next(size.degrees, high), side = Label.Side.CENTER).even().apply {
+                plate(kit, 0, 14)
+                tap(s(R.string.climate)) { home.open(ClimatePage(home)) }
+            }.live { text = car[Signal.TEMP_LEFT]?.let { words.degrees(it) } ?: "–" }
+            step(Icon.RIGHT, R.string.warmer, 1)
+        } else {
+            // A manual climate or a heated seat can be available without a temperature setpoint.
+            round(Icon.FAN, size.round, size.homeIcon, s(R.string.climate), next(size.round, size.round), 1.8) { home.open(ClimatePage(home)) }
+        }
         if (!wide) return true
         // On the narrow bar the heaters are left to the climate page.
         if (kit.screen.form == Form.SQUARE) return true

@@ -8,6 +8,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.ServiceConnection
 import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -25,6 +26,8 @@ import me.ri3d.dashboard.keep.Slot
 import me.ri3d.dashboard.keep.Theme
 import me.ri3d.dashboard.keep.Things
 import me.ri3d.dashboard.keep.Tint
+import me.ri3d.dashboard.live.AdayoCar
+import me.ri3d.dashboard.live.AdayoLink
 import me.ri3d.dashboard.live.Apps
 import me.ri3d.dashboard.live.Forecast
 import me.ri3d.dashboard.live.Glyph
@@ -59,6 +62,7 @@ import me.ri3d.dashboard.page.ThemePage
 import me.ri3d.dashboard.page.WelcomePage
 import me.ri3d.dashboard.page.settings.AdapterPage
 import me.ri3d.dashboard.page.settings.BackupPage
+import me.ri3d.dashboard.page.settings.CanReaderPage
 import me.ri3d.dashboard.page.settings.CarCheckPage
 import me.ri3d.dashboard.page.settings.CarDataPage
 import me.ri3d.dashboard.page.settings.DiagnosticsPage
@@ -84,10 +88,12 @@ class Boards : Instrumentation() {
     private val prefs get() = home.app.prefs
     private val done = Object()
     private var language = "en"
+    private var checkCan = false
 
     override fun onCreate(arguments: Bundle?) {
         super.onCreate(arguments)
         language = arguments?.getString("language") ?: language
+        checkCan = arguments?.getString("check") == "can"
         start()
     }
 
@@ -98,6 +104,18 @@ class Boards : Instrumentation() {
     class BoardsApp : App() {
         override fun getSharedPreferences(name: String, mode: Int): SharedPreferences = super.getSharedPreferences("boards", mode)
         override fun getFilesDir() = java.io.File(super.getFilesDir(), "boards").apply { mkdirs() }
+
+        internal var service: CanServiceTest? = null
+
+        override fun bindService(service: Intent, conn: ServiceConnection, flags: Int): Boolean {
+            if (service.component?.packageName != "com.adayo.canservice") return super.bindService(service, conn, flags)
+            return this.service?.bind(conn, flags) ?: false
+        }
+
+        override fun sendBroadcast(intent: Intent) {
+            check(intent.action != "me.ri3d.dashboard.CAR_CHANGE") { "Unexpected broadcast in the test app" }
+            super.sendBroadcast(intent)
+        }
     }
 
     override fun callApplicationOnCreate(app: Application) {
@@ -110,6 +128,18 @@ class Boards : Instrumentation() {
     override fun onStart() {
         super.onStart()
         home = startActivitySync(Intent(Intent.ACTION_MAIN).setClass(targetContext, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) as HomeActivity
+        if (checkCan) {
+            val result = runCatching {
+                val link = private(private(app.sources, "radio")!!, "adayo") as AdayoLink
+                val service = CanServiceTest()
+                (app as BoardsApp).service = service
+                service.verify(this, home, link)
+            }
+            finish(if (result.isSuccess) Activity.RESULT_OK else Activity.RESULT_CANCELED, Bundle().apply {
+                putString("can", result.exceptionOrNull()?.stackTraceToString() ?: "passed")
+            })
+            return
+        }
         val orders = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
                 val board = intent.getStringExtra("board") ?: return synchronized(done) { done.notify() }
@@ -419,7 +449,7 @@ class Boards : Instrumentation() {
                 page(MusicPage(home))
             }
             "Car", "Seats", "Windows", "Light" -> {
-                prefs.hour = if (name == "Seats") "dawn" else if (name == "Light") "" else "day"
+                prefs.hour = if (parts[0] == "Seats") "dawn" else if (parts[0] == "Light") "" else "day"
                 car(
                     Signal.VENT_LEFT to 0, Signal.VENT_RIGHT to 0, Signal.RUB_LEFT to 0, Signal.RUB_RIGHT to 1, Signal.PROGRAMME_LEFT to 0, Signal.PROGRAMME_RIGHT to 1,
                     Signal.WHEEL to 1, Signal.WARM_ITSELF to 1, Signal.COOL_ITSELF to 0, Signal.ENTRY to 0,
@@ -427,10 +457,14 @@ class Boards : Instrumentation() {
                     Signal.LIGHT_COLOR to 0xFFB063, Signal.LIGHT_LEVEL to 70, Signal.LIGHT_DASH to 1, Signal.LIGHT_DOORS to 1, Signal.LIGHT_ROOF to 0, Signal.LIGHT_MUSIC to 0,
                     Signal.LIGHT_WELCOME to 1, Signal.LIGHT_OUTSIDE to 0,
                 )
+                if (state == "rear") car(Signal.HEAT_RL to 1, Signal.HEAT_RR to 0, Signal.VENT_RL to 0, Signal.VENT_RR to 2)
                 page(CarPage(home))
-                if (name != "Car") last = { click(mapOf("Seats" to R.string.seats, "Windows" to R.string.windows, "Light" to R.string.light)[name]!!) }
+                if (parts[0] != "Car") last = { click(mapOf("Seats" to R.string.seats, "Windows" to R.string.windows, "Light" to R.string.light).getValue(parts[0])) }
             }
-            "Climate" -> page(ClimatePage(home))
+            "Climate" -> {
+                if (state == "windscreen") car(Signal.AIR to 4)
+                page(ClimatePage(home))
+            }
             "Allow" -> {
                 prefs.mayChange = false
                 page(ClimatePage(home))
@@ -466,6 +500,19 @@ class Boards : Instrumentation() {
             "CarData" -> {
                 answered(true)
                 page(CarDataPage(home))
+            }
+            "CanReader" -> {
+                val reader = AdayoCar()
+                for (table in AdayoCar.Table.entries) for (i in 0 until table.size) {
+                    if (table.isRead(i)) reader.put(table, i, table.preset(i), false)
+                }
+                reader.speed = 0f
+                reader.volts = 13.4f
+                reader.put(AdayoCar.Table.BODY, 1, 7f, true)
+                reader.put(AdayoCar.Table.BODY, 11, 820f, true)
+                reader.put(AdayoCar.Table.CLIMATE, 17, 22.5f, true)
+                page(CanReaderPage(home, reader::snapshot))
+                if (state == "comfort") last = { click(R.string.can_comfort) }
             }
             "ThisCar" -> {
                 for (signal in listOf(Signal.TEMP_LEFT, Signal.FAN, Signal.COOL)) prefs.put("check.${signal.key}", "yes")

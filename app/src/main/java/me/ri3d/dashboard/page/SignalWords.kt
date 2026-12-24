@@ -15,6 +15,12 @@ class SignalWords(private val page: Page) {
         Signal.COOLANT -> s(R.string.coolant)
         Signal.OIL -> s(R.string.oil)
         Signal.FUEL -> s(R.string.fuel)
+        Signal.CHARGE -> s(R.string.traction_charge)
+        Signal.PM25 -> s(R.string.pm25_level)
+        Signal.CLIMATE_POWER -> s(R.string.climate_power)
+        Signal.AQS -> s(R.string.air_quality_control)
+        Signal.REAR_CLIMATE -> s(R.string.rear_climate)
+        Signal.TEMP_REAR -> s(R.string.rear_temperature)
         Signal.RANGE -> s(R.string.range)
         Signal.USE -> s(R.string.consumption)
         Signal.RUNNING -> s(R.string.engine)
@@ -42,6 +48,10 @@ class SignalWords(private val page: Page) {
         Signal.HEAT_RIGHT -> s(R.string.seat_heating_passenger)
         Signal.VENT_LEFT -> s(R.string.seat_cooling_driver)
         Signal.VENT_RIGHT -> s(R.string.seat_cooling_passenger)
+        Signal.HEAT_RL -> s(R.string.seat_heating_rl)
+        Signal.HEAT_RR -> s(R.string.seat_heating_rr)
+        Signal.VENT_RL -> s(R.string.seat_cooling_rl)
+        Signal.VENT_RR -> s(R.string.seat_cooling_rr)
         Signal.RUB_LEFT, Signal.PROGRAMME_LEFT -> s(R.string.massage_driver)
         Signal.RUB_RIGHT, Signal.PROGRAMME_RIGHT -> s(R.string.massage_passenger)
         Signal.WHEEL -> s(R.string.steering_wheel_heating)
@@ -77,16 +87,19 @@ class SignalWords(private val page: Page) {
         Signal.RPM -> words.count(value) to s(R.string.rpm)
         Signal.GEAR -> gear(value) to ""
         Signal.FUEL -> value.toInt().toString() to "%"
+        Signal.CHARGE -> words.short(value) to "%"
+        Signal.PM25 -> level(value, 9) to ""
         Signal.RANGE, Signal.TOTAL -> words.distanceNumber(value) to words.distanceUnit
-        Signal.COOLANT, Signal.OIL, Signal.INSIDE, Signal.OUTSIDE, Signal.TEMP_LEFT, Signal.TEMP_RIGHT -> words.signed(words.degreesNumber(value)) to words.degreeUnit
+        Signal.COOLANT, Signal.OIL, Signal.INSIDE, Signal.OUTSIDE, Signal.TEMP_LEFT, Signal.TEMP_RIGHT, Signal.TEMP_REAR -> words.signed(words.degreesNumber(value)) to words.degreeUnit
         Signal.VOLTAGE -> words.decimal(value) to "V"
         Signal.USE -> words.decimal(value) to s(R.string.litres_per_100)
         Signal.FAULTS -> (if (value < 1) s(R.string.none) else words.count(value)) to ""
         Signal.RUNNING -> s(if (value > 0) R.string.running else R.string.off) to ""
         Signal.FAN -> level(value, 8) to ""
-        Signal.HEAT_LEFT, Signal.HEAT_RIGHT, Signal.VENT_LEFT, Signal.VENT_RIGHT, Signal.RUB_LEFT, Signal.RUB_RIGHT -> level(value, 3) to ""
+        Signal.HEAT_LEFT, Signal.HEAT_RIGHT, Signal.VENT_LEFT, Signal.VENT_RIGHT, Signal.HEAT_RL, Signal.HEAT_RR,
+        Signal.VENT_RL, Signal.VENT_RR, Signal.RUB_LEFT, Signal.RUB_RIGHT -> level(value, 3) to ""
         Signal.PROGRAMME_LEFT, Signal.PROGRAMME_RIGHT -> (value.toInt() + 1).toString() to ""
-        Signal.AIR -> s(listOf(R.string.face, R.string.face_feet, R.string.feet, R.string.feet_window)[value.toInt().coerceIn(0, 3)]) to ""
+        Signal.AIR -> s(OUTLETS.getOrNull(value.toInt()) ?: R.string.unknown) to ""
         Signal.MIRRORS -> s(if (value > 0) R.string.out else R.string.folded) to ""
         Signal.LIGHT_COLOR -> "#%06X".format(value.toInt() and 0xFFFFFF) to ""
         Signal.LIGHT_LEVEL -> value.toInt().toString() to "%"
@@ -108,5 +121,9 @@ class SignalWords(private val page: Page) {
     fun command(signal: Signal, value: Float): String = when (signal) {
         Signal.FAN -> if (value < 1) s(R.string.switch_the_fan_off) else s(R.string.set_the_fan, value.toInt())
         else -> s(R.string.set_name_to, name(signal), said(signal, value))
+    }
+
+    companion object {
+        val OUTLETS = listOf(R.string.face, R.string.face_feet, R.string.feet, R.string.feet_window, R.string.windscreen)
     }
 }

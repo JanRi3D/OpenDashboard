@@ -20,24 +20,33 @@ import kotlin.math.roundToInt
  * What stands behind each number, and which ones are still a riddle, is written down in docs/adayo.md.
  */
 class AdayoCar {
-    /** The tables: the call that reads from one, how many numbers it has, and which are not 0 before the car has spoken. */
-    enum class Table(val call: Int, val size: Int, vararg val preset: Int) {
-        CLIMATE(4, 39, 3, 8, 17, 18, 19, 25),
-        BODY(6, 115, 79),
-        COMFORT(7, 122, 2, 6, 7, 24, 25, 26, 27, 28, 29, 30, 46, 47, 48, 54, 55, 63, 65, 66, 67, 69, 70, 71),
+    /** The getter, field count and nonzero replies before the first packet on HM4Q02D. */
+    enum class Table(val call: Int, val size: Int, private val presets: Map<Int, Int> = emptyMap()) {
+        CLIMATE(4, 39, mapOf(3 to 1, 8 to 15, 17 to 18, 18 to 18, 19 to 18, 25 to 1)),
+        BODY(6, 115, mapOf(79 to 3)),
+        COMFORT(7, 122, mapOf(
+            2 to 1, 6 to 2, 7 to 1, 24 to 2, 25 to 2, 26 to 2, 27 to 2, 28 to 2, 29 to 2, 30 to 1,
+            46 to 4, 47 to 2, 48 to 1, 54 to 1, 55 to 1, 63 to 1, 65 to 1, 66 to 1, 67 to 2, 69 to 1, 70 to 1, 71 to 2,
+        )),
         TYRES(8, 15),
-        PARKING(9, 35, 11),
+        PARKING(9, 35, mapOf(11 to 4)),
         /** What the car was built with. The radio remembers it, so it is known from the start. */
-        HAS(10, 68);
+        HAS(10, 68),
+        /** Separate, optional surround-view and recorder service. */
+        AVM(4, 10);
 
-        /** 80 to 83 name the key of the car, which is nobody's business. The other two change all the time, for nothing. */
-        fun isRead(number: Int) = !(this == COMFORT && (number in 80..83 || number == 91) || this == BODY && number == 94)
+        /** The four bytes that identify the car key must never be requested or recorded. */
+        fun isRead(number: Int) = number in 0 until size && !(this == COMFORT && number in 80..83)
+
+        fun preset(number: Int) = presets[number]?.toFloat() ?: 0f
     }
 
     /** One message to the service: a setting of the climate, or some of the rest of the car together. */
     data class Order(val climate: Boolean, val settings: Map<Int, Int>)
 
-    private val numbers = Array(Table.entries.size) { FloatArray(Table.entries[it].size) }
+    private val numbers = Array(Table.entries.size) { FloatArray(Table.entries[it].size) { Float.NaN } }
+    private val revisions = Array(Table.entries.size) { IntArray(Table.entries[it].size) }
+    private val sessions = IntArray(Table.entries.size)
     private val spoke = BooleanArray(Table.entries.size)
 
     /**
@@ -48,7 +57,7 @@ class AdayoCar {
     var speed = -1f
         set(value) {
             heard = value
-            field = if (value < Car.TOO_FAST) value else -1f
+            field = if (value in 0f..Car.TOO_FAST) value else -1f
         }
 
     /** The speed as the service says it, for a report. */
@@ -56,12 +65,13 @@ class AdayoCar {
     private var heard = -1f
 
     /** Volts of the 12-volt battery, or 0. */
+    @Volatile
     var volts = 0f
     /** When the engine began to run, or 0 while it does not. */
     private var started = 0L
 
-    /** Only then the car may be told something. As long as it does not say how fast it is, a lever in P will do. */
-    val stands get() = if (speed < 0) body(1) == 7 else speed < 1
+    /** If the speed is unknown, only an explicit Park reading counts. */
+    val stands @Synchronized get() = speed.let { if (it < 0) get(BODY, 1) == 7f else it < 1 }
 
     /** The radio is about to show its own window for the climate. */
     val opensWindow get() = climate(6) == 1
@@ -69,33 +79,52 @@ class AdayoCar {
     operator fun get(table: Table, number: Int): Float = numbers[table.ordinal][number]
 
     /**
-     * Keeps a number. The service answers with presets until the car has spoken; [told] says that it has, and so does a
-     * number that is no preset.
+     * A callback or a value different from the preset proves the service has a packet. In particular,
+     * climate power can start at zero (on) even if none of the other fields has changed.
      */
     @Synchronized
     fun put(table: Table, number: Int, value: Float, told: Boolean) {
-        if (told && value != get(table, number)) note("$table $number", value)
+        if (!table.isRead(number)) return
+        if (value.compareTo(get(table, number)) != 0) {
+            revisions[table.ordinal][number]++
+            if (told && value.isFinite()) note("$table $number", value)
+        }
         numbers[table.ordinal][number] = value
-        if (told || value != 0f && number !in table.preset) spoke[table.ordinal] = true
+        if (value.isFinite() && (told || value != table.preset(number))) spoke[table.ordinal] = true
     }
 
-    /** The service has gone. What the car was built with stays true. */
+    /** The next connection will supply a fresh snapshot, including the equipment. */
+    @Synchronized
     fun forget() {
-        spoke.fill(false)
+        for (table in Table.entries) forget(table)
         speed = -1f
         volts = 0f
         started = 0
         asked.clear()
+        lampsTold = -1
     }
 
-    private fun climate(number: Int) = get(CLIMATE, number).toInt()
-    private fun body(number: Int) = get(BODY, number).toInt()
-    private fun comfort(number: Int) = get(COMFORT, number).toInt()
-    private fun parking(number: Int) = get(PARKING, number).toInt()
+    @Synchronized
+    fun forget(table: Table) {
+        sessions[table.ordinal]++
+        spoke[table.ordinal] = false
+        numbers[table.ordinal].fill(Float.NaN)
+    }
+
+    /** All codes are unsigned integers. NaN.toInt() would silently turn a failed read into zero. */
+    private fun code(table: Table, number: Int): Int {
+        val value = get(table, number)
+        return if (value >= 0 && value % 1 == 0f) value.toInt() else -1
+    }
+
+    private fun climate(number: Int) = code(CLIMATE, number)
+    private fun body(number: Int) = code(BODY, number)
+    private fun comfort(number: Int) = code(COMFORT, number)
+    private fun parking(number: Int) = code(PARKING, number)
     private fun has(number: Int) = get(HAS, number) == 1f
 
     /** The kind of car, as the maker counts them. */
-    private val kind get() = get(HAS, 0).toInt()
+    private val kind get() = code(HAS, 0)
 
     // ---- What the car tells
 
@@ -128,12 +157,15 @@ class AdayoCar {
     private fun Words.status(now: Long) {
         // P, R, N and D count down from 7. A manual gearbox says something else, or nothing.
         if (body(1) in 4..7) say(Signal.GEAR, 7 - body(1))
-        for ((i, door) in DOORS.withIndex()) say(door, body(2 + i) == 1)
+        for ((i, door) in DOORS.withIndex()) if (body(2 + i) in 0..1) say(door, body(2 + i))
         // An empty tank and a car that does not know look the same.
         if (body(13) in 1..100) say(Signal.FUEL, body(13))
         if (body(12) in 1..1022) say(Signal.RANGE, body(12))
+        // The instrument cluster reports whole percent. The BMS reports tenths.
+        if (body(104) in 1..100) say(Signal.CHARGE, body(104))
+        else if (body(108) in 1..1000) say(Signal.CHARGE, body(108) / 10f)
         val runs = body(11) in 1 until 0xFFFF
-        if (get(HAS, 37) != 1f) say(Signal.RUNNING, runs)
+        if (!has(37) && body(11) in 0 until 0xFFFF) say(Signal.RUNNING, runs)
         if (!runs) started = 0 else if (started == 0L) started = now
         // Every car lights its lamps until the engine runs, and a moment longer. That is no reason to worry.
         val steady = runs && now - started >= 5000
@@ -145,44 +177,54 @@ class AdayoCar {
         lamp(Signal.WARN_BRAKES, counts, body(31), body(64))
         lamp(Signal.WARN_ENGINE, counts, body(33), body(34))
         lamp(Signal.WARN_STEERING, counts, body(60))
-        if (has(64)) say(Signal.WHEEL, body(111) == 2)
+        if (has(64) && body(111) in 1..2) say(Signal.WHEEL, body(111) == 2)
     }
 
-    /** Three control units speak in here, and each of them can fall silent for itself: that is what 20, 22 and 33 say. */
+    /** AC1, the rear defogger, air quality and AC2 can fall silent independently. */
     private fun Words.climate() {
+        val powerKnown = climate(20) == 0 && climate(3) in 0..1
         val on = climate(3) == 0
-        if (climate(20) == 0) {
+        val ac2 = climate(33) == 0
+        if (powerKnown) {
+            say(Signal.CLIMATE_POWER, on)
             get(CLIMATE, 16).let { if (it in SENSIBLE) say(Signal.OUTSIDE, it) }
-            // Without an automatic, the car only knows warmer and colder. That is no temperature.
-            if (climate(27) == 1) {
-                say(Signal.TEMP_LEFT, warmth(17))
-                if (climate(7) == 1) say(Signal.TEMP_RIGHT, warmth(18))
-                say(Signal.AUTO, on && climate(4) == 1)
+            // Some variants keep the automatic and dual-zone flags in the equipment table.
+            if (has(21) || ac2 && climate(27) == 1) {
+                warmth(17)?.let { say(Signal.TEMP_LEFT, it) }
+                if (climate(7) == 1 || has(22)) warmth(18)?.let { say(Signal.TEMP_RIGHT, it) }
+                if (climate(4) in 0..1) say(Signal.AUTO, on && climate(4) == 1)
             }
-            say(Signal.FAN, if (on) climate(12).coerceAtMost(8) else 0)
-            say(Signal.AIR, climate(8).let { if (it in 0..3) it else -1 })
-            say(Signal.COOL, on && climate(2) == 1)
-            say(Signal.LOOP, climate(9) == 1)
-            say(Signal.FRONT, climate(0) == 1)
+            if (has(27) && climate(1) in 0..1) say(Signal.AQS, climate(1))
+            if (!on || climate(12) in 0..8) say(Signal.FAN, if (on) climate(12) else 0)
+            say(Signal.AIR, climate(8).let { if (on && it in 0..4) it else -1 })
+            if (climate(2) in 0..1) say(Signal.COOL, on && climate(2) == 1)
+            if (climate(9) in 0..1) say(Signal.LOOP, climate(9))
+            if (climate(0) in 0..1) say(Signal.FRONT, climate(0))
         }
-        if (climate(33) == 0) {
+        if (climate(26) == 0 && climate(24) in 1..9) say(Signal.PM25, climate(24))
+        if (ac2) {
             get(CLIMATE, 38).let { if (it in SENSIBLE) say(Signal.INSIDE, it) }
-            say(Signal.MAX, on && climate(31) == 1)
+            if (powerKnown && climate(31) in 0..1) say(Signal.MAX, on && climate(31) == 1)
+            if (has(4) && climate(28) in 0..1) {
+                say(Signal.REAR_CLIMATE, climate(28))
+                if (climate(20) == 0 && climate(28) == 1) warmth(19)?.let { say(Signal.TEMP_REAR, it) }
+            }
         }
-        if (climate(22) == 0) say(Signal.REAR, climate(21) == 1)
+        if (climate(22) == 0 && climate(21) in 0..1) say(Signal.REAR, climate(21))
     }
 
     /** Below 18° the dashboard says LO, above 32° HI: here that is one more step in each direction. */
-    private fun warmth(number: Int) = get(CLIMATE, number).coerceIn(17f, 33f)
+    private fun warmth(number: Int) = get(CLIMATE, number).takeIf { it.isFinite() }?.coerceIn(17f, 33f)
 
     private fun Words.comfort() {
         for (seat in SEATS) {
-            if (has(seat.has)) say(seat.heat, seat.level(seat.air.heats))
-            if (has(seat.has + 4)) say(seat.vent, seat.level(seat.air.vents))
-            if (has(seat.has + 6)) {
-                say(seat.rub, comfort(seat.rubs).coerceIn(0, 3))
-                say(seat.programme, (comfort(seat.programmes) - 1).coerceIn(0, 3))
-            }
+            val air = seat.air ?: continue
+            if (has(seat.hasHeat)) air.level(air.heats)?.let { say(seat.heat, it) }
+            if (has(seat.hasVent)) air.level(air.vents)?.let { say(seat.vent, it) }
+        }
+        for (seat in MASSAGES) if (has(seat.has)) {
+            if (comfort(seat.rubs) in 0..3) say(seat.rub, comfort(seat.rubs))
+            if (comfort(seat.programmes) in 1..4) say(seat.programme, comfort(seat.programmes) - 1)
         }
         itself(56).let { if (it.isNotEmpty()) say(Signal.WARM_ITSELF, it.all { seat -> comfort(102 + seat) == 2 }) }
         itself(57).let { if (it.isNotEmpty()) say(Signal.COOL_ITSELF, it.all { seat -> comfort(106 + seat) == 2 }) }
@@ -198,11 +240,13 @@ class AdayoCar {
 
     /** From left to right. The outer sensors know three steps and the inner ones seven; 0 is nothing in sight. */
     private fun Words.parking() {
-        if (parking(25) == 1 || parking(10) == 1) return
+        if (parking(25) != 0 || parking(10) != 0) return
         for ((i, sensor) in Signal.SENSORS.withIndex()) {
-            if (parking(4 + i) == 1) continue
+            if (parking(4 + i) != 0) continue
             val step = parking(BEHIND[i])
-            say(sensor, if (step == 0) 3 else if (i == 0 || i == 3) step - 1 else step / 2)
+            val outer = i == 0 || i == 3
+            if (step !in 0..(if (outer) 3 else 7)) continue
+            say(sensor, if (step == 0) 3 else if (outer) step - 1 else step / 2)
         }
     }
 
@@ -220,7 +264,9 @@ class AdayoCar {
 
     /** What the service has to hear so that a wish comes true, message by message. */
     fun orders(signal: Signal, value: Float, now: Long): List<Order> {
-        val n = value.roundToInt()
+        if (!value.isFinite()) return emptyList()
+        // The paired request can reuse this number before feedback arrives. Keep the bounded value.
+        val n = if (signal.kind == Signal.Kind.SEATS) value.roundToInt().coerceIn(0, 3) else value.roundToInt()
         val on = n > 0
         val yes = if (on) 2 else 1
         // The climate only takes wishes while it is on.
@@ -230,7 +276,7 @@ class AdayoCar {
             // The passenger's side only follows its own wishes once the two sides are apart.
             Signal.TEMP_RIGHT -> awake + (if (climate(5) == 1) emptyList() else air(4, 1)) + warmth(20, 18, n)
             Signal.FAN -> if (on) awake + air(12, minOf(n, 8)) else air(0, 0)
-            Signal.AIR -> awake + air(13, n.coerceIn(0, 3))
+            Signal.AIR -> awake + air(13, n.coerceIn(0, 4))
             Signal.AUTO -> if (on) awake + air(1, 1) else air(1, 0)
             Signal.COOL -> if (on) awake + air(2, 1) else air(2, 0)
             Signal.MAX -> air(19, yes)
@@ -251,7 +297,8 @@ class AdayoCar {
                 val level = latest(Signal.LIGHT_LEVEL, comfort(72), now)
                 rest(92 to lampsTold, 40 to 1, *if (level in 0..100) arrayOf(68 to level) else emptyArray())
             }
-            else -> SEATS.firstNotNullOfOrNull { it.orders(signal, n.coerceIn(0, 3), now) }.orEmpty()
+            else -> SEATS.firstNotNullOfOrNull { it.orders(signal, n, now) }
+                ?: MASSAGES.firstNotNullOfOrNull { it.orders(signal, n) }.orEmpty()
         }
         asked[signal] = Asked(n, now)
         return orders
@@ -269,25 +316,33 @@ class AdayoCar {
     /** Where the warmth and the wind of a seat stand, what they are set with, and the number that means off. */
     private class Air(val heats: Int, val vents: Int, val setHeat: Int, val setVent: Int, val off: Int)
 
-    /** A front seat. [has] is where the equipment begins: heating, 4 further ventilation, and 6 further massage. */
     private class Seat(
-        val heat: Signal, val vent: Signal, val rub: Signal, val programme: Signal,
-        val has: Int, val rubs: Int, val programmes: Int, val setRub: Int, val old: Air, val new: Air,
-    )
-
-    /** Newer cars have a control unit in each seat, with numbers of its own. */
-    private val Seat.air get() = if (kind in NEW_SEATS) new else old
-
-    private fun Seat.level(number: Int) = (comfort(number) - air.off).coerceIn(0, 3)
-
-    private fun Seat.orders(signal: Signal, n: Int, now: Long): List<Order>? = when (signal) {
-        // The two always go together, and only one of them runs.
-        heat, vent -> {
-            val other = if (signal == heat) vent else heat
-            val stays = if (n > 0) 0 else latest(other, level(if (other == heat) air.heats else air.vents), now)
-            asked[other] = Asked(stays, now)
-            rest(air.setHeat to 1 + (if (signal == heat) n else stays), air.setVent to 1 + (if (signal == vent) n else stays))
+        val heat: Signal, val vent: Signal, val hasHeat: Int, val hasVent: Int, val new: Air, val old: Air? = null,
+    ) {
+        fun other(signal: Signal) = when (signal) {
+            heat -> vent
+            vent -> heat
+            else -> null
         }
+    }
+
+    /** Only the newer controllers have a second row. Wait for the type before choosing a write layout. */
+    private val Seat.air get() = if (kind in NEW_SEATS) new else if (kind in 1..254) old else null
+
+    private fun Air.level(number: Int) = (comfort(number) - off).takeIf { it in 0..3 }
+
+    private fun Seat.orders(signal: Signal, n: Int, now: Long): List<Order>? {
+        val other = other(signal) ?: return null
+        val air = air ?: return emptyList()
+        // The two always go together, and only one of them runs.
+        val stays = if (n > 0) 0 else latest(other, air.level(if (other == heat) air.heats else air.vents) ?: 0, now)
+        asked[other] = Asked(stays, now)
+        return rest(air.setHeat to 1 + (if (signal == heat) n else stays), air.setVent to 1 + (if (signal == vent) n else stays))
+    }
+
+    private class Massage(val rub: Signal, val programme: Signal, val has: Int, val rubs: Int, val programmes: Int, val setRub: Int)
+
+    private fun Massage.orders(signal: Signal, n: Int): List<Order>? = when (signal) {
         // From off, a massage has to be told its programme as well.
         rub -> rest(setRub to n + 1) + if (n > 0 && comfort(rubs) == 0) rest(setRub + 1 to comfort(programmes).coerceIn(1, 5)) else emptyList()
         programme -> rest(setRub + 1 to n + 1)
@@ -322,31 +377,74 @@ class AdayoCar {
         for ((number, value) in order.settings) note(if (order.climate) "sent climate $number" else "sent $number", value.toFloat())
     }
 
+    /** A copy for the reader page. Never call Binder or share its mutable buffers with the UI. */
+    class Snapshot(
+        val values: FloatArray, val received: Boolean, val speed: Float?, val volts: Float,
+        val session: Int, private val revisions: IntArray,
+    ) {
+        val available = values.any { it.isFinite() }
+
+        /** A switch can go on and back off between two screen refreshes. */
+        fun changedSince(previous: Snapshot, number: Int) =
+            session == previous.session && revisions[number] != previous.revisions[number]
+
+        fun text(number: Int): String {
+            val value = values[number]
+            return when {
+                !value.isFinite() -> "–"
+                value % 1 == 0f -> value.toInt().toString()
+                else -> value.toString()
+            }
+        }
+    }
+
+    @Synchronized
+    fun snapshot(table: Table) = Snapshot(
+        numbers[table.ordinal].copyOf(), spoke[table.ordinal] || table == HAS, speed.takeIf { it >= 0 }, volts,
+        sessions[table.ordinal], revisions[table.ordinal].copyOf(),
+    )
+
     /** All numbers as they came, for those who want to find out what they mean. */
     @Synchronized
     fun asText(): String = buildString {
         fun short(value: Float) = if (value % 1 == 0f) value.toInt().toString() else value.toString()
         appendLine("  Speed $heard, volts $volts")
         for (table in Table.entries) {
-            appendLine("  $table" + if (spoke[table.ordinal] || table == HAS) "" else ", not heard of yet")
-            for ((i, row) in numbers[table.ordinal].toList().chunked(10).withIndex()) appendLine("    %3d  ".format(i * 10) + row.joinToString(" ") { short(it) })
+            val row = snapshot(table)
+            appendLine("  $table" + when {
+                !row.available -> ", unavailable"
+                !row.received -> ", only service defaults so far"
+                else -> ""
+            })
+            if (row.available) for (number in row.values.indices) if (table.isRead(number)) {
+                appendLine("    ${number.toString().padStart(3)}  ${table.fieldName(number)} = ${row.text(number)}")
+            }
         }
         appendLine("  Last changes")
         val time = SimpleDateFormat("HH:mm:ss", Locale.US)
         for ((name, step) in steps.flatMap { (name, steps) -> steps.map { name to it } }.sortedBy { it.second.at }) appendLine("    ${time.format(step.at)}  $name = ${short(step.value)}")
     }
 
-    private companion object {
+    companion object {
+        /** The other function in the same service command, also used for immediate feedback on screen. */
+        internal fun otherSeatMode(signal: Signal) = SEATS.firstNotNullOfOrNull { it.other(signal) }
+
         /** As long as the page waits for the car. */
-        const val PATIENCE = 2500L
-        val SENSIBLE = -39f..85f
-        val DOORS = listOf(Signal.BONNET, Signal.BOOT, Signal.DOOR_RR, Signal.DOOR_RL, Signal.DOOR_FR, Signal.DOOR_FL)
-        val BEHIND = intArrayOf(16, 18, 19, 17)
-        val NEW_SEATS = setOf(63, 66, 67, 68, 70, 71, 74)
-        val M4 = setOf(67, 68, 70)
-        val SEATS = listOf(
-            Seat(Signal.HEAT_LEFT, Signal.VENT_LEFT, Signal.RUB_LEFT, Signal.PROGRAMME_LEFT, 5, 51, 54, 12, Air(49, 50, 14, 15, 0), Air(94, 98, 93, 97, 1)),
-            Seat(Signal.HEAT_RIGHT, Signal.VENT_RIGHT, Signal.RUB_RIGHT, Signal.PROGRAMME_RIGHT, 6, 58, 55, 53, Air(56, 57, 55, 56, 0), Air(95, 99, 94, 98, 1)),
+        private const val PATIENCE = 2500L
+        private val SENSIBLE = -39f..85f
+        private val DOORS = listOf(Signal.BONNET, Signal.BOOT, Signal.DOOR_RR, Signal.DOOR_RL, Signal.DOOR_FR, Signal.DOOR_FL)
+        private val BEHIND = intArrayOf(16, 18, 19, 17)
+        private val NEW_SEATS = setOf(63, 66, 67, 68, 70, 71, 74)
+        private val M4 = setOf(67, 68, 70)
+        private val SEATS = listOf(
+            Seat(Signal.HEAT_LEFT, Signal.VENT_LEFT, 5, 9, Air(94, 98, 93, 97, 1), Air(49, 50, 14, 15, 0)),
+            Seat(Signal.HEAT_RIGHT, Signal.VENT_RIGHT, 6, 10, Air(95, 99, 94, 98, 1), Air(56, 57, 55, 56, 0)),
+            Seat(Signal.HEAT_RL, Signal.VENT_RL, 53, 54, Air(96, 100, 95, 99, 1)),
+            Seat(Signal.HEAT_RR, Signal.VENT_RR, 53, 54, Air(97, 101, 96, 100, 1)),
+        )
+        private val MASSAGES = listOf(
+            Massage(Signal.RUB_LEFT, Signal.PROGRAMME_LEFT, 11, 51, 54, 12),
+            Massage(Signal.RUB_RIGHT, Signal.PROGRAMME_RIGHT, 12, 58, 55, 53),
         )
     }
 }

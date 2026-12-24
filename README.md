@@ -68,8 +68,13 @@ upper one counts.
 
 What appears depends on your car. Values it doesn’t report aren’t shown.
 
-**OpenDashboard changes nothing in the car until you allow it.** On ADAYO radios it only does so
-while the car stands still. It never changes brakes, steering or driving assistants.
+**OpenDashboard changes nothing in the car until you allow it.** While moving you can adjust the
+climate, seat heating and ventilation, and steering wheel heating. Other controls and setup tests
+require a stop. The available seats and functions depend on what the radio reports.
+
+On ADAYO radios, open **Settings › Car data › This car › CanService reader** while parked to see
+the [raw service fields](docs/adayo.md#canservice-reader). Choose a group and tap **Changes** to
+see which readings changed when you used a control in the car.
 
 **The radio’s climate window:** Whenever the climate changes, ADAYO radios slide a window of their own
 over the screen. You can switch it off under **Settings › Car data › This car**. Switch it on again

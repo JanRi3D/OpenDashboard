@@ -33,6 +33,10 @@ For radios by ADAYO the translator is built in, see [ADAYO radios](adayo.md). Al
 | `rpm` | Engine speed, turns a minute |
 | `running` | 1 while the engine runs |
 | `fuel` | % |
+| `charge` | Traction battery charge in % |
+| `pm25` | PM2.5 level from 1 to 9, without a concentration unit |
+| `climate.power`, `climate.aqs`, `climate.rear.active` | 1 when the climate, air quality system or rear climate is on |
+| `climate.rear.temp` | Rear temperature setting in °C |
 | `range`, `total` | km |
 | `use` | Litres on 100 km |
 | `inside`, `outside`, `coolant`, `oil` | °C |
@@ -48,14 +52,19 @@ For radios by ADAYO the translator is built in, see [ADAYO radios](adayo.md). Al
 ## Can be changed
 
 The user allows this once, and can switch off each group in the settings. Nothing is sent while a page only shows values.
+When the dashboard detects movement, it only requests manual changes to the climate, seat heating and ventilation,
+and steering wheel heating. Setup tests and their resets require a stop. A translator must check each request against
+the current vehicle state and its own supported controls. The [built-in ADAYO connection](adayo.md#what-goes-to-the-car)
+checks again at the service before sending each command.
 
 | Name | Value |
 | --- | --- |
 | `climate.left`, `climate.right` | °C. OpenDashboard asks for 16 to 33; a car that stops earlier answers with where it stopped |
 | `climate.fan` | 0 to 8 |
-| `climate.air` | 0 face, 1 face and feet, 2 feet, 3 feet and window |
+| `climate.air` | 0 face, 1 face and feet, 2 feet, 3 feet and windscreen, 4 windscreen only. A reading of −1 means no active outlet. |
 | `climate.auto`, `climate.cool`, `climate.max`, `climate.loop`, `climate.front`, `climate.rear` | 0 or 1: automatic, cooling, full cooling, recirculate, windscreen, rear window |
 | `seat.left.heat`, `seat.left.cool`, `seat.left.massage`, `seat.left.programme`, the same with `right` | 0 to 3 |
+| `seat.rl.heat`, `seat.rl.cool`, `seat.rr.heat`, `seat.rr.cool` | Second row left and right, 0 off, 1 to 3 increasing intensity |
 | `wheel.heat`, `seat.warm.auto`, `seat.cool.auto`, `seat.entry` | 0 or 1 |
 | `window.fl`, `window.fr`, `window.rl`, `window.rr`, `window.roof` | 0 closed, 1 a little open, 2 open |
 | `window.shade` | 0 closed, 1 open |

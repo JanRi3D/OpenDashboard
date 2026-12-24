@@ -184,6 +184,11 @@ class ThisCarPage(home: HomeActivity) : SourcePage(home, Source.RADIO) {
             entry(s(R.string.through_the_radio_short), " ") {
                 icon(Icon.CHECK, 34, 2.6).live { shown = sources.radioAnswers }
             }.live { sub.text = s(if (sources.radioAnswers) R.string.connected_no_adapter else R.string.no_answer_yet) }
+            sources.canReader?.let { read ->
+                more(s(R.string.can_reader), s(R.string.can_read_only)) {
+                    home.standing { home.open(CanReaderPage(home, read)) }
+                }
+            }
             more(s(R.string.try_what_works), " ") { home.standing { home.open(CarCheckPage(home)) } }.live {
                 val all = CarCheckPage.tries(live.car)
                 sub.text = if (all.isEmpty()) s(R.string.the_car_offers_nothing) else s(R.string.n_of_m_tried, all.count { prefs.checked(it.signal) != null }, all.size)
@@ -211,6 +216,7 @@ class ThisCarPage(home: HomeActivity) : SourcePage(home, Source.RADIO) {
         Column(1f) {
             head(s(R.string.what_may_change))
             for ((kind, label) in KINDS) switch(s(label), high = 84, on = { prefs.on("may.$kind", true) }) { prefs.turn("may.$kind", it) }
+            note(s(R.string.can_driving), 20, 27, 18)
             note(s(R.string.safety_only_shown), 20, 27, 18)
         },
         Column(1f) {
@@ -309,14 +315,15 @@ class CarCheckPage(home: HomeActivity) : SettingsPage(home, Section.CAR) {
             // Not the windows, though. Somebody could have a hand in there.
             val already = live.car.said(Source.RADIO)[now.signal] == now.value && now.signal.kind != Signal.Kind.WINDOWS
             val first = if (already) now.other else now.value
-            home.app.sources.change(home, now.signal, first) {
+            home.app.sources.change(home, now.signal, first, checking = true) {
                 sent = true
                 said = first
                 live.changed()
                 if (already) home.window.decorView.postDelayed({
-                    // Whatever the user has tapped since then: the car gets back what it had.
-                    home.app.sources.change(home, now.signal, now.value)
-                    if (at === now) said = now.value
+                    // A reset is also a test. Keep showing the first request if a stop is no longer confirmed.
+                    home.app.sources.change(home, now.signal, now.value, checking = true) {
+                        if (at === now) said = now.value
+                    }
                 }, 1500)
             }
         }

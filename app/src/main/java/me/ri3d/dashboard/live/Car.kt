@@ -23,6 +23,13 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
     OIL("oil", Kind.READ),
     TOTAL("total", Kind.READ),
     FAULTS("faults", Kind.READ),
+    CHARGE("charge", Kind.READ),
+    /** Air quality level, 1 to 9, without a concentration unit. */
+    PM25("pm25", Kind.READ),
+    CLIMATE_POWER("climate.power", Kind.READ),
+    AQS("climate.aqs", Kind.READ),
+    REAR_CLIMATE("climate.rear.active", Kind.READ),
+    TEMP_REAR("climate.rear.temp", Kind.READ),
 
     /** 1 is open. */
     DOOR_FL("door.fl", Kind.READ),
@@ -56,7 +63,7 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
     TEMP_RIGHT("climate.right", Kind.CLIMATE),
     /** 0 to 8. */
     FAN("climate.fan", Kind.CLIMATE),
-    /** 0 face, 1 face and feet, 2 feet, 3 feet and window. */
+    /** 0 face, 1 face and feet, 2 feet, 3 feet and window, 4 windscreen only. */
     AIR("climate.air", Kind.CLIMATE),
     AUTO("climate.auto", Kind.CLIMATE),
     COOL("climate.cool", Kind.CLIMATE),
@@ -70,6 +77,10 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
     HEAT_RIGHT("seat.right.heat", Kind.SEATS),
     VENT_LEFT("seat.left.cool", Kind.SEATS),
     VENT_RIGHT("seat.right.cool", Kind.SEATS),
+    HEAT_RL("seat.rl.heat", Kind.SEATS),
+    HEAT_RR("seat.rr.heat", Kind.SEATS),
+    VENT_RL("seat.rl.cool", Kind.SEATS),
+    VENT_RR("seat.rr.cool", Kind.SEATS),
     RUB_LEFT("seat.left.massage", Kind.SEATS),
     RUB_RIGHT("seat.right.massage", Kind.SEATS),
     /** Programme 0 to 3. */

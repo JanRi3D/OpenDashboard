@@ -26,7 +26,7 @@ import kotlin.concurrent.thread
  * hand, with the numbers the maker's own apps use. On all other radios there is no such service, and nothing happens here.
  * [hear] gets what is new on the main thread; null means that it is not known any more.
  */
-class AdayoLink(private val context: Context, prefs: Prefs, private val hear: (Map<Signal, Float?>) -> Unit) {
+class AdayoLink(private val context: Context, private val prefs: Prefs, private val hear: (Map<Signal, Float?>) -> Unit) {
     val window = AdayoWindow(context, prefs)
     private val car = AdayoCar()
     private val main = Handler(Looper.getMainLooper())
@@ -35,10 +35,15 @@ class AdayoLink(private val context: Context, prefs: Prefs, private val hear: (M
 
     @Volatile
     private var box: Remote? = null
-    private var air: Remote? = null
+    private val readers = mutableMapOf<Table, Remote>()
 
-    /** Whether the car may be told something now. */
-    val stands get() = box == null || car.stands
+    /** Keep this route while waiting for the same service to come back. */
+    val present get() = ::own.isInitialized
+
+    /** A radio using the broadcast interface has no ADAYO speed or gear. */
+    val stands get() = !present || box != null && car.stands
+
+    val reader get() = if (present) car::snapshot else null
 
     fun start() {
         if (!bind()) return
@@ -67,20 +72,41 @@ class AdayoLink(private val context: Context, prefs: Prefs, private val hear: (M
     }
 
     private fun meet(service: IBinder) = trying {
+        if (box != null) part()
         val box = Remote(service, "com.adayo.canproxy.binder.service.ICanboxInterface")
-        val air = Remote(box.call(1) { readStrongBinder() }, "com.adayo.canproxy.binder.service.IACInterface")
         box.call(3, { writeStrongBinder(carEar) }) { }
-        air.call(1, { writeStrongBinder(airEar) }) { }
-        for (table in Table.entries) for (number in 0 until table.size) if (table.isRead(number)) car.put(table, number, ask(box, air, table, number), false)
-        this.air = air
+        for (table in Table.entries) {
+            val reader = when (table) {
+                Table.CLIMATE -> optional(box, 1, "IACInterface", airEar)
+                Table.AVM -> optional(box, 2, "IAVMInterface", cameraEar)
+                else -> box
+            } ?: continue
+            readers[table] = reader
+            read(table, 0 until table.size, false)
+        }
         this.box = box
         Log.write("Radio", "The car service of the radio answers")
         look()
     }
 
+    /** An absent climate or camera service must not take the rest of the reader down. */
+    private fun optional(box: Remote, call: Int, name: String, ear: Ear): Remote? = try {
+        box.call(call) { readStrongBinder() }?.let {
+            val remote = Remote(it, "com.adayo.canproxy.binder.service.$name")
+            remote.call(1, { writeStrongBinder(ear) }) { }
+            remote
+        }
+    } catch (e: Exception) {
+        Log.write("Radio", "$name is unavailable", e)
+        null
+    }
+
     private fun part() {
         if (box != null) Log.write("Radio", "The car service of the radio is gone")
         box = null
+        readers.clear()
+        for (numbers in changed) numbers.clear()
+        own.removeCallbacks(close)
         wishes.clear()
         car.forget()
         tell()
@@ -100,8 +126,22 @@ class AdayoLink(private val context: Context, prefs: Prefs, private val hear: (M
         part()
     }
 
-    private fun ask(box: Remote, air: Remote, table: Table, number: Int): Float = (if (table == Table.CLIMATE) air else box).call(table.call, { writeInt(number) }) {
-        if (table == Table.HAS) readInt().toFloat() else readFloat()
+    private fun read(table: Table, numbers: Iterable<Int>, told: Boolean) {
+        val reader = readers[table] ?: return
+        try {
+            for (number in numbers) if (table.isRead(number)) {
+                val value = reader.call(table.call, { writeInt(number) }) {
+                    check(dataAvail() >= 4) { "Empty reply for $table $number" }
+                    if (table == Table.HAS) readInt().toFloat() else readFloat()
+                }
+                car.put(table, number, value, told)
+            }
+        } catch (e: Exception) {
+            if (table != Table.CLIMATE && table != Table.AVM) throw e
+            readers.remove(table)
+            car.forget(table)
+            Log.write("Radio", "$table is unavailable", e)
+        }
     }
 
     // ---- What the car tells
@@ -125,7 +165,7 @@ class AdayoLink(private val context: Context, prefs: Prefs, private val hear: (M
         tell(true)
     }
 
-    private fun speed(): Float? = box?.call(11) { readFloat() }
+    private fun speed(): Float? = box?.call(11) { if (dataAvail() >= 4) readFloat() else -1f }
 
     /** The battery belongs to another service. That one cannot be bound, but Android knows it by its name. */
     @SuppressLint("PrivateApi")
@@ -163,11 +203,9 @@ class AdayoLink(private val context: Context, prefs: Prefs, private val hear: (M
     }
 
     private fun read() {
-        val box = box
-        val air = air
         for (table in Table.entries) {
             val numbers = changed[table.ordinal]
-            if (box != null && air != null) for (number in numbers) car.put(table, number, ask(box, air, table, number), true)
+            if (numbers.isNotEmpty()) read(table, numbers, true)
             if (table == Table.CLIMATE && numbers.isNotEmpty() && car.opensWindow && window.state == AdayoWindow.State.CLOSED) {
                 closes = 25
                 own.removeCallbacks(close)
@@ -187,16 +225,19 @@ class AdayoLink(private val context: Context, prefs: Prefs, private val hear: (M
             if (code !in 1..tables.size) return super.onTransact(code, data, reply, flags)
             try {
                 data.enforceInterface(name)
+                check(data.dataAvail() >= 4) { "Empty service callback" }
                 val table = tables[code - 1]
                 if (table == null) {
                     val speed = data.readFloat()
                     own.post {
+                        if (box == null) return@post
                         car.speed = speed
                         soon()
                     }
                 } else {
                     val number = data.readInt()
-                    if (number in 0 until table.size && table.isRead(number)) own.post {
+                    if (table.isRead(number)) own.post {
+                        if (table !in readers) return@post
                         changed[table.ordinal] += number
                         soon()
                     }
@@ -211,46 +252,44 @@ class AdayoLink(private val context: Context, prefs: Prefs, private val hear: (M
 
     private val carEar = Ear("com.adayo.canproxy.binder.callback.ICarInfoCallbackInterface", Table.BODY, Table.COMFORT, Table.TYRES, Table.PARKING, null, Table.HAS)
     private val airEar = Ear("com.adayo.canproxy.binder.callback.IACCallbackInterface", Table.CLIMATE)
+    private val cameraEar = Ear("com.adayo.canproxy.binder.callback.IAVMCallbackInterface", Table.AVM)
 
     // ---- What the car is told
 
-    private val wishes = LinkedHashMap<Signal, Float>()
+    private val wishes = AdayoCommands(car) { signal ->
+        prefs.on("car.radio", false) && prefs.on("car.mayChange", false) && prefs.on("may.${signal.kind}", true)
+    }
 
     /** Passes a wish on to the car. False if there is nobody to hear it. */
-    fun change(signal: Signal, value: Float): Boolean {
-        if (box == null) return false
+    internal fun change(request: CarChange): Boolean {
+        val connection = box ?: return false
         own.post {
-            // While a finger is on its way, only the last place counts.
-            if (wishes.isEmpty()) own.post(::next)
-            wishes[signal] = value
+            if (box === connection && wishes.add(request)) own.post(::next)
         }
         return true
     }
 
     private fun next(): Unit = trying {
-        val (signal, value) = wishes.entries.first()
-        wishes.remove(signal)
-        for (order in car.orders(signal, value, SystemClock.elapsedRealtime())) {
-            // It may have begun to move since the finger was there.
-            car.speed = speed() ?: return@trying wishes.clear()
-            if (!car.stands) {
-                Log.write("Radio", "Not sent, the car moves: ${signal.key}")
-                return@trying wishes.clear()
-            }
+        if (box == null) return@trying
+        val more = wishes.next(SystemClock.elapsedRealtime(), {
+            car.speed = speed() ?: -1f
+            if (car.speed < 0) read(Table.BODY, listOf(1), false)
+        }) { order ->
             send(order)
             car.sent(order)
             // The way to the car is slow, and what comes too fast gets lost.
             Thread.sleep(120)
         }
-        if (wishes.isNotEmpty()) own.post(::next)
+        tell()
+        if (more) own.post(::next)
     }
 
     private fun send(order: Order) {
-        if (order.climate) for ((number, value) in order.settings) air?.call(3, {
+        if (order.climate) for ((number, value) in order.settings) readers.getValue(Table.CLIMATE).call(3, {
             writeInt(number)
             writeInt(value)
         }) { }
-        else box?.call(15, {
+        else checkNotNull(box).call(15, {
             // A map, as Android writes it: its size, then each key and value with its kind in front.
             writeInt(order.settings.size)
             for ((number, value) in order.settings) {
@@ -292,7 +331,7 @@ private class Remote(private val binder: IBinder, private val name: String) {
         try {
             question.writeInterfaceToken(name)
             question.say()
-            binder.transact(code, question, answer, 0)
+            check(binder.transact(code, question, answer, 0) && answer.dataAvail() >= 4) { "No reply from $name, call $code" }
             answer.readException()
             return answer.hear()
         } finally {

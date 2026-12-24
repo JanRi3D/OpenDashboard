@@ -33,6 +33,7 @@ class Sources(private val app: App, private val prefs: Prefs, private val live: 
     val adapterAnswers get() = adapter.answers
     /** The radio's own window for the climate, if it has one that can be switched off. */
     val climateWindow get() = radio.window
+    val canReader get() = radio.reader
 
     /** Whether a value comes from a source as long as the user has not said so: each from the first that knows it. */
     fun wanted(source: Source, signal: Signal): Boolean = when (source) {
@@ -136,16 +137,24 @@ class Sources(private val app: App, private val prefs: Prefs, private val live: 
     }
 
     /** Changes something in the car, if the user allows it. The first time, a page asks. */
-    fun change(home: HomeActivity, signal: Signal, value: Float, then: () -> Unit = {}) {
-        if (!signal.changes) return
-        val refused = if (!prefs.on("may.${signal.kind}", true)) R.string.switched_off_in_settings else if (!radio.listens) R.string.only_while_standing else 0
+    fun change(home: HomeActivity, signal: Signal, value: Float, checking: Boolean = false, then: () -> Unit = {}) {
+        if (!signal.changes || !value.isFinite() || !prefs.radioCar || signal !in live.car.said(Source.RADIO)) return live.changed()
+        val request = CarChange(signal, value, checking)
+        val refused = when {
+            !prefs.on("may.${signal.kind}", true) -> R.string.switched_off_in_settings
+            !radio.listens(request) -> R.string.only_while_standing
+            else -> 0
+        }
         if (refused != 0) {
             home.hint(refused)
             // What the finger has moved already goes back.
             return live.changed()
         }
-        if (!prefs.mayChange) return home.open(AllowPage(home, signal, value) { change(home, signal, value, then) })
-        radio.change(signal, value)
+        if (!prefs.mayChange) return home.open(AllowPage(home, signal, value) { change(home, signal, value, checking, then) })
+        if (!radio.change(request)) {
+            home.hint(R.string.no_answer_yet)
+            return live.changed()
+        }
         then()
     }
 
