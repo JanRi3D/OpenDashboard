@@ -95,7 +95,8 @@ class CarDataPage(home: HomeActivity) : SettingsPage(home, Section.CAR) {
         val car = live.car
         val out = ArrayList<Pair<String, String>>()
         fun add(signals: List<Signal>) {
-            for (signal in signals) car[signal]?.let { out += names.name(signal) to names.said(signal, it) }
+            // A window that takes orders but does not say where it stands tells nothing.
+            for (signal in signals) car[signal]?.takeIf { it >= 0 || signal.kind != Signal.Kind.WINDOWS }?.let { out += names.name(signal) to names.said(signal, it) }
         }
         fun all(name: Int, signals: List<Signal>, fine: Int) {
             if (!car.knowsAny(signals)) return
@@ -107,7 +108,7 @@ class CarDataPage(home: HomeActivity) : SettingsPage(home, Section.CAR) {
         add(THEN)
         all(R.string.tyres, Signal.TYRES, R.string.ok)
         all(R.string.warnings, Signal.WARNINGS, R.string.none)
-        add(Signal.entries - (FIRST + THEN + Signal.DOORS + Signal.TYRES + Signal.WARNINGS + Signal.SENSORS).toSet())
+        add(Signal.entries - (FIRST + THEN + Signal.DOORS + Signal.TYRES + Signal.WARNINGS + Signal.SENSORS + Signal.AHEAD + Signal.PARKING).toSet() - Signal.entries.filter { it.kind == Signal.Kind.CAMERAS }.toSet())
         return out
     }
 
@@ -151,7 +152,7 @@ abstract class SourcePage(home: HomeActivity, private val source: Source) : Sett
     protected val names = SignalWords(this)
 
     protected val signals: List<Signal>
-        get() = live.car.said(source).keys.filter { !it.changes && it !in Signal.SENSORS && it !in Signal.WARNINGS && it !in Signal.DOORS && it !in Signal.TYRES }.sorted()
+        get() = live.car.said(source).keys.filter { !it.changes && it !in Signal.SENSORS && it !in Signal.AHEAD && it != Signal.PARKING && it !in Signal.WARNINGS && it !in Signal.DOORS && it !in Signal.TYRES }.sorted()
 
     override fun shape(): Any? = signals
 
@@ -231,7 +232,8 @@ class ThisCarPage(home: HomeActivity) : SourcePage(home, Source.RADIO) {
     private companion object {
         val KINDS = listOf(
             Signal.Kind.CLIMATE to R.string.climate, Signal.Kind.SEATS to R.string.seats_and_wheel, Signal.Kind.LIGHT to R.string.light_in_the_cabin,
-            Signal.Kind.WINDOWS to R.string.windows_and_sunroof, Signal.Kind.MIRRORS to R.string.mirrors,
+            Signal.Kind.WINDOWS to R.string.windows_and_sunroof, Signal.Kind.MIRRORS to R.string.mirrors, Signal.Kind.LOCKS to R.string.locks,
+            Signal.Kind.CAMERAS to R.string.cameras,
         )
     }
 }
@@ -333,7 +335,7 @@ class CarCheckPage(home: HomeActivity) : SettingsPage(home, Section.CAR) {
         val now = at ?: return
         prefs.put("check.${now.signal.key}", if (works) "yes" else "no")
         val next = (tries.drop(tries.indexOf(now) + 1) + tries).find { prefs.checked(it.signal) == null }
-        begin(next, next != null && next.signal.kind != Signal.Kind.WINDOWS)
+        begin(next, next != null && next.signal.kind != Signal.Kind.WINDOWS && next.signal.kind != Signal.Kind.MIRRORS)
     }
 
     override fun Box.content() {
@@ -377,7 +379,7 @@ class CarCheckPage(home: HomeActivity) : SettingsPage(home, Section.CAR) {
             if (now != null && sent) text("", 24, Weight.REGULAR, kit.colors.muted, 32, Place(bottom = 16, w = FILL), lines = 2).live {
                 val answer = live.car.said(Source.RADIO)[now.signal]
                 text = s(R.string.was_sent, spoken(now.signal, said, true)) + " " +
-                    if (answer == null) s(R.string.car_does_not_answer) else s(R.string.car_answers, spoken(now.signal, answer, false))
+                    if (answer == null || answer < 0) s(R.string.car_does_not_answer) else s(R.string.car_answers, spoken(now.signal, answer, false))
             }
             val headline = if (done) s(R.string.that_was_everything) else if (now == null) s(R.string.try_together) else if (sent) s(now.question, words.degrees(now.value)) else s(now.name)
             text(headline, if (wide) 60 else 44, Weight.SEMI, line = if (wide) 70 else 52, spacing = -.01, place = size(w = FILL), lines = 2)
@@ -433,7 +435,10 @@ class CarCheckPage(home: HomeActivity) : SettingsPage(home, Section.CAR) {
             Try(Signal.REAR, R.string.rear_window_heating, 1f, R.string.ask_rear_window),
             Try(Signal.WINDOW_FL, R.string.drivers_window, 1f, R.string.ask_window),
             Try(Signal.ROOF, R.string.sunroof, 1f, R.string.ask_roof),
+            Try(Signal.SHADE, R.string.sunshade, 1f, R.string.ask_shade),
+            Try(Signal.MIRRORS, R.string.mirrors, 0f, R.string.ask_mirrors, 1f),
             Try(Signal.LIGHT_COLOR, R.string.light_in_the_cabin, BLUE.toFloat(), R.string.ask_light, WHITE.toFloat()),
+            Try(Signal.LIGHT_MUSIC, R.string.light_with_music, 1f, R.string.ask_music),
         )
 
         /** What this car offers, whether it was found to work or not. */

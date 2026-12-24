@@ -21,8 +21,8 @@ android {
         applicationId = "me.ri3d.dashboard"
         minSdk = 16
         targetSdk = 36
-        versionCode = 20100
-        versionName = "2.1.0"
+        versionCode = 20200
+        versionName = "2.2.0"
 
         // Shows the boards of the design one by one, see tools/boards.py.
         testInstrumentationRunner = "me.ri3d.dashboard.Boards"

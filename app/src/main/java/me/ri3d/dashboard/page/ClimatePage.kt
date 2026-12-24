@@ -124,7 +124,7 @@ class ClimatePage(home: HomeActivity) : Page(home) {
     }
 
     companion object {
-        val CONTROLS = Signal.entries.filter { it.kind == Signal.Kind.CLIMATE || it == Signal.HEAT_LEFT || it == Signal.HEAT_RIGHT }
+        val CONTROLS = Signal.entries.filter { it.kind == Signal.Kind.CLIMATE && it !in Signal.EXTRAS || it == Signal.HEAT_LEFT || it == Signal.HEAT_RIGHT }
     }
 }
 

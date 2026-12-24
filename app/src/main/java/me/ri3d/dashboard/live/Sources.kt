@@ -142,7 +142,7 @@ class Sources(private val app: App, private val prefs: Prefs, private val live: 
         val request = CarChange(signal, value, checking)
         val refused = when {
             !prefs.on("may.${signal.kind}", true) -> R.string.switched_off_in_settings
-            !radio.listens(request) -> R.string.only_while_standing
+            !radio.listens(request) -> if (signal == Signal.PLACE) R.string.only_in_park else R.string.only_while_standing
             else -> 0
         }
         if (refused != 0) {
@@ -157,6 +157,10 @@ class Sources(private val app: App, private val prefs: Prefs, private val live: 
         }
         then()
     }
+
+    /** Saves where the driver's seat and the mirrors stand. False if the car does not say. */
+    fun keepPlace(place: Int) = radio.keep(place)
+    fun placeKept(place: Int) = radio.kept(place)
 
     /** For a report: what the car says before anything is made of it. */
     fun carAsText() = radio.asText()

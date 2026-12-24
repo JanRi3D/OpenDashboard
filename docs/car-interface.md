@@ -35,7 +35,7 @@ For radios by ADAYO the translator is built in, see [ADAYO radios](adayo.md). Al
 | `fuel` | % |
 | `charge` | Traction battery charge in % |
 | `pm25` | PM2.5 level from 1 to 9, without a concentration unit |
-| `climate.power`, `climate.aqs`, `climate.rear.active` | 1 when the climate, air quality system or rear climate is on |
+| `climate.power` | 1 when the climate is on |
 | `climate.rear.temp` | Rear temperature setting in °C |
 | `range`, `total` | km |
 | `use` | Litres on 100 km |
@@ -45,16 +45,20 @@ For radios by ADAYO the translator is built in, see [ADAYO radios](adayo.md). Al
 | `door.fl`, `door.fr`, `door.rl`, `door.rr`, `door.boot`, `door.bonnet` | 1 open, 0 closed |
 | `tyre.fl`, `tyre.fr`, `tyre.rl`, `tyre.rr` | 1 pressure too low, 0 fine |
 | `rear.1` … `rear.4` | Parking sensors from left to right: 0 very close, 1 close, 2 some room, 3 and more free |
-| `warn.oil`, `warn.brakes`, `warn.coolant`, `warn.steering`, `warn.battery`, `warn.engine`, `warn.tyre` | 1 while the lamp is on. If several are, the first of this list is shown. |
+| `front.1` … `front.4` | The same in front of the car |
+| `parking` | 1 while the sensors in front shall be seen |
+| `warn.oil`, `warn.brakes`, `warn.coolant`, `warn.steering`, `warn.airbag`, `warn.abs`, `warn.stability`, `warn.gearbox`, `warn.parkingbrake`, `warn.battery`, `warn.engine`, `warn.tyre` | 1 while the lamp is on. If several are, the first of this list is shown. |
+| `warn.washer`, `warn.key` | Washer fluid or the battery of the key is low. Only the page Car names them. |
 
-`gear` 1 opens the page for reversing, as long as at least one `rear.…` is known.
+`gear` 1 opens the page for reversing, as long as at least one `rear.…` is known. In any other gear, `parking` 1 opens
+the one for the room in front, as long as at least one `front.…` is known.
 
 ## Can be changed
 
 The user allows this once, and can switch off each group in the settings. Nothing is sent while a page only shows values.
-When the dashboard detects movement, it only requests manual changes to the climate, seat heating and ventilation,
-and steering wheel heating. Setup tests and their resets require a stop. A translator must check each request against
-the current vehicle state and its own supported controls. The [built-in ADAYO connection](adayo.md#what-goes-to-the-car)
+**All of it can also be requested while the car moves**, except `seat.place`, which needs Park or an unknown gear at a
+standstill. Setup tests and their resets require a stop. A translator must therefore check each request against the current
+vehicle state and its own supported controls, and refuse what is not safe in its car. The [built-in ADAYO connection](adayo.md#what-goes-to-the-car)
 checks again at the service before sending each command.
 
 | Name | Value |
@@ -63,15 +67,21 @@ checks again at the service before sending each command.
 | `climate.fan` | 0 to 8 |
 | `climate.air` | 0 face, 1 face and feet, 2 feet, 3 feet and windscreen, 4 windscreen only. A reading of −1 means no active outlet. |
 | `climate.auto`, `climate.cool`, `climate.max`, `climate.loop`, `climate.front`, `climate.rear` | 0 or 1: automatic, cooling, full cooling, recirculate, windscreen, rear window |
+| `climate.rear.active`, `climate.aqs`, `climate.ions`, `climate.eco`, `climate.quickheat`, `climate.defog` | 0 or 1: rear climate, air quality control, ioniser, eco, quick heating, clearing the windows by itself |
 | `seat.left.heat`, `seat.left.cool`, `seat.left.massage`, `seat.left.programme`, the same with `right` | 0 to 3 |
 | `seat.rl.heat`, `seat.rl.cool`, `seat.rr.heat`, `seat.rr.cool` | Second row left and right, 0 off, 1 to 3 increasing intensity |
 | `wheel.heat`, `seat.warm.auto`, `seat.cool.auto`, `seat.entry` | 0 or 1 |
-| `window.fl`, `window.fr`, `window.rl`, `window.rr`, `window.roof` | 0 closed, 1 a little open, 2 open |
-| `window.shade` | 0 closed, 1 open |
+| `seat.place` | The saved position of the driver's seat and the mirrors, 1 to 3. 0 is none of them |
+| `window.fl`, `window.fr`, `window.rl`, `window.rr`, `window.roof` | 0 closed, 1 a little open, 2 open. A reading of −1 means that the car does not say where it stands |
+| `window.shade` | 0 closed, 1 open, the same with −1 |
+| `window.rain` | 0 or 1: close when it rains |
 | `mirrors` | 0 folded, 1 out |
+| `mirrors.fold`, `mirrors.tilt` | 0 or 1: fold when the car is locked, tilt down in reverse gear |
+| `lock.driving`, `lock.again`, `lock.sound` | 0 or 1: lock when the car drives off, lock again if no door was opened, a sound when locking |
 | `light.color` | Red, green and blue as one number, `0xRRGGBB` |
 | `light.level` | 0 to 100 |
 | `light.dashboard`, `light.doors`, `light.roof`, `light.music`, `light.welcome`, `light.outside` | 0 or 1 |
+| `camera.around`, `dashcam.photo`, `dashcam.clip` | 1 shows the surround view, takes a photo, keeps the clip. Answer with 0 when it is done |
 
 ## A translator in a few lines
 

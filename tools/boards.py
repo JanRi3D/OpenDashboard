@@ -21,7 +21,7 @@ STATES = """
     x-Main-drive-night x-Main-none x-Main-empty-car x-Large-drive x-Large-none x-Large-warn x-Round-none x-Round-park x-Round-warn x-Scale-none x-Scale-park
     x-Scale-warn x-Square-drive x-Square-warn x-Square-none x-Compact-drive x-Compact-warn x-Compact-none x-Apps-none x-Pick-none x-Places-go x-Places-sky
     x-Places-p4 x-Look-dawn-round x-Look-day-large x-Look-dusk-scale x-CarCheck-done x-Weather-none x-Profiles-1 x-Profiles-remove x-Themes-1 x-Themes-remove
-    x-Connect-1 x-Connect-2 x-Connect-3
+    x-Connect-1 x-Connect-2 x-Connect-3 x-Reverse-front
 """.split()
 
 

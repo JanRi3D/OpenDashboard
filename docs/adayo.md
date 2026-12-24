@@ -82,6 +82,22 @@ column is what the car must have been built with; the radio remembers that in th
 | `mirrors` | `COMFORT` 60 | 1 folded **?** | `HAS` 3 or 33 |
 | `light.color`, `light.level` | `COMFORT` 40, 72 | `0xRRGGBB` as the lamps want it, 0 to 100 | `HAS` 31 |
 | `light.outside` | `COMFORT` 63 | 2 on | `HAS` 43 |
+| `light.music` | `COMFORT` 75 | 2 on. Its name points to the lamps outside **?** | `HAS` 42 |
+| `light.welcome` | `COMFORT` 2 | 1 on | `HAS` 2 |
+| `light.dashboard`, `light.doors`, `light.roof` | nothing | The car never says. OpenDashboard remembers what it asked for; a new service begins with all on **?** | `HAS` 31, doors and roof also 40 |
+| `climate.ions` | `CLIMATE` 25 | **0** on, 1 off | `HAS` 27 |
+| `climate.eco`, `climate.quickheat`, `climate.defog` | `CLIMATE` 15, 35, 34 | 1 on. For the last one 2 is off and 0 says nothing **?** | |
+| `mirrors.fold` | `COMFORT` 121 | **1** on, 2 and 3 off | `HAS` 3 |
+| `mirrors.tilt` | `COMFORT` 113 | 2 on | `HAS` 23 |
+| `window.….`, `window.roof`, `window.shade` | see below | always −1, not known **?** | `HAS` 23, roof and shade 18 |
+| `window.rain` | `COMFORT` 70 | 2 on | `HAS` 38 |
+| `lock.again`, `lock.driving`, `lock.sound` | `COMFORT` 0, 1, 5 | 1 on | |
+| `seat.place` | `COMFORT` 86, 87, 84, 85, 88, 89, 90 | Compared with the saved positions, two steps more or less | `HAS` 45 |
+| `front.1` … `front.4`, `parking` | `PARKING` 12, 14, 15, 13 and 8 | Outer sensors 1 to 3, inner ones 1 to 5, 0 nothing in sight. Only while 9 is 1 | `PARKING` 11 is not 1 |
+| `tyre.…` | `TYRES` 0, 1, 3, 2 | Not 0 is the one that is low **?** Only together with the lamp, and if not all four say so | |
+| `rpm`, `total` | `BODY` 11, 10 | Taken as they come, as turns a minute and km **?** Compare them with the instruments once | |
+| `warn.airbag`, `.abs`, `.stability`, `.gearbox`, `.parkingbrake`, `.washer`, `.key` | `BODY` 65, 61, 62, 67, 63, 32, 76 | 1 off, 2 on, 0 does not say | |
+| `camera.around` | `AVM` 0 | 1 while it is on the screen | `HAS` 46, the dashcam 25 |
 
 `HAS` 0 is the kind of car: 67 M4, 68 M4EV, 70 M4HEV, 63 SX5GHEV, 64 SX5GPHEV, 66 SX5GEV, 1 SX3, 2 SX6H, 27 SX5K, 28 SX7B.
 
@@ -94,20 +110,22 @@ when the car moves; those for oil and battery only while the engine runs.
 ## What stays off the dashboard
 
 - **At all:** the temperatures of coolant and oil, the consumption, the number of stored faults.
-- Revs (`BODY` 11) and the total distance (`BODY` 10) are available in the reader. Their units are open **?**
-- **Not yet:** the four windows (`COMFORT` 8 to 15), sunroof (16) and shade (18), each tyre for itself (`TYRES` 0 to 3), the
-  parts of the light in the cabin (77 to 79), light with the music (75) and the welcome light, because it is open what the
-  answers mean **?** Something that moves is only offered once it can be seen where it stands.
+- **Where the windows stand:** the four windows (`COMFORT` 8 to 15), sunroof (16) and shade (18) can be moved, but it is open
+  what their answers mean **?** So no position is marked as the present one.
+- **Side sensors** (`PARKING` 26 to 33): the maker's two names for them contradict each other about left and right, and its own
+  picture leaves them out.
+- **The picture of the dashcam:** the maker's apps only use it to take a photo and to keep a clip.
 
-A recording from the car answers the last two, see below. An OBD adapter can add the temperatures, consumption, faults, revs
-and total distance, as far as the car tells it. Both can be connected at the same time.
+A recording from the car answers the first, see below. An OBD adapter can add the temperatures, consumption and faults, as far
+as the car tells it. Both can be connected at the same time.
 
 ## What goes to the car
 
-The user must first allow changes and enable the relevant group. While moving, manual controls are available for
-seat heating and ventilation in both rows, steering wheel heating and the climate controls listed below. The car
-must report the corresponding capability and reading. Other controls, including seat entry, massage, automatic
-seat settings, mirrors, lighting and all setup tests and resets, require a stop.
+The user must first allow changes and enable the relevant group, and the car must report the corresponding
+capability. Everything can then be used on the move, as in the maker's own apps, with two exceptions:
+
+- **Saved positions of the seat and the mirrors** need Park. The maker's launcher asks for the same.
+- **Setup tests** and their resets need a stop.
 
 The app checks the request at the tap and reads the service speed again before each command. A speed below
 1 km/h counts as stopped. With an unknown speed, a stop requires an explicit Park reading. A blocked request
@@ -115,15 +133,16 @@ leaves other requests in the queue. Commands are spaced by 120 ms and repeated t
 Disconnecting clears the queue. No commands control braking, steering, driving modes or driver assistance.
 
 For an Android emulator check, install the debug APK and its Android test APK. The test substitutes local Binder
-objects for CanService. It simulates 72 km/h, checks the service reads, callbacks and command bytes, and then
-reconnects without camera support. A successful run prints `can=passed`.
+objects for CanService. It simulates 72 km/h, checks the service reads, callbacks and command bytes, that the seat stays
+where it is, and then reconnects without camera support. A successful run prints `can=passed`.
 
 ```sh
 adb -s "$EMULATOR_SERIAL" shell am instrument -w -e check can me.ri3d.dashboard.test/me.ri3d.dashboard.Boards
 ```
 
-The climate has settings of its own (service `IACInterface`, call 3), the rest shares another list (`ICanboxInterface`,
-call 15):
+The climate and the cameras have settings of their own (services `IACInterface` and `IAVMInterface`, call 3 each), the rest
+shares another list (`ICanboxInterface`, call 15). The numbers come from the maker's apps for the settings, the climate, the
+cameras and voice control. Where none of them sends a setting, there is a **?**:
 
 | In OpenDashboard | Setting |
 | --- | --- |
@@ -138,6 +157,19 @@ call 15):
 | `seat.entry`, `wheel.heat`, `mirrors`, `light.outside` | 109, 120, 31, 57 = 2 or 1 |
 | `light.color` | 92, with 40 = 1 and the brightness |
 | `light.level` | 68 |
+| `light.music` | 69 = 2 or 1. The maker's apps never send it; the other three lamps of this group work like that **?** |
+| `light.welcome`, `lock.again`, `lock.driving`, `lock.sound` | 2, 0, 1, 5 = 1 or **0**. Here 2 means "leave it as it is". Only the last one is sent by the maker's apps **?** |
+| `light.dashboard`, `light.doors`, `light.roof` | 71, 72, 73 = 1 or 0 **?** |
+| `climate.aqs` | climate 16 = 2 for on. For off, fresh air: climate 3 = 0 |
+| `climate.rear.active`, `climate.ions`, `climate.quickheat` | climate 9, 17, 23 = 2 or 1 |
+| `climate.eco`, `climate.defog` | climate 15, 22 = 2 or 1, like the others. The maker's apps never send them **?** |
+| `window.fl`, `.fr`, `.rl`, `.rr` | 44 to 47 = 2 open, 1 closed; 48 to 51 = 1 a little |
+| `window.roof` | 10 = 1 open, 2 closed. To open it all the way, once more after five seconds |
+| `window.shade` | 11 = 1 open, 2 closed |
+| `window.rain`, `mirrors.fold`, `mirrors.tilt` | 63, 7, 112 = 2 or 1 |
+| `seat.place` | 74 to 80 together: left mirror, right mirror, seat forward, height, backrest |
+| `camera.around` | camera 3 = 1. Its own button on the picture closes it |
+| `dashcam.photo`, `dashcam.clip` | camera 13 = 6, 3 |
 
 If the climate is off, it is switched on first (climate 0 = 1), except for the windscreen, the rear window, recirculation
 and full cooling.

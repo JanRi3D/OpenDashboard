@@ -30,12 +30,12 @@ import me.ri3d.dashboard.look.size
 import me.ri3d.dashboard.look.tap
 import me.ri3d.dashboard.look.text
 
-/** Opens by itself in reverse gear and shows the room behind the car. */
-class ReversePage(home: HomeActivity) : Page(home) {
+/** Opens by itself in reverse gear and shows the room behind the car, or the one in [front] when the car asks for it. */
+class ReversePage(home: HomeActivity, private val front: Boolean = false) : Page(home) {
     override val bar = true
 
     /** The room at each sensor: 0 very close, 1 close, 2 some room, more is free. */
-    private val room get() = Signal.SENSORS.map { live.car.int(it, 4) }
+    private val room get() = (if (front) Signal.AHEAD else Signal.SENSORS).map { live.car.int(it, 4) }
 
     override fun Box.build() {
         setBackgroundColor(kit.colors.sky)
@@ -43,7 +43,7 @@ class ReversePage(home: HomeActivity) : Page(home) {
         val edge = if (wide) 56f else 40f
         val half = kit.screen.moreH / 2
         val down = kit.screen.moreH
-        head(this, s(R.string.reversing), at(edge, 24, h = 72))
+        head(this, s(if (front) R.string.parking else R.string.reversing), at(edge, 24, h = 72))
         // The drawing is as large as the room beside the words allows.
         val size = if (kit.screen.form == Form.COMPACT) .75f else 1f
         val middle = if (wide) 1236 + kit.screen.moreW / 2 else kit.screen.w - 436 * size
@@ -58,8 +58,8 @@ class ReversePage(home: HomeActivity) : Page(home) {
                 else -> R.string.free_behind
             },
         )
-        put(Rear(kit, size), at(middle - 460 * size, 60 + half, 920 * size, 420 * size)).live { room = this@ReversePage.room }
-        text(s(R.string.your_car), 26, Weight.MEDIUM, line = 32, place = at(middle - 120, 60 + half + 74 * size, 240), side = Label.Side.CENTER)
+        put(Rear(kit, size, front), at(middle - 460 * size, 60 + half, 920 * size, 420 * size)).live { room = this@ReversePage.room }
+        text(s(R.string.your_car), 26, Weight.MEDIUM, line = 32, place = at(middle - 120, 60 + half + if (front) 420 * size - 74 * size - 32 else 74 * size, 240), side = Label.Side.CENTER)
 
         val large = if (wide) 124 else if (size < 1) 64 else 84
         text("", large, Weight.SEMI, line = large, spacing = -.02, place = at(edge - 6, 138 + half)).live {
@@ -72,14 +72,14 @@ class ReversePage(home: HomeActivity) : Page(home) {
             val least = room.min()
             text = if (least > 2) "" else s(
                 when (room.indexOf(least)) {
-                    0 -> R.string.behind_left
-                    3 -> R.string.behind_right
-                    else -> R.string.behind_middle
+                    0 -> if (front) R.string.ahead_left else R.string.behind_left
+                    3 -> if (front) R.string.ahead_right else R.string.behind_right
+                    else -> if (front) R.string.ahead_middle else R.string.behind_middle
                 },
             )
         }
         if (wide) for (left in listOf(true, false)) {
-            text("", 34, Weight.SEMI, line = 42, place = at(if (left) middle - 690 else middle + 450, 276 + half, 240), side = if (left) Label.Side.END else Label.Side.START).live {
+            text("", 34, Weight.SEMI, line = 42, place = at(if (left) middle - 690 else middle + 450, (if (front) 222 else 276) + half, 240), side = if (left) Label.Side.END else Label.Side.START).live {
                 val value = room[if (left) 0 else 3]
                 text = if (value > 2) "" else word(value)
                 color = color(value)
@@ -102,8 +102,8 @@ class ReversePage(home: HomeActivity) : Page(home) {
         }
     }
 
-    /** The car from above, with the room behind it in three steps and four directions. */
-    private class Rear(private val kit: Kit, private val size: Float) : View(kit.context) {
+    /** The car from above, with the room behind it in three steps and four directions. The room in front is its reflection. */
+    private class Rear(private val kit: Kit, private val size: Float, private val front: Boolean) : View(kit.context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeCap = Paint.Cap.ROUND
@@ -119,6 +119,7 @@ class ReversePage(home: HomeActivity) : Page(home) {
             }
 
         override fun onDraw(canvas: Canvas) {
+            if (front) canvas.scale(1f, -1f, 0f, height / 2f)
             // The middle of all circles lies above the drawing, 96 over the edge of the page.
             val x = width / 2f
             val y = -kit.of(156 * size)

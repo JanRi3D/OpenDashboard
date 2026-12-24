@@ -34,6 +34,22 @@ class SignalWords(private val page: Page) {
         Signal.WINDOW_FL, Signal.WINDOW_FR, Signal.WINDOW_RL, Signal.WINDOW_RR -> s(R.string.window_of, s(Facts.name(signal)))
         Signal.BOOT, Signal.BONNET -> s(Facts.name(signal))
         Signal.REAR_1, Signal.REAR_2, Signal.REAR_3, Signal.REAR_4 -> s(R.string.room_behind)
+        Signal.FRONT_1, Signal.FRONT_2, Signal.FRONT_3, Signal.FRONT_4 -> s(R.string.room_in_front)
+        Signal.PARKING -> s(R.string.can_parking)
+        Signal.IONS -> s(R.string.ioniser)
+        Signal.ECO -> s(R.string.eco_climate)
+        Signal.QUICK_HEAT -> s(R.string.quick_heat)
+        Signal.DEFOG -> s(R.string.defog_by_itself)
+        Signal.PLACE -> s(R.string.seat_and_mirrors)
+        Signal.RAIN -> s(R.string.close_windows_by_themselves)
+        Signal.MIRRORS_FOLD -> s(R.string.fold_the_mirrors)
+        Signal.MIRRORS_TILT -> s(R.string.tilt_the_mirrors)
+        Signal.LOCK_AGAIN -> s(R.string.lock_again)
+        Signal.LOCK_DRIVING -> s(R.string.lock_while_driving)
+        Signal.LOCK_SOUND -> s(R.string.lock_sound)
+        Signal.CAMERA_AROUND -> s(R.string.surround_view)
+        Signal.DASHCAM_PHOTO -> s(R.string.dashcam_photo)
+        Signal.DASHCAM_CLIP -> s(R.string.dashcam_clip)
         Signal.TEMP_LEFT -> s(R.string.temperature_driver)
         Signal.TEMP_RIGHT -> s(R.string.temperature_passenger)
         Signal.FAN -> s(R.string.fan)
@@ -103,11 +119,13 @@ class SignalWords(private val page: Page) {
         Signal.MIRRORS -> s(if (value > 0) R.string.out else R.string.folded) to ""
         Signal.LIGHT_COLOR -> "#%06X".format(value.toInt() and 0xFFFFFF) to ""
         Signal.LIGHT_LEVEL -> value.toInt().toString() to "%"
-        Signal.REAR_1, Signal.REAR_2, Signal.REAR_3, Signal.REAR_4 ->
+        Signal.PLACE -> (if (value < 1) "–" else value.toInt().toString()) to ""
+        in Signal.SENSORS, in Signal.AHEAD ->
             s(listOf(R.string.very_close, R.string.close_by, R.string.some_room, R.string.free_behind)[value.toInt().coerceIn(0, 3)]) to ""
         else -> when {
             signal in Signal.TYRES -> s(if (value > 0) R.string.too_low else R.string.ok) to ""
-            signal in Signal.DOORS || signal.kind == Signal.Kind.WINDOWS ->
+            signal.kind == Signal.Kind.WINDOWS && value < 0 -> "–" to ""
+            signal in Signal.DOORS || signal.kind == Signal.Kind.WINDOWS && signal != Signal.RAIN ->
                 s(if (value <= 0) R.string.closed else if (value < 2 && signal in Signal.WINDOWS + Signal.ROOF) R.string.a_little else R.string.open_state) to ""
             else -> s(if (value > 0) R.string.on else R.string.off) to ""
         }

@@ -27,8 +27,6 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
     /** Air quality level, 1 to 9, without a concentration unit. */
     PM25("pm25", Kind.READ),
     CLIMATE_POWER("climate.power", Kind.READ),
-    AQS("climate.aqs", Kind.READ),
-    REAR_CLIMATE("climate.rear.active", Kind.READ),
     TEMP_REAR("climate.rear.temp", Kind.READ),
 
     /** 1 is open. */
@@ -51,13 +49,28 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
     REAR_3("rear.3", Kind.READ),
     REAR_4("rear.4", Kind.READ),
 
+    /** The same in front of the car, from left to right as the driver sees it. */
+    FRONT_1("front.1", Kind.READ),
+    FRONT_2("front.2", Kind.READ),
+    FRONT_3("front.3", Kind.READ),
+    FRONT_4("front.4", Kind.READ),
+    /** 1 while the car wants its parking sensors to be seen, in any gear. */
+    PARKING("parking", Kind.READ),
+
     WARN_OIL("warn.oil", Kind.WARN),
     WARN_BRAKES("warn.brakes", Kind.WARN),
     WARN_COOLANT("warn.coolant", Kind.WARN),
     WARN_STEERING("warn.steering", Kind.WARN),
+    WARN_AIRBAG("warn.airbag", Kind.WARN),
+    WARN_ABS("warn.abs", Kind.WARN),
+    WARN_STABILITY("warn.stability", Kind.WARN),
+    WARN_GEARBOX("warn.gearbox", Kind.WARN),
+    WARN_PARKING_BRAKE("warn.parkingbrake", Kind.WARN),
     WARN_BATTERY("warn.battery", Kind.WARN),
     WARN_ENGINE("warn.engine", Kind.WARN),
     WARN_TYRE("warn.tyre", Kind.WARN),
+    WARN_WASHER("warn.washer", Kind.WARN),
+    WARN_KEY("warn.key", Kind.WARN),
 
     TEMP_LEFT("climate.left", Kind.CLIMATE),
     TEMP_RIGHT("climate.right", Kind.CLIMATE),
@@ -71,6 +84,12 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
     LOOP("climate.loop", Kind.CLIMATE),
     FRONT("climate.front", Kind.CLIMATE),
     REAR("climate.rear", Kind.CLIMATE),
+    AQS("climate.aqs", Kind.CLIMATE),
+    REAR_CLIMATE("climate.rear.active", Kind.CLIMATE),
+    IONS("climate.ions", Kind.CLIMATE),
+    ECO("climate.eco", Kind.CLIMATE),
+    QUICK_HEAT("climate.quickheat", Kind.CLIMATE),
+    DEFOG("climate.defog", Kind.CLIMATE),
 
     /** 0 to 3 each. */
     HEAT_LEFT("seat.left.heat", Kind.SEATS),
@@ -90,8 +109,10 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
     WARM_ITSELF("seat.warm.auto", Kind.SEATS),
     COOL_ITSELF("seat.cool.auto", Kind.SEATS),
     ENTRY("seat.entry", Kind.SEATS),
+    /** The saved position of the driver's seat and the mirrors, 1 to 3. 0 is none of them. */
+    PLACE("seat.place", Kind.SEATS),
 
-    /** 0 closed, 1 a little open, 2 open. */
+    /** 0 closed, 1 a little open, 2 open. Below 0 the car takes orders, but does not say where it stands. */
     WINDOW_FL("window.fl", Kind.WINDOWS),
     WINDOW_FR("window.fr", Kind.WINDOWS),
     WINDOW_RL("window.rl", Kind.WINDOWS),
@@ -99,8 +120,19 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
     ROOF("window.roof", Kind.WINDOWS),
     /** 0 closed, 1 open. */
     SHADE("window.shade", Kind.WINDOWS),
+    /** Closes by itself when it rains. */
+    RAIN("window.rain", Kind.WINDOWS),
     /** 0 folded, 1 out. */
     MIRRORS("mirrors", Kind.MIRRORS),
+    /** They fold when the car is locked. */
+    MIRRORS_FOLD("mirrors.fold", Kind.MIRRORS),
+    /** They look down in reverse gear. */
+    MIRRORS_TILT("mirrors.tilt", Kind.MIRRORS),
+
+    /** Locks again when nobody has opened a door. */
+    LOCK_AGAIN("lock.again", Kind.LOCKS),
+    LOCK_DRIVING("lock.driving", Kind.LOCKS),
+    LOCK_SOUND("lock.sound", Kind.LOCKS),
 
     /** RGB as one number. */
     LIGHT_COLOR("light.color", Kind.LIGHT),
@@ -111,9 +143,14 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
     LIGHT_ROOF("light.roof", Kind.LIGHT),
     LIGHT_MUSIC("light.music", Kind.LIGHT),
     LIGHT_WELCOME("light.welcome", Kind.LIGHT),
-    LIGHT_OUTSIDE("light.outside", Kind.LIGHT);
+    LIGHT_OUTSIDE("light.outside", Kind.LIGHT),
 
-    enum class Kind { READ, WARN, CLIMATE, SEATS, WINDOWS, MIRRORS, LIGHT }
+    /** Three that only do something: 1 asks for it, and nothing stays on. */
+    CAMERA_AROUND("camera.around", Kind.CAMERAS),
+    DASHCAM_PHOTO("dashcam.photo", Kind.CAMERAS),
+    DASHCAM_CLIP("dashcam.clip", Kind.CAMERAS);
+
+    enum class Kind { READ, WARN, CLIMATE, SEATS, WINDOWS, MIRRORS, LOCKS, LIGHT, CAMERAS }
 
     /** Whether it can be changed, not only read. */
     val changes get() = kind != Kind.READ && kind != Kind.WARN
@@ -123,7 +160,12 @@ enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
         val TYRES = listOf(TYRE_FL, TYRE_FR, TYRE_RL, TYRE_RR)
         val WINDOWS = listOf(WINDOW_FL, WINDOW_FR, WINDOW_RL, WINDOW_RR)
         val SENSORS = listOf(REAR_1, REAR_2, REAR_3, REAR_4)
+        val AHEAD = listOf(FRONT_1, FRONT_2, FRONT_3, FRONT_4)
         val WARNINGS = entries.filter { it.kind == Kind.WARN }
+        /** Nothing that has to take over the home screen. The page Car names them. */
+        val MINOR = listOf(WARN_WASHER, WARN_KEY)
+        /** What the climate can do besides its own page. */
+        val EXTRAS = listOf(REAR_CLIMATE, AQS, IONS, ECO, QUICK_HEAT, DEFOG)
         private val byKey = entries.associateBy { it.key }
 
         operator fun get(key: String): Signal? = byKey[key]
@@ -192,7 +234,7 @@ class Car(val allowed: (Source, Signal) -> Boolean = { _, _ -> true }, private v
 
     val reverses: Boolean get() = int(Signal.GEAR) == 1
 
-    val warning: Signal? get() = Signal.WARNINGS.firstOrNull { on(it) }
+    val warning: Signal? get() = Signal.WARNINGS.firstOrNull { it !in Signal.MINOR && on(it) }
 
     private fun order(): List<Source> =
         if (first() == Source.OBD) listOf(Source.OBD, Source.RADIO, Source.POSITION)

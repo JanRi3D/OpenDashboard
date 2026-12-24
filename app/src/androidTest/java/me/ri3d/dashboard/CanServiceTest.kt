@@ -56,6 +56,7 @@ internal class CanServiceTest {
     private val avm = service("IAVMInterface") { code, data ->
         when (code) {
             1 -> cameraEar = checkNotNull(data.readStrongBinder())
+            3 -> writes.add(mapOf(1000 + data.readInt() to data.readInt()))
             4 -> {
                 val index = data.readInt()
                 reads += 2 to index
@@ -78,12 +79,13 @@ internal class CanServiceTest {
                     6 -> writeFloat(if (index == 1) 4f else 0f)
                     7 -> writeFloat(when (index) {
                         60, 98 -> 1f
+                        in 84..90 -> index.toFloat()
                         94 -> seat
                         else -> 0f
                     })
                     10 -> writeInt(when (index) {
                         0 -> 67
-                        5, 9, 33 -> 1
+                        5, 9, 18, 23, 25, 33, 45 -> 1
                         else -> 0
                     })
                     else -> writeFloat(0f)
@@ -138,7 +140,7 @@ internal class CanServiceTest {
             prefs.radioCar = true
             prefs.mayChange = true
             prefs.turn("may.SEATS", true)
-            prefs.turn("may.CLIMATE", true)
+            for (kind in listOf("CLIMATE", "MIRRORS", "WINDOWS", "CAMERAS")) prefs.turn("may.$kind", true)
             link.start()
             connection.onServiceConnected(name, box)
         }
@@ -157,14 +159,34 @@ internal class CanServiceTest {
             prefs.turn("may.SEATS", true)
         }
         runner.runOnMainSync {
+            check(sources.keepPlace(2) && sources.placeKept(2) && !sources.placeKept(1))
+        }
+        await("the saved position") { car.int(Signal.PLACE) == 2 }
+        runner.runOnMainSync {
+            // At 72 km/h in D the driver's seat stays where it is. Everything else goes through.
+            sources.change(home, Signal.PLACE, 2f) { error("The seat moved while driving") }
             sources.change(home, Signal.MIRRORS, 1f)
+            sources.change(home, Signal.WINDOW_FR, 1f)
+            sources.change(home, Signal.DASHCAM_PHOTO, 1f)
             sources.change(home, Signal.FAN, 1f, checking = true)
             sources.change(home, Signal.HEAT_LEFT, 3f)
             sources.change(home, Signal.FAN, 5f)
         }
+        check(writes.poll(3, TimeUnit.SECONDS) == mapOf(31 to 2))
+        check(writes.poll(3, TimeUnit.SECONDS) == mapOf(49 to 1))
+        check(writes.poll(3, TimeUnit.SECONDS) == mapOf(1013 to 6))
         check(writes.poll(3, TimeUnit.SECONDS) == mapOf(93 to 4, 97 to 1))
         check(writes.poll(3, TimeUnit.SECONDS) == mapOf(12 to 5))
         check(writes.poll(350, TimeUnit.MILLISECONDS) == null)
+        // The roof is asked twice to open all the way, but not once somebody closes it in between.
+        runner.runOnMainSync { sources.change(home, Signal.ROOF, 2f) }
+        check(writes.poll(3, TimeUnit.SECONDS) == mapOf(10 to 1))
+        check(writes.poll(7, TimeUnit.SECONDS) == mapOf(10 to 1))
+        runner.runOnMainSync { sources.change(home, Signal.ROOF, 2f) }
+        check(writes.poll(3, TimeUnit.SECONDS) == mapOf(10 to 1))
+        runner.runOnMainSync { sources.change(home, Signal.ROOF, 0f) }
+        check(writes.poll(3, TimeUnit.SECONDS) == mapOf(10 to 2))
+        check(writes.poll(6, TimeUnit.SECONDS) == null)
         var exclusive = false
         runner.runOnMainSync {
             sources.change(home, Signal.VENT_LEFT, 2f)

@@ -141,12 +141,20 @@
     <string name="warn_battery">Battery not charging</string>
     <string name="warn_engine">Engine</string>
     <string name="warn_tyre">Tyre pressure</string>
+    <string name="warn_airbag">Airbag</string>
+    <string name="warn_abs">ABS</string>
+    <string name="warn_stability">Stability control</string>
+    <string name="warn_gearbox">Gearbox</string>
+    <string name="warn_parking_brake">Parking brake</string>
+    <string name="warn_washer">Washer fluid is low</string>
+    <string name="warn_key">Key battery is low</string>
     <string name="advice_oil">Stop safely, engine off</string>
     <string name="advice_brakes">Stop safely, brake gently</string>
     <string name="advice_coolant">Stop safely, let it cool</string>
     <string name="advice_steering">Stop safely, steer with force</string>
     <string name="advice_battery">Drive to a garage soon</string>
     <string name="advice_tyre">Check it at the next stop</string>
+    <string name="advice_grip">Keep more distance, brake early</string>
     <string name="advice_engine">Have it checked soon</string>
 
     <!-- Music -->
@@ -210,6 +218,7 @@
     <string name="nothing_opens_this">Nothing on this device can open this.</string>
     <string name="no_android_auto">There is no app for Android Auto on this device.</string>
     <string name="only_while_standing">Only while the car stands.</string>
+    <string name="only_in_park">Only in Park.</string>
 
     <!-- Climate -->
     <string name="close_climate">Close the climate</string>
@@ -247,13 +256,14 @@
     <string name="switch_the_fan_off">Switch the fan off</string>
     <string name="set_name_to">%1$s: %2$s</string>
     <string name="from_theme_to_car">From %s, to the car</string>
-    <string name="if_you_allow_it">If you allow it, %s can change climate, seats, light, windows and mirrors without asking again.</string>
+    <string name="if_you_allow_it">If you allow it, %s can change climate, seats, light, windows, mirrors, locks and cameras without asking again.</string>
     <string name="do_not_send">Don’t send</string>
     <string name="allow_and_send">Allow and send</string>
     <string name="switched_off_in_settings">Switched off in the settings, under “Car data”.</string>
 
     <!-- Reversing -->
     <string name="reversing">Reversing</string>
+    <string name="parking">Parking</string>
     <string name="your_car">Your car</string>
     <string name="very_close">Very close</string>
     <string name="close_by">Close</string>
@@ -262,9 +272,13 @@
     <string name="behind_left">behind you, on the left</string>
     <string name="behind_middle">behind you, in the middle</string>
     <string name="behind_right">behind you, on the right</string>
+    <string name="ahead_left">in front of you, on the left</string>
+    <string name="ahead_middle">in front of you, in the middle</string>
+    <string name="ahead_right">in front of you, on the right</string>
     <string name="hide_this">Hide this</string>
     <string name="cameras">Cameras</string>
     <string name="room_behind">Room behind the car</string>
+    <string name="room_in_front">Room in front of the car</string>
 
     <!-- The car -->
     <string name="status">Status</string>
@@ -341,6 +355,37 @@
     <string name="welcome_light">Welcome</string>
     <string name="when_you_unlock">When you unlock the car</string>
     <string name="light_strip_outside">Light strip outside</string>
+    <string name="locks">Locks</string>
+    <string name="locks_and_mirrors">Locks and mirrors</string>
+    <string name="lock_while_driving">Lock the doors</string>
+    <string name="as_soon_as_you_drive">As soon as you drive</string>
+    <string name="lock_again">Lock again by itself</string>
+    <string name="if_no_door_was_opened">If no door was opened</string>
+    <string name="lock_sound">Sound when locking</string>
+    <string name="close_windows_by_themselves">Close the windows</string>
+    <string name="if_it_begins_to_rain">If it begins to rain</string>
+    <string name="fold_the_mirrors">Fold the mirrors</string>
+    <string name="when_you_lock">When you lock the car</string>
+    <string name="tilt_the_mirrors">Tilt the mirrors down</string>
+    <string name="in_reverse_gear">In reverse gear</string>
+    <string name="ioniser">Ioniser</string>
+    <string name="eco_climate">Eco</string>
+    <string name="saves_energy">Saves energy</string>
+    <string name="quick_heat">Heat up quickly</string>
+    <string name="defog_by_itself">Clear the windows by itself</string>
+    <string name="keeps_bad_air_out">Keeps bad air out</string>
+    <string name="seat_and_mirrors">Seat and mirrors</string>
+    <string name="position_n">Position %d</string>
+    <string name="go_there">Go there</string>
+    <string name="save">Save</string>
+    <string name="replace">Replace</string>
+    <string name="position_saved">Position saved.</string>
+    <string name="replace_position">Replace position %d?</string>
+    <string name="replace_position_about">The old one is gone then.</string>
+    <string name="seat_moves_in_park">Moves the driver’s seat and the mirrors. Only in Park.</string>
+    <string name="surround_view">Surround view</string>
+    <string name="dashcam_photo">Take a photo</string>
+    <string name="dashcam_clip">Keep this clip</string>
 
     <!-- Settings: sections -->
     <string name="general">General</string>
@@ -438,7 +483,7 @@
     <string name="can_unchanged">No values have changed since you opened this group.</string>
     <string name="can_live">Live · Raw service values</string>
     <string name="can_speed">Speed reported by the service</string>
-    <string name="can_driving">While moving, you can adjust the climate, seat heating and ventilation, and steering wheel heating. Other controls and tests require a stop.</string>
+    <string name="can_driving">All of this also works while you drive. Only saved seat positions need Park, and tests need a stop.</string>
     <string name="through_the_radio">Through the radio, no adapter needed</string>
     <string name="through_the_radio_short">Through the radio</string>
     <string name="obd_adapter">OBD adapter</string>
@@ -502,6 +547,10 @@
     <string name="ask_rear_window">Is the lamp in its button on?</string>
     <string name="ask_window">Did the window open a little?</string>
     <string name="ask_roof">Did the roof open a little?</string>
+    <string name="ask_shade">Did the sunshade open?</string>
+    <string name="ask_mirrors">Did the mirrors fold in?</string>
+    <string name="light_with_music">Light with the music</string>
+    <string name="ask_music">Do the lights move with the music?</string>
     <string name="ask_light">Is the light blue?</string>
     <string name="only_while_standing_ignition">Only while the car stands, with the ignition on. What does not work here is not offered anywhere.</string>
     <string name="yes_it_works">Yes, it works</string>

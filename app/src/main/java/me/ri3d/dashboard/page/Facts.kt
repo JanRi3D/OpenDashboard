@@ -162,6 +162,13 @@ class Facts(private val page: Page, private val roomy: Boolean = false) {
             Signal.WARN_BATTERY -> R.string.warn_battery
             Signal.WARN_ENGINE -> R.string.warn_engine
             Signal.WARN_TYRE -> R.string.warn_tyre
+            Signal.WARN_AIRBAG -> R.string.warn_airbag
+            Signal.WARN_ABS -> R.string.warn_abs
+            Signal.WARN_STABILITY -> R.string.warn_stability
+            Signal.WARN_GEARBOX -> R.string.warn_gearbox
+            Signal.WARN_PARKING_BRAKE -> R.string.warn_parking_brake
+            Signal.WARN_WASHER -> R.string.warn_washer
+            Signal.WARN_KEY -> R.string.warn_key
             else -> R.string.unknown
         }
 
@@ -173,6 +180,8 @@ class Facts(private val page: Page, private val roomy: Boolean = false) {
             Signal.WARN_STEERING -> R.string.advice_steering
             Signal.WARN_BATTERY -> R.string.advice_battery
             Signal.WARN_TYRE -> R.string.advice_tyre
+            Signal.WARN_ABS, Signal.WARN_STABILITY -> R.string.advice_grip
+            Signal.WARN_GEARBOX -> R.string.advice_battery
             else -> R.string.advice_engine
         }
     }

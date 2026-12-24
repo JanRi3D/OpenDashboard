@@ -18,6 +18,7 @@ import me.ri3d.dashboard.keep.Log
 import me.ri3d.dashboard.keep.Prefs
 import me.ri3d.dashboard.live.AdayoCar.Order
 import me.ri3d.dashboard.live.AdayoCar.Table
+import me.ri3d.dashboard.live.AdayoCar.To
 import java.io.IOException
 import kotlin.concurrent.thread
 
@@ -42,12 +43,14 @@ class AdayoLink(private val context: Context, private val prefs: Prefs, private 
 
     /** A radio using the broadcast interface has no ADAYO speed or gear. */
     val stands get() = !present || box != null && car.stands
+    val parked get() = !present || box != null && car.parked
 
     val reader get() = if (present) car::snapshot else null
 
     fun start() {
         if (!bind()) return
         own = Handler(HandlerThread("Car").apply { start() }.looper)
+        car.places = places()
         own.postDelayed(beat, BEAT)
     }
 
@@ -107,6 +110,7 @@ class AdayoLink(private val context: Context, private val prefs: Prefs, private 
         readers.clear()
         for (numbers in changed) numbers.clear()
         own.removeCallbacks(close)
+        own.removeCallbacks(roof)
         wishes.clear()
         car.forget()
         tell()
@@ -182,7 +186,7 @@ class AdayoLink(private val context: Context, private val prefs: Prefs, private 
     private fun tell(again: Boolean = false) {
         val now = car.tells(SystemClock.elapsedRealtime())
         val news = HashMap<Signal, Float?>()
-        for ((signal, value) in now) if (told[signal] != value || again && signal == Signal.SPEED) news[signal] = value
+        for ((signal, value) in now) if (told[signal] != value || again && (signal == Signal.SPEED || signal == Signal.RPM)) news[signal] = value
         for (signal in told.keys) if (signal !in now) news[signal] = null
         told = now
         if (news.isNotEmpty()) main.post { hear(news) }
@@ -264,16 +268,43 @@ class AdayoLink(private val context: Context, private val prefs: Prefs, private 
     internal fun change(request: CarChange): Boolean {
         val connection = box ?: return false
         own.post {
-            if (box === connection && wishes.add(request)) own.post(::next)
+            if (box !== connection) return@post
+            if (request.signal == Signal.ROOF) {
+                own.removeCallbacks(roof)
+                if (request.value >= 2 && !request.checking) own.postDelayed(roof, ROOF)
+            }
+            if (wishes.add(request)) own.post(::next)
         }
         return true
     }
+
+    /** The roof first stops on its way. The maker's own voice control asks a second time as well, after as long as this. */
+    private val roof = Runnable { if (wishes.add(CarChange(Signal.ROOF, 1f))) next() }
+
+    private fun places() = List(3) { i ->
+        prefs.store.getString("$PLACE${i + 1}", null)?.split(',')?.mapNotNull { it.toIntOrNull() }?.takeIf { it.size == 7 }
+    }
+
+    /** Remembers where the driver's seat and the mirrors stand now. Only here, the car does not hear of it. */
+    fun keep(place: Int): Boolean {
+        val now = car.place()
+        if (box == null || now == null) return false
+        prefs.put("$PLACE$place", now.joinToString(","))
+        own.post {
+            car.places = places()
+            tell()
+        }
+        return true
+    }
+
+    /** Whether something is saved there. */
+    fun kept(place: Int) = prefs.store.contains("$PLACE$place")
 
     private fun next(): Unit = trying {
         if (box == null) return@trying
         val more = wishes.next(SystemClock.elapsedRealtime(), {
             car.speed = speed() ?: -1f
-            if (car.speed < 0) read(Table.BODY, listOf(1), false)
+            read(Table.BODY, listOf(1), false)
         }) { order ->
             send(order)
             car.sent(order)
@@ -285,7 +316,7 @@ class AdayoLink(private val context: Context, private val prefs: Prefs, private 
     }
 
     private fun send(order: Order) {
-        if (order.climate) for ((number, value) in order.settings) readers.getValue(Table.CLIMATE).call(3, {
+        if (order.to != To.REST) for ((number, value) in order.settings) readers.getValue(if (order.to == To.CLIMATE) Table.CLIMATE else Table.AVM).call(3, {
             writeInt(number)
             writeInt(value)
         }) { }
@@ -320,6 +351,8 @@ class AdayoLink(private val context: Context, private val prefs: Prefs, private 
     private companion object {
         const val SERVICE = "com.adayo.canservice"
         const val BEAT = 5000L
+        const val ROOF = 5000L
+        const val PLACE = "seat.place."
     }
 }
 

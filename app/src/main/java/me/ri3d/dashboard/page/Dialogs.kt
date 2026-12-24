@@ -47,14 +47,16 @@ abstract class SettingsDialog(home: HomeActivity) : Dialog(home) {
 }
 
 /** Asks before something is gone for good. */
-class SurePage(home: HomeActivity, private val title: String, private val about: String, private val then: () -> Unit) : SettingsDialog(home) {
+class SurePage(
+    home: HomeActivity, private val title: String, private val about: String, private val yes: Int = R.string.remove, private val then: () -> Unit,
+) : SettingsDialog(home) {
     override fun Box.build() = window(760, WRAP) {
         column(Place(w = FILL)) {
             pad(kit, 42, 34, 42, 42)
             text(title, 36, Weight.SEMI, line = 44, place = size(w = FILL)).shrinks()
             text(about, 25, Weight.REGULAR, Shop.SOFT, 32, Place(top = 14, w = FILL), lines = 4)
             box(Place(top = 26, w = FILL, h = 84)) {
-                answers(s(R.string.keep_it), s(R.string.remove), Place(w = FILL, h = 84), true, then)
+                answers(s(R.string.keep_it), s(yes), Place(w = FILL, h = 84), true, then)
             }
         }
     }

@@ -29,7 +29,15 @@ class Radio(private val context: Context, private val prefs: Prefs, private val 
     val found get() = heard.isNotEmpty()
 
     /** Check the speed on screen as well, in case it comes from another source. */
-    internal fun listens(request: CarChange) = request.allowed(adayo.stands && !live.car.moves)
+    internal fun listens(request: CarChange): Boolean {
+        val still = !live.car.moves
+        // A translator may know the gear as well.
+        return request.allowed(still && adayo.stands, still && adayo.parked && live.car.int(Signal.GEAR) == 0)
+    }
+
+    /** Saves where the driver's seat and the mirrors stand. False if the car does not say. */
+    fun keep(place: Int) = adayo.keep(place)
+    fun kept(place: Int) = adayo.kept(place)
 
     /** The radio's own window for the climate, if it has one that can be switched off. */
     val window get() = adayo.window.takeIf { it.state != null }
@@ -117,7 +125,8 @@ class Radio(private val context: Context, private val prefs: Prefs, private val 
             if (wishes[signal] !== wish) return@postDelayed
             wishes.remove(signal)
             val real = heard[signal]
-            if (real != value) Log.write("Radio", "The car did not follow: ${signal.key} = $value")
+            // A window may not say where it stands, a camera only does something for a moment, and a seat takes its time.
+            if (real != value && real != -1f && signal.kind != Signal.Kind.CAMERAS && signal != Signal.PLACE) Log.write("Radio", "The car did not follow: ${signal.key} = $value")
             if (car.set(Source.RADIO, signal, real)) live.changed()
         }, PATIENCE)
     }

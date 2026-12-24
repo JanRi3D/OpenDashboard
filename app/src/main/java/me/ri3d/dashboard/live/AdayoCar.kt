@@ -1,5 +1,6 @@
 package me.ri3d.dashboard.live
 
+import me.ri3d.dashboard.live.AdayoCar.Table.AVM
 import me.ri3d.dashboard.live.AdayoCar.Table.BODY
 import me.ri3d.dashboard.live.AdayoCar.Table.CLIMATE
 import me.ri3d.dashboard.live.AdayoCar.Table.COMFORT
@@ -41,8 +42,11 @@ class AdayoCar {
         fun preset(number: Int) = presets[number]?.toFloat() ?: 0f
     }
 
-    /** One message to the service: a setting of the climate, or some of the rest of the car together. */
-    data class Order(val climate: Boolean, val settings: Map<Int, Int>)
+    /** Which part of the service hears an order. */
+    enum class To { CLIMATE, CAMERAS, REST }
+
+    /** One message to the service: a setting of the climate or the cameras, or some of the rest of the car together. */
+    data class Order(val to: To, val settings: Map<Int, Int>)
 
     private val numbers = Array(Table.entries.size) { FloatArray(Table.entries[it].size) { Float.NaN } }
     private val revisions = Array(Table.entries.size) { IntArray(Table.entries[it].size) }
@@ -73,6 +77,9 @@ class AdayoCar {
     /** If the speed is unknown, only an explicit Park reading counts. */
     val stands @Synchronized get() = speed.let { if (it < 0) get(BODY, 1) == 7f else it < 1 }
 
+    /** The maker's own apps only move the driver's seat in Park as well. */
+    val parked @Synchronized get() = stands && get(BODY, 1) == 7f
+
     /** The radio is about to show its own window for the climate. */
     val opensWindow get() = climate(6) == 1
 
@@ -102,6 +109,8 @@ class AdayoCar {
         started = 0
         asked.clear()
         lampsTold = -1
+        // A new service begins with all of them lit.
+        lit.fill(1)
     }
 
     @Synchronized
@@ -135,8 +144,10 @@ class AdayoCar {
         if (spoke[BODY.ordinal]) status(now)
         if (spoke[CLIMATE.ordinal]) climate()
         if (spoke[COMFORT.ordinal]) comfort()
-        if (spoke[TYRES.ordinal]) lamp(Signal.WARN_TYRE, true, *IntArray(3) { get(TYRES, 7 + it).toInt() })
+        if (spoke[TYRES.ordinal]) tyres()
         if (spoke[PARKING.ordinal]) parking()
+        if (has(46) && get(AVM, 0).isFinite()) say(Signal.CAMERA_AROUND, code(AVM, 0) == 1)
+        if (has(25) && get(AVM, 0).isFinite()) for (signal in listOf(Signal.DASHCAM_PHOTO, Signal.DASHCAM_CLIP)) say(signal, 0)
     }.all
 
     private class Words {
@@ -166,6 +177,9 @@ class AdayoCar {
         else if (body(108) in 1..1000) say(Signal.CHARGE, body(108) / 10f)
         val runs = body(11) in 1 until 0xFFFF
         if (!has(37) && body(11) in 0 until 0xFFFF) say(Signal.RUNNING, runs)
+        // The service has a factor for everything that needs one. These two have none, so they are taken as they come.
+        if (!has(37) && body(11) in 0..9000) say(Signal.RPM, body(11))
+        if (body(10) in 1..999_999) say(Signal.TOTAL, body(10))
         if (!runs) started = 0 else if (started == 0L) started = now
         // Every car lights its lamps until the engine runs, and a moment longer. That is no reason to worry.
         val steady = runs && now - started >= 5000
@@ -177,6 +191,13 @@ class AdayoCar {
         lamp(Signal.WARN_BRAKES, counts, body(31), body(64))
         lamp(Signal.WARN_ENGINE, counts, body(33), body(34))
         lamp(Signal.WARN_STEERING, counts, body(60))
+        lamp(Signal.WARN_AIRBAG, counts, body(65))
+        lamp(Signal.WARN_ABS, counts, body(61))
+        lamp(Signal.WARN_STABILITY, counts, body(62))
+        lamp(Signal.WARN_GEARBOX, counts, body(67))
+        lamp(Signal.WARN_PARKING_BRAKE, counts, body(63))
+        lamp(Signal.WARN_WASHER, counts, body(32))
+        lamp(Signal.WARN_KEY, counts, body(76))
         if (has(64) && body(111) in 1..2) say(Signal.WHEEL, body(111) == 2)
     }
 
@@ -202,9 +223,14 @@ class AdayoCar {
             if (climate(0) in 0..1) say(Signal.FRONT, climate(0))
         }
         if (climate(26) == 0 && climate(24) in 1..9) say(Signal.PM25, climate(24))
+        // This one says 1 while it is off.
+        if (has(27) && climate(26) == 0 && climate(25) in 0..1) say(Signal.IONS, climate(25) == 0)
         if (ac2) {
             get(CLIMATE, 38).let { if (it in SENSIBLE) say(Signal.INSIDE, it) }
             if (powerKnown && climate(31) in 0..1) say(Signal.MAX, on && climate(31) == 1)
+            if (climate(15) in 0..1) say(Signal.ECO, climate(15))
+            if (climate(35) in 0..1) say(Signal.QUICK_HEAT, climate(35))
+            if (climate(34) in 1..2) say(Signal.DEFOG, climate(34) == 1)
             if (has(4) && climate(28) in 0..1) {
                 say(Signal.REAR_CLIMATE, climate(28))
                 if (climate(20) == 0 && climate(28) == 1) warmth(19)?.let { say(Signal.TEMP_REAR, it) }
@@ -231,24 +257,77 @@ class AdayoCar {
         if (has(45)) say(Signal.ENTRY, comfort(110) == 2)
         // They fold by themselves (3), on command (33), or both.
         if (has(3) || has(33)) say(Signal.MIRRORS, comfort(60) != 1)
+        if (has(3) && comfort(121) in 1..3) say(Signal.MIRRORS_FOLD, comfort(121) == 1)
+        // The maker offers these to cars whose windows can be told what to do.
+        if (has(23)) {
+            for (window in Signal.WINDOWS) say(window, -1)
+            if (comfort(113) in 1..2) say(Signal.MIRRORS_TILT, comfort(113) == 2)
+        }
+        if (has(18)) {
+            say(Signal.ROOF, -1)
+            say(Signal.SHADE, -1)
+        }
+        if (has(38) && comfort(70) in 1..2) say(Signal.RAIN, comfort(70) == 2)
+        for ((i, lock) in LOCKS.withIndex()) if (comfort(LOCK_SAYS[i]) in 0..1) say(lock, comfort(LOCK_SAYS[i]))
+        if (has(45) && place() != null) say(Signal.PLACE, places.indexOfFirst { it != null && near(it) } + 1)
         if (has(31)) {
             say(Signal.LIGHT_COLOR, if (comfort(40) == lampsTold) colorAsked else AdayoLight.color(comfort(40), lamps))
             if (comfort(72) in 0..100) say(Signal.LIGHT_LEVEL, comfort(72))
+            for ((i, part) in PARTS.withIndex()) if (i == 0 || has(40)) say(part, lit[i])
         }
         if (has(43)) say(Signal.LIGHT_OUTSIDE, comfort(63) == 2)
+        if (has(42)) say(Signal.LIGHT_MUSIC, comfort(75) == 2)
+        if (has(2) && comfort(2) in 0..1) say(Signal.LIGHT_WELCOME, comfort(2))
     }
 
-    /** From left to right. The outer sensors know three steps and the inner ones seven; 0 is nothing in sight. */
+    /** Which tyre it is, the car says in codes nobody has seen yet. So it only counts together with the lamp, and if it tells them apart. */
+    private fun Words.tyres() {
+        val lamps = IntArray(3) { code(TYRES, 7 + it) }
+        lamp(Signal.WARN_TYRE, true, *lamps)
+        if (lamps.none { it in 1..2 }) return
+        val low = WHEELS.map { code(TYRES, it) > 0 }
+        val lit = 2 in lamps
+        if (!lit || low.any { it } && !low.all { it }) for ((i, tyre) in Signal.TYRES.withIndex()) say(tyre, lit && low[i])
+    }
+
+    /** From left to right. The outer sensors know three steps, the inner ones seven behind and five in front; 0 is nothing in sight. */
     private fun Words.parking() {
         if (parking(25) != 0 || parking(10) != 0) return
-        for ((i, sensor) in Signal.SENSORS.withIndex()) {
-            if (parking(4 + i) != 0) continue
-            val step = parking(BEHIND[i])
-            val outer = i == 0 || i == 3
-            if (step !in 0..(if (outer) 3 else 7)) continue
-            say(sensor, if (step == 0) 3 else if (outer) step - 1 else step / 2)
+        fun row(sensors: List<Signal>, faults: IntArray, steps: IntArray, most: Int) {
+            for ((i, sensor) in sensors.withIndex()) {
+                if (parking(faults[i]) != 0) continue
+                val step = parking(steps[i])
+                val outer = i == 0 || i == 3
+                if (step !in 0..(if (outer) 3 else most)) continue
+                say(sensor, if (step == 0) 3 else if (outer) step - 1 else step / 2)
+            }
         }
+        row(Signal.SENSORS, intArrayOf(4, 5, 6, 7), BEHIND, 7)
+        // Number 11 is 1 in a car that only has them behind, and 9 is 1 while those in front are switched on.
+        if (parking(11) == 1 || parking(9) != 1) return
+        row(Signal.AHEAD, intArrayOf(0, 2, 3, 1), BEFORE, 5)
+        if (parking(8) in 0..1) say(Signal.PARKING, parking(8))
     }
+
+    // ---- Where the driver sits
+
+    /** The parts of the light in the cabin that were left on: dashboard, doors, roof. The car never says. */
+    private val lit = intArrayOf(1, 1, 1)
+
+    /** The saved positions, as the car says them: both mirrors, then the seat. Null where nothing is saved. */
+    var places: List<List<Int>?> = emptyList()
+        @Synchronized set
+        @Synchronized get
+
+    /** Where the seat and the mirrors stand now. Null as long as the car does not say all of it. */
+    @Synchronized
+    fun place(): List<Int>? = PLACE_SAYS.mapIndexed { i, number ->
+        // All bits set is no position: eight of them for a mirror, seven for the seat.
+        comfort(number).takeIf { it in 1 until (if (i < 4) 255 else 127) } ?: return null
+    }
+
+    /** Motors do not stop at the same step twice. */
+    private fun near(place: List<Int>) = place().let { now -> now != null && now.indices.all { abs(now[it] - place[it]) <= 2 } }
 
     // ---- What the car is told
 
@@ -287,8 +366,39 @@ class AdayoCar {
             Signal.ENTRY -> rest(109 to yes)
             Signal.WARM_ITSELF -> rest(*itself(56).map { 101 + it to yes }.toTypedArray())
             Signal.COOL_ITSELF -> rest(*itself(57).map { 105 + it to yes }.toTypedArray())
+            Signal.AQS -> if (on) air(16, 2) else air(3, 0)
+            Signal.REAR_CLIMATE -> air(9, yes)
+            Signal.IONS -> air(17, yes)
+            Signal.ECO -> air(15, yes)
+            Signal.QUICK_HEAT -> air(23, yes)
+            Signal.DEFOG -> air(22, yes)
+            Signal.WINDOW_FL, Signal.WINDOW_FR, Signal.WINDOW_RL, Signal.WINDOW_RR -> {
+                val window = Signal.WINDOWS.indexOf(signal)
+                if (n == 1) rest(48 + window to 1) else rest(44 + window to yes)
+            }
+            // Once is a part of the way. AdayoLink asks again if it shall open all the way.
+            Signal.ROOF -> rest(10 to if (on) 1 else 2)
+            Signal.SHADE -> rest(11 to if (on) 1 else 2)
+            Signal.RAIN -> rest(63 to yes)
             Signal.MIRRORS -> rest(31 to yes)
+            Signal.MIRRORS_FOLD -> rest(7 to yes)
+            Signal.MIRRORS_TILT -> rest(112 to yes)
+            // These have a 2 for "leave it as it is", so on and off are 1 and 0.
+            Signal.LOCK_AGAIN -> rest(0 to if (on) 1 else 0)
+            Signal.LOCK_DRIVING -> rest(1 to if (on) 1 else 0)
+            Signal.LIGHT_WELCOME -> rest(2 to if (on) 1 else 0)
+            Signal.LOCK_SOUND -> rest(5 to if (on) 1 else 0)
+            Signal.PLACE -> places.getOrNull(n - 1)?.let { place -> rest(*place.mapIndexed { i, value -> 74 + i to value }.toTypedArray()) }.orEmpty()
+            Signal.LIGHT_DASH, Signal.LIGHT_DOORS, Signal.LIGHT_ROOF -> {
+                val part = PARTS.indexOf(signal)
+                lit[part] = if (on) 1 else 0
+                rest(71 + part to lit[part])
+            }
+            Signal.LIGHT_MUSIC -> rest(69 to yes)
             Signal.LIGHT_OUTSIDE -> rest(57 to yes)
+            Signal.CAMERA_AROUND -> if (on) camera(3, 1) else emptyList()
+            Signal.DASHCAM_PHOTO -> if (on) camera(13, 6) else emptyList()
+            Signal.DASHCAM_CLIP -> if (on) camera(13, 3) else emptyList()
             Signal.LIGHT_LEVEL -> rest(68 to n.coerceIn(0, 100))
             Signal.LIGHT_COLOR -> {
                 colorAsked = n
@@ -304,9 +414,11 @@ class AdayoCar {
         return orders
     }
 
-    private fun air(number: Int, value: Int) = listOf(Order(true, mapOf(number to value)))
+    private fun air(number: Int, value: Int) = listOf(Order(To.CLIMATE, mapOf(number to value)))
 
-    private fun rest(vararg settings: Pair<Int, Int>) = if (settings.isEmpty()) emptyList() else listOf(Order(false, mapOf(*settings)))
+    private fun camera(number: Int, value: Int) = listOf(Order(To.CAMERAS, mapOf(number to value)))
+
+    private fun rest(vararg settings: Pair<Int, Int>) = if (settings.isEmpty()) emptyList() else listOf(Order(To.REST, mapOf(*settings)))
 
     /** LO and HI have a setting of their own. */
     private fun warmth(ends: Int, between: Int, degrees: Int) = if (degrees < 18) air(ends, 1) else if (degrees > 32) air(ends, 2) else air(between, degrees - 18)
@@ -374,7 +486,12 @@ class AdayoCar {
 
     @Synchronized
     fun sent(order: Order) {
-        for ((number, value) in order.settings) note(if (order.climate) "sent climate $number" else "sent $number", value.toFloat())
+        val to = when (order.to) {
+            To.CLIMATE -> "sent climate"
+            To.CAMERAS -> "sent camera"
+            To.REST -> "sent"
+        }
+        for ((number, value) in order.settings) note("$to $number", value.toFloat())
     }
 
     /** A copy for the reader page. Never call Binder or share its mutable buffers with the UI. */
@@ -434,6 +551,14 @@ class AdayoCar {
         private val SENSIBLE = -39f..85f
         private val DOORS = listOf(Signal.BONNET, Signal.BOOT, Signal.DOOR_RR, Signal.DOOR_RL, Signal.DOOR_FR, Signal.DOOR_FL)
         private val BEHIND = intArrayOf(16, 18, 19, 17)
+        private val BEFORE = intArrayOf(12, 14, 15, 13)
+        /** The wheels in the order of [Signal.TYRES]. The car counts them clockwise. */
+        private val WHEELS = intArrayOf(0, 1, 3, 2)
+        private val LOCKS = listOf(Signal.LOCK_AGAIN, Signal.LOCK_DRIVING, Signal.LOCK_SOUND)
+        private val LOCK_SAYS = intArrayOf(0, 1, 5)
+        private val PARTS = listOf(Signal.LIGHT_DASH, Signal.LIGHT_DOORS, Signal.LIGHT_ROOF)
+        /** Left mirror, right mirror, seat. In this order they are also told, from 74 on. */
+        private val PLACE_SAYS = listOf(86, 87, 84, 85, 88, 89, 90)
         private val NEW_SEATS = setOf(63, 66, 67, 68, 70, 71, 74)
         private val M4 = setOf(67, 68, 70)
         private val SEATS = listOf(

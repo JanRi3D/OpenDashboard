@@ -48,7 +48,7 @@ import kotlin.math.roundToInt
 
 /** Everything about the car. Only what this car tells or lets change is shown. */
 class CarPage(home: HomeActivity) : Page(home) {
-    enum class Tab(val label: Int) { STATUS(R.string.status), SEATS(R.string.seats), WINDOWS(R.string.windows), LIGHT(R.string.light) }
+    enum class Tab(val label: Int) { STATUS(R.string.status), SEATS(R.string.seats), WINDOWS(R.string.windows), LIGHT(R.string.light), MORE(R.string.more) }
 
     override val bar = true
     var tab = Tab.STATUS
@@ -59,12 +59,13 @@ class CarPage(home: HomeActivity) : Page(home) {
         when (it) {
             Tab.STATUS -> true
             Tab.SEATS -> car.knowsAny(Signal.entries.filter { s -> s.kind == Signal.Kind.SEATS })
-            Tab.WINDOWS -> car.knowsAny(Signal.entries.filter { s -> s.kind == Signal.Kind.WINDOWS || s.kind == Signal.Kind.MIRRORS })
+            Tab.WINDOWS -> car.knowsAny(OPENINGS)
             Tab.LIGHT -> car.knowsAny(Signal.entries.filter { s -> s.kind == Signal.Kind.LIGHT })
+            Tab.MORE -> car.knowsAny(Signal.EXTRAS + HABITS + CAMERAS + Signal.PLACE)
         }
     }
 
-    override fun shape() = listOf(tab, tabs(), Signal.entries.filter { car.knows(it) }, car.hasSource)
+    override fun shape() = listOf(tab, tabs(), Signal.entries.filter { car.knows(it) }, car.hasSource, if (tab == Tab.MORE) PLACES.map { home.app.sources.placeKept(it) } else null)
 
     private fun set(signal: Signal, value: Int) = home.app.sources.change(home, signal, value.toFloat())
 
@@ -83,10 +84,11 @@ class CarPage(home: HomeActivity) : Page(home) {
             Tab.SEATS -> seats(wide, edge)
             Tab.WINDOWS -> windows(wide, edge)
             Tab.LIGHT -> light(wide, edge)
+            Tab.MORE -> more(wide, edge)
         }
         head(this, s(R.string.car), at(edge, 24, h = 72))
         if (tabs.size > 1) segments(
-            Place(top = 24, h = 72, align = Gravity.CENTER_HORIZONTAL), tabs.map { s(it.label) }, if (wide) 25 else 23, 20, 16, if (wide) 150 else 120, if (wide) 26 else 18, kit.colors.tile,
+            Place(top = 24, h = 72, align = Gravity.CENTER_HORIZONTAL), tabs.map { s(it.label) }, if (wide) 25 else 23, 20, 16, if (wide) 150 else if (tabs.size > 4) 96 else 120, if (wide) 26 else if (tabs.size > 4) 12 else 18, kit.colors.tile,
         ) {
             tab = tabs[it]
             live.changed()
@@ -391,6 +393,64 @@ class CarPage(home: HomeActivity) : Page(home) {
         }
     }
 
+    // ---- More
+
+    /** What is set once and then left alone, and what only does something for a moment. */
+    private fun Box.more(wide: Boolean, edge: Int) = scroll(Place(left = edge, right = edge, top = 118, bottom = 0)) {
+        fun Stack.title(name: Int) = text(s(name), 24, Weight.MEDIUM, kit.colors.muted, 36, Place(top = if (childCount > 0) 18 else 0, bottom = 12, w = FILL))
+        fun Stack.switches(name: Int, signals: List<Signal>) {
+            title(name)
+            for ((i, signal) in signals.withIndex()) switch(signal, i > 0, 92, HINTS[signal]?.let { s(it) }.orEmpty())
+        }
+        grid(if (wide) 3 else 2, if (wide) 64 else 40, 24) {
+            for ((name, all) in listOf(R.string.climate to Signal.EXTRAS, R.string.locks_and_mirrors to HABITS)) {
+                val signals = all.filter { car.knows(it) }
+                if (signals.isNotEmpty()) column { switches(name, signals) }
+            }
+            val cameras = CAMERAS.filter { car.knows(it) }
+            if (car.knows(Signal.PLACE) || cameras.isNotEmpty()) column {
+                if (car.knows(Signal.PLACE)) {
+                    title(R.string.seat_and_mirrors)
+                    for (place in PLACES) place(place)
+                    text(s(R.string.seat_moves_in_park), 21, Weight.REGULAR, kit.colors.muted, 27, Place(top = 6, w = FILL), lines = 2)
+                }
+                if (cameras.isNotEmpty()) {
+                    title(R.string.cameras)
+                    for (signal in cameras) choice(Place(w = FILL, h = 76, bottom = 12), names.name(signal), { car.on(signal) }) { set(signal, 1) }
+                }
+            }
+        }
+        pad(kit, 0, 0, 0, 24)
+    }
+
+    /** One saved position: to go there, and to keep the one of now instead. */
+    private fun Stack.place(place: Int) = row(size(w = FILL, h = 92), 12) {
+        val kept = home.app.sources.placeKept(place)
+        text(s(R.string.position_n, place), 26, Weight.SEMI, line = 32, place = size(grow = 1)).shrinks()
+        if (kept) choice(size(w = 150, h = 68), s(R.string.go_there), { car.int(Signal.PLACE) == place }, "${s(R.string.go_there)}, ${s(R.string.position_n, place)}") { set(Signal.PLACE, place) }
+        choice(size(w = 150, h = 68), s(R.string.save), { false }, "${s(R.string.save)}, ${s(R.string.position_n, place)}") {
+            val save = {
+                home.hint(if (home.app.sources.keepPlace(place)) R.string.position_saved else R.string.no_answer_yet)
+                live.changed()
+            }
+            if (kept) home.open(SurePage(home, s(R.string.replace_position, place), s(R.string.replace_position_about), R.string.replace, save)) else save()
+        }
+    }
+
+    private fun Host.choice(place: Place, name: String, on: () -> Boolean, says: String = name, pick: () -> Unit) =
+        text(name, 24, Weight.SEMI, place = place, side = Label.Side.CENTER).shrinks().run {
+            plate(kit, 0, 18)
+            pad(kit, 10)
+            tap(says, pick)
+            live {
+                val now = on()
+                isSelected = now
+                color = if (now) kit.colors.ground else kit.colors.text
+                plate.fill = if (now) kit.colors.text else kit.colors.tile
+                plate.edge = if (now) kit.colors.text else kit.colors.edge
+            }
+        }
+
     /** A dashboard at night, seen from the driver's seat, with the line of light that is being chosen. */
     private class Glow(private val kit: Kit) : View(kit.context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -465,7 +525,16 @@ class CarPage(home: HomeActivity) : Page(home) {
         /** What stands in the list, in its order. */
         val VALUES = listOf(
             Signal.GEAR, Signal.RPM, Signal.COOLANT, Signal.OIL, Signal.INSIDE, Signal.OUTSIDE, Signal.VOLTAGE, Signal.CHARGE, Signal.USE, Signal.TOTAL,
-            Signal.CLIMATE_POWER, Signal.AQS, Signal.PM25, Signal.REAR_CLIMATE, Signal.TEMP_REAR,
+            Signal.CLIMATE_POWER, Signal.PM25, Signal.TEMP_REAR,
+        )
+        private val OPENINGS = Signal.WINDOWS + Signal.ROOF + Signal.SHADE + Signal.MIRRORS
+        private val HABITS = listOf(Signal.LOCK_DRIVING, Signal.LOCK_AGAIN, Signal.LOCK_SOUND, Signal.RAIN, Signal.MIRRORS_FOLD, Signal.MIRRORS_TILT)
+        private val CAMERAS = Signal.entries.filter { it.kind == Signal.Kind.CAMERAS }
+        private val PLACES = 1..3
+        private val HINTS = mapOf(
+            Signal.AQS to R.string.keeps_bad_air_out, Signal.ECO to R.string.saves_energy, Signal.LOCK_DRIVING to R.string.as_soon_as_you_drive,
+            Signal.LOCK_AGAIN to R.string.if_no_door_was_opened, Signal.RAIN to R.string.if_it_begins_to_rain, Signal.MIRRORS_FOLD to R.string.when_you_lock,
+            Signal.MIRRORS_TILT to R.string.in_reverse_gear,
         )
         private val COLORS = listOf(
             R.string.white to 0xFFF1DC, R.string.amber to 0xFFB063, R.string.red to 0xFF5A4A, R.string.pink to 0xFF6FB1,

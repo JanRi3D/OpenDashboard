@@ -113,8 +113,9 @@ class Boards : Instrumentation() {
         }
 
         override fun sendBroadcast(intent: Intent) {
-            check(intent.action != "me.ri3d.dashboard.CAR_CHANGE") { "Unexpected broadcast in the test app" }
-            super.sendBroadcast(intent)
+            // No other app may hear of a change. The pictures only show it, and with the service none may be sent.
+            if (intent.action == "me.ri3d.dashboard.CAR_CHANGE") check(service == null) { "Unexpected broadcast in the test app" }
+            else super.sendBroadcast(intent)
         }
     }
 
@@ -441,14 +442,15 @@ class Boards : Instrumentation() {
                 if (state == "none") nothing()
             }
             "Reverse" -> {
-                car(Signal.GEAR to 1, Signal.REAR_1 to 1, Signal.REAR_2 to 0, Signal.REAR_3 to 0, Signal.REAR_4 to 2)
-                page(ReversePage(home))
+                if (state == "front") car(Signal.GEAR to 3, Signal.PARKING to 1, Signal.FRONT_1 to 0, Signal.FRONT_2 to 1, Signal.FRONT_3 to 2, Signal.FRONT_4 to 3)
+                else car(Signal.GEAR to 1, Signal.REAR_1 to 1, Signal.REAR_2 to 0, Signal.REAR_3 to 0, Signal.REAR_4 to 2)
+                page(ReversePage(home, state == "front"))
             }
             "Music" -> {
                 prefs.hour = "dusk"
                 page(MusicPage(home))
             }
-            "Car", "Seats", "Windows", "Light" -> {
+            "Car", "Seats", "Windows", "Light", "More" -> {
                 prefs.hour = if (parts[0] == "Seats") "dawn" else if (parts[0] == "Light") "" else "day"
                 car(
                     Signal.VENT_LEFT to 0, Signal.VENT_RIGHT to 0, Signal.RUB_LEFT to 0, Signal.RUB_RIGHT to 1, Signal.PROGRAMME_LEFT to 0, Signal.PROGRAMME_RIGHT to 1,
@@ -457,9 +459,13 @@ class Boards : Instrumentation() {
                     Signal.LIGHT_COLOR to 0xFFB063, Signal.LIGHT_LEVEL to 70, Signal.LIGHT_DASH to 1, Signal.LIGHT_DOORS to 1, Signal.LIGHT_ROOF to 0, Signal.LIGHT_MUSIC to 0,
                     Signal.LIGHT_WELCOME to 1, Signal.LIGHT_OUTSIDE to 0,
                 )
+                for (signal in Signal.EXTRAS) car(signal to if (signal == Signal.AQS) 1 else 0)
+                for (signal in Signal.entries.filter { it.kind == Signal.Kind.LOCKS || it.kind == Signal.Kind.CAMERAS }) car(signal to if (signal == Signal.LOCK_DRIVING) 1 else 0)
+                car(Signal.RAIN to 1, Signal.MIRRORS_FOLD to 1, Signal.MIRRORS_TILT to 0, Signal.PLACE to 1)
+                for (place in 1..2) prefs.put("seat.place.$place", "1,2,3,4,5,6,7")
                 if (state == "rear") car(Signal.HEAT_RL to 1, Signal.HEAT_RR to 0, Signal.VENT_RL to 0, Signal.VENT_RR to 2)
                 page(CarPage(home))
-                if (parts[0] != "Car") last = { click(mapOf("Seats" to R.string.seats, "Windows" to R.string.windows, "Light" to R.string.light).getValue(parts[0])) }
+                if (parts[0] != "Car") last = { click(mapOf("Seats" to R.string.seats, "Windows" to R.string.windows, "Light" to R.string.light, "More" to R.string.more).getValue(parts[0])) }
             }
             "Climate" -> {
                 if (state == "windscreen") car(Signal.AIR to 4)

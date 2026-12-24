@@ -62,15 +62,15 @@ upper one counts.
 
 | Source | What you get | What you need |
 | --- | --- | --- |
-| **The radio itself** | Speed, gear, range, fuel, doors, climate, warnings and parking sensors. Climate, seats and light can also be changed. | A radio by ADAYO with the software `HM4Q02D` ([details](docs/adayo.md)). Other radios need a small [translator app](docs/car-interface.md). |
+| **The radio itself** | Speed, engine speed, gear, range, fuel, doors, climate, warnings and parking sensors. Climate, seats, light, windows, mirrors, locks and cameras can also be used. | A radio by ADAYO with the software `HM4Q02D` ([details](docs/adayo.md)). Other radios need a small [translator app](docs/car-interface.md). |
 | **OBD adapter** | Speed, engine speed, fuel, consumption, coolant, oil, 12-volt battery and the number of fault codes. It only reads. | An ELM327 adapter with Bluetooth or Wi-Fi |
 | **Position** | Speed | A radio with GPS |
 
 What appears depends on your car. Values it doesn’t report aren’t shown.
 
-**OpenDashboard changes nothing in the car until you allow it.** While moving you can adjust the
-climate, seat heating and ventilation, and steering wheel heating. Other controls and setup tests
-require a stop. The available seats and functions depend on what the radio reports.
+**OpenDashboard changes nothing in the car until you allow it.** After that, everything can also be
+used while you drive, windows and mirrors included, so look before you tap. Only saved seat positions
+need Park, and setup tests need a stop. What you see depends on what the radio reports.
 
 On ADAYO radios, open **Settings › Car data › This car › CanService reader** while parked to see
 the [raw service fields](docs/adayo.md#canservice-reader). Choose a group and tap **Changes** to
@@ -109,7 +109,7 @@ It is asked about twice an hour. Up to Android 4.4 this connection isn’t encry
 ## Known issues
 
 - Themes from the [Studio](https://janri3d.github.io/OpenDashboard/) that is online today use an older format. Version 2 can’t open them yet.
-- On ADAYO radios some values are still missing, such as the engine speed and the windows. A [recording from a car](docs/adayo.md#a-recording-from-the-car) would help to add them.
+- On ADAYO radios, OpenDashboard can move the windows but doesn’t show where they stand. Several newer controls haven’t been tried in a car yet. They are marked with a **?** in the [ADAYO notes](docs/adayo.md), and a [recording from a car](docs/adayo.md#a-recording-from-the-car) would help.
 
 ## Building
 

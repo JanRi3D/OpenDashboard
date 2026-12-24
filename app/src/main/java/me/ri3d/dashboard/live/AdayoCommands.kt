@@ -4,14 +4,12 @@ import me.ri3d.dashboard.live.AdayoCar.Order
 
 /** A direct control and a test can request the same value. The test must remain stationary throughout. */
 internal class CarChange(val signal: Signal, val value: Float, val checking: Boolean = false) {
-    /** Keep new controls stop-only unless explicitly included here. */
-    fun allowed(stands: Boolean) = signal.changes && value.isFinite() && (stands || !checking && when (signal) {
-        Signal.HEAT_LEFT, Signal.HEAT_RIGHT, Signal.VENT_LEFT, Signal.VENT_RIGHT,
-        Signal.HEAT_RL, Signal.HEAT_RR, Signal.VENT_RL, Signal.VENT_RR, Signal.WHEEL,
-        Signal.TEMP_LEFT, Signal.TEMP_RIGHT, Signal.FAN, Signal.AIR, Signal.AUTO, Signal.COOL,
-        Signal.MAX, Signal.LOOP, Signal.FRONT, Signal.REAR -> true
-        else -> false
-    })
+    /** Everything can be asked for on the move, except what would pull the seat from under the driver. The maker's own apps want Park for that too. */
+    fun allowed(stands: Boolean, parked: Boolean = stands) = signal.changes && value.isFinite() && when {
+        signal == Signal.PLACE -> parked
+        checking -> stands
+        else -> true
+    }
 }
 
 /** Owned by the radio thread. A finger sliding over a control only needs its latest setting sent. */
@@ -33,11 +31,11 @@ internal class AdayoCommands(private val car: AdayoCar, private val permitted: (
         pending.remove(change.signal)
         // The equipment or connection may have changed since the tap. Never drop unrelated requests.
         refreshMotion()
-        if (change.allowed(car.stands) && permitted(change.signal) && change.signal in car.tells(now)) {
+        if (change.allowed(car.stands, car.parked) && permitted(change.signal) && change.signal in car.tells(now)) {
             for ((i, order) in car.orders(change.signal, change.value, now).withIndex()) {
                 if (i > 0) {
                     refreshMotion()
-                    if (!change.allowed(car.stands) || !permitted(change.signal)) break
+                    if (!change.allowed(car.stands, car.parked) || !permitted(change.signal)) break
                 }
                 send(order)
             }

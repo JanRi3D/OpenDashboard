@@ -2,6 +2,7 @@ package me.ri3d.dashboard.live
 
 import me.ri3d.dashboard.live.AdayoCar.Order
 import me.ri3d.dashboard.live.AdayoCar.Table
+import me.ri3d.dashboard.live.AdayoCar.To
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -39,8 +40,8 @@ class AdayoCarTest {
     private fun has(vararg numbers: Pair<Int, Int>) = say(Table.HAS, *numbers)
     private fun tells(signal: Signal) = car.tells(now)[signal]
     private fun orders(signal: Signal, value: Int, now: Long = 0) = car.orders(signal, value.toFloat(), now)
-    private fun air(number: Int, value: Int) = Order(true, mapOf(number to value))
-    private fun rest(vararg settings: Pair<Int, Int>) = Order(false, mapOf(*settings))
+    private fun air(number: Int, value: Int) = Order(To.CLIMATE, mapOf(number to value))
+    private fun rest(vararg settings: Pair<Int, Int>) = Order(To.REST, mapOf(*settings))
 
     @Test
     fun `says nothing before the car does`() {
@@ -376,7 +377,8 @@ class AdayoCarTest {
     @Test
     fun `only offers what the car was built with`() {
         say(Table.COMFORT, 60 to 1, 72 to 40, 63 to 2, 110 to 2, 102 to 2, 103 to 1)
-        assertEquals(emptyMap<Signal, Float>(), car.tells(now))
+        // Every car has locks, and the maker asks for no equipment there.
+        assertEquals(setOf(Signal.LOCK_AGAIN, Signal.LOCK_DRIVING, Signal.LOCK_SOUND), car.tells(now).keys)
         has(3 to 1, 31 to 1, 43 to 1, 45 to 1, 5 to 1, 6 to 1, 56 to 1, 58 to 1)
         assertEquals("folded", 0f, tells(Signal.MIRRORS))
         has(3 to 0)
@@ -439,7 +441,7 @@ class AdayoCarTest {
     fun `sends nothing that nobody understands`() {
         has(0 to 67)
         for (signal in Signal.entries.filter { !it.changes }) assertEquals(signal.key, emptyList<Order>(), orders(signal, 1))
-        assertEquals(emptyList<Order>(), orders(Signal.WINDOW_FL, 2))
+        assertEquals("nothing is saved there", emptyList<Order>(), orders(Signal.PLACE, 1))
         assertEquals("no seat can do it", emptyList<Order>(), orders(Signal.WARM_ITSELF, 1))
         has(5 to 1, 6 to 1, 56 to 1, 58 to 1)
         assertEquals(listOf(rest(101 to 2, 102 to 2)), orders(Signal.WARM_ITSELF, 1))
@@ -486,5 +488,169 @@ class AdayoCarTest {
         assertEquals(2, Regex("BODY 7 = ").findAll(text).count())
         assertEquals("the latest ten", 10, Regex("BODY 11 = ").findAll(text).count())
         assertTrue(text.contains("sent climate 12 = 3"))
+    }
+
+    private fun camera(number: Int, value: Int) = Order(To.CAMERAS, mapOf(number to value))
+
+    @Test
+    fun `moves the windows, the roof and the shade as the maker's voice control does`() {
+        say(Table.COMFORT, 60 to 1)
+        assertNull(tells(Signal.WINDOW_FL))
+        has(23 to 1, 18 to 1)
+        assertEquals("nobody knows yet how it says where they stand", List(6) { -1f }, (Signal.WINDOWS + Signal.ROOF + Signal.SHADE).map { tells(it) })
+        for ((i, window) in Signal.WINDOWS.withIndex()) {
+            assertEquals("close", listOf(rest(44 + i to 1)), orders(window, 0))
+            assertEquals("a little", listOf(rest(48 + i to 1)), orders(window, 1))
+            assertEquals("open", listOf(rest(44 + i to 2)), orders(window, 2))
+        }
+        assertEquals(listOf(listOf(rest(10 to 2)), listOf(rest(10 to 1)), listOf(rest(10 to 1))), (0..2).map { orders(Signal.ROOF, it) })
+        assertEquals(listOf(listOf(rest(11 to 2)), listOf(rest(11 to 1))), (0..1).map { orders(Signal.SHADE, it) })
+    }
+
+    @Test
+    fun `knows the habits of the car`() {
+        val switches = listOf(
+            // The signal, its equipment, where it says so, the numbers for on and off there, and the same for the order.
+            listOf(Signal.MIRRORS_FOLD, 3, 121, 1, 2, 7, 2, 1),
+            listOf(Signal.MIRRORS_TILT, 23, 113, 2, 1, 112, 2, 1),
+            listOf(Signal.RAIN, 38, 70, 2, 1, 63, 2, 1),
+            listOf(Signal.LIGHT_MUSIC, 42, 75, 2, 1, 69, 2, 1),
+            listOf(Signal.LIGHT_WELCOME, 2, 2, 1, 0, 2, 1, 0),
+            listOf(Signal.LOCK_AGAIN, null, 0, 1, 0, 0, 1, 0),
+            listOf(Signal.LOCK_DRIVING, null, 1, 1, 0, 1, 1, 0),
+            listOf(Signal.LOCK_SOUND, null, 5, 1, 0, 5, 1, 0),
+        )
+        for (row in switches) {
+            val signal = row[0] as Signal
+            val (says, on, off, number) = row.subList(2, 6).map { it as Int }
+            say(Table.COMFORT, says to on)
+            (row[1] as Int?)?.let {
+                assertNull("${signal.key} without the equipment", tells(signal))
+                has(it to 1)
+            }
+            assertEquals(signal.key, 1f, tells(signal))
+            say(Table.COMFORT, says to off)
+            assertEquals(signal.key, 0f, tells(signal))
+            assertEquals(signal.key, listOf(rest(number to row[6] as Int)), orders(signal, 1))
+            assertEquals(signal.key, listOf(rest(number to row[7] as Int)), orders(signal, 0))
+        }
+    }
+
+    @Test
+    fun `remembers which parts of the cabin are lit, because the car does not say`() {
+        say(Table.COMFORT, 72 to 40)
+        has(31 to 1)
+        assertEquals(1f, tells(Signal.LIGHT_DASH))
+        assertNull(tells(Signal.LIGHT_DOORS))
+        has(40 to 1)
+        assertEquals(listOf(rest(72 to 0)), orders(Signal.LIGHT_DOORS, 0))
+        assertEquals(listOf(1f, 0f, 1f), listOf(Signal.LIGHT_DASH, Signal.LIGHT_DOORS, Signal.LIGHT_ROOF).map { tells(it) })
+        assertEquals(listOf(rest(71 to 0)), orders(Signal.LIGHT_DASH, 0))
+        assertEquals(listOf(rest(73 to 1)), orders(Signal.LIGHT_ROOF, 1))
+        car.forget()
+        has(31 to 1, 40 to 1)
+        say(Table.COMFORT, 72 to 40)
+        assertEquals("a new service lights them all", 1f, tells(Signal.LIGHT_DOORS))
+    }
+
+    @Test
+    fun `offers what else the climate can do`() {
+        say(Table.CLIMATE, 3 to 0, 1 to 1, 24 to 3, 25 to 0, 28 to 1, 15 to 1, 35 to 0, 34 to 0)
+        assertNull(tells(Signal.AQS))
+        assertNull(tells(Signal.IONS))
+        assertNull(tells(Signal.REAR_CLIMATE))
+        assertNull("this car does not say", tells(Signal.DEFOG))
+        has(27 to 1, 4 to 1)
+        say(Table.CLIMATE, 34 to 1)
+        assertEquals(listOf(1f, 1f, 1f, 1f, 0f, 1f), Signal.EXTRAS.map { tells(it) }.let { (rear, air, ions, eco, heat, defog) -> listOf(rear, air, ions, eco, heat, defog) })
+        say(Table.CLIMATE, 25 to 1, 34 to 2)
+        assertEquals("1 is off for the ioniser", 0f, tells(Signal.IONS))
+        assertEquals(0f, tells(Signal.DEFOG))
+        assertEquals(listOf(9, null, 17, 15, 23, 22).map { it?.let { n -> listOf(air(n, 2)) } ?: listOf(air(16, 2)) }, Signal.EXTRAS.map { orders(it, 1) })
+        assertEquals(listOf(9, null, 17, 15, 23, 22).map { it?.let { n -> listOf(air(n, 1)) } ?: listOf(air(3, 0)) }, Signal.EXTRAS.map { orders(it, 0) })
+    }
+
+    private operator fun <T> List<T>.component6() = this[5]
+
+    @Test
+    fun `finds the seat and the mirrors again`() {
+        has(45 to 1)
+        say(Table.COMFORT, 86 to 100, 87 to 101, 84 to 102, 85 to 103, 88 to 50, 89 to 51)
+        assertNull("the backrest is missing", car.place())
+        assertNull(tells(Signal.PLACE))
+        say(Table.COMFORT, 90 to 127)
+        assertNull("that is no position", car.place())
+        say(Table.COMFORT, 90 to 52)
+        val now = listOf(100, 101, 102, 103, 50, 51, 52)
+        assertEquals(now, car.place())
+        assertEquals("nothing is saved", 0f, tells(Signal.PLACE))
+        car.places = listOf(null, now)
+        assertEquals(2f, tells(Signal.PLACE))
+        say(Table.COMFORT, 88 to 52)
+        assertEquals("nearly there", 2f, tells(Signal.PLACE))
+        say(Table.COMFORT, 88 to 70)
+        assertEquals(0f, tells(Signal.PLACE))
+        assertEquals(listOf(rest(74 to 100, 75 to 101, 76 to 102, 77 to 103, 78 to 50, 79 to 51, 80 to 52)), orders(Signal.PLACE, 2))
+        assertTrue(orders(Signal.PLACE, 1).isEmpty())
+        assertTrue(orders(Signal.PLACE, 3).isEmpty())
+    }
+
+    @Test
+    fun `opens the cameras the car has`() {
+        say(Table.AVM, 0 to 0)
+        assertNull(tells(Signal.CAMERA_AROUND))
+        assertNull(tells(Signal.DASHCAM_PHOTO))
+        has(46 to 1, 25 to 1)
+        assertEquals(0f, tells(Signal.CAMERA_AROUND))
+        assertEquals(0f, tells(Signal.DASHCAM_CLIP))
+        assertEquals(listOf(camera(3, 1)), orders(Signal.CAMERA_AROUND, 1))
+        assertEquals(listOf(camera(13, 6)), orders(Signal.DASHCAM_PHOTO, 1))
+        assertEquals(listOf(camera(13, 3)), orders(Signal.DASHCAM_CLIP, 1))
+        assertTrue(orders(Signal.CAMERA_AROUND, 0).isEmpty())
+        car.forget(Table.AVM)
+        assertNull("the service for the cameras is gone", tells(Signal.CAMERA_AROUND))
+    }
+
+    @Test
+    fun `reads the sensors in front only while they are switched on`() {
+        say(Table.PARKING, 11 to 0, 9 to 1, 8 to 1, 12 to 1, 14 to 1, 15 to 5, 13 to 0)
+        assertEquals(listOf(0f, 0f, 2f, 3f), Signal.AHEAD.map { tells(it) })
+        assertEquals(1f, tells(Signal.PARKING))
+        say(Table.PARKING, 2 to 1, 15 to 6)
+        assertEquals("one is broken, one says something unknown", listOf(0f, null, null, 3f), Signal.AHEAD.map { tells(it) })
+        say(Table.PARKING, 9 to 0)
+        assertTrue((Signal.AHEAD + Signal.PARKING).none { it in car.tells(now) })
+        say(Table.PARKING, 9 to 1, 11 to 1)
+        assertTrue("only sensors behind", Signal.AHEAD.none { it in car.tells(now) })
+    }
+
+    @Test
+    fun `names the tyre only if the car tells them apart`() {
+        fun low() = Signal.TYRES.map { tells(it) }
+        say(Table.TYRES, 7 to 1, 8 to 1, 9 to 1, 2 to 1)
+        assertEquals("no lamp, no worry", listOf(0f, 0f, 0f, 0f), low())
+        say(Table.TYRES, 8 to 2)
+        assertEquals("the third one it counts is at the back on the right", listOf(0f, 0f, 0f, 1f), low())
+        assertEquals(1f, tells(Signal.WARN_TYRE))
+        say(Table.TYRES, 2 to 0)
+        assertEquals("the lamp alone does not say which", listOf(null, null, null, null), low())
+        say(Table.TYRES, 0 to 255, 1 to 255, 2 to 255, 3 to 255)
+        assertEquals("the same for all is no answer", listOf(null, null, null, null), low())
+    }
+
+    @Test
+    fun `reads the other lamps, the revs and the distance`() {
+        say(Table.BODY, 11 to 800, 10 to 48210, 65 to 2, 61 to 2, 62 to 1, 67 to 2, 63 to 1, 32 to 2, 76 to 0)
+        tells(Signal.RPM)
+        now += 5000
+        assertEquals(800f, tells(Signal.RPM))
+        assertEquals(48210f, tells(Signal.TOTAL))
+        assertEquals(
+            listOf(1f, 1f, 0f, 1f, 0f, 1f, null),
+            listOf(Signal.WARN_AIRBAG, Signal.WARN_ABS, Signal.WARN_STABILITY, Signal.WARN_GEARBOX, Signal.WARN_PARKING_BRAKE, Signal.WARN_WASHER, Signal.WARN_KEY).map { tells(it) },
+        )
+        say(Table.BODY, 11 to 0xFFFF, 10 to 0xFFFFFF)
+        assertNull(tells(Signal.RPM))
+        assertNull(tells(Signal.TOTAL))
     }
 }

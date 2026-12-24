@@ -90,7 +90,9 @@ class CarTest {
         car.set(Source.RADIO, Signal.GEAR, 1f)
         assertTrue(car.reverses)
         assertNull(car.warning)
-        for (signal in Signal.WARNINGS.reversed()) {
+        for (signal in Signal.MINOR) car.set(Source.RADIO, signal, 1f)
+        assertNull("washer fluid does not take over the home screen", car.warning)
+        for (signal in (Signal.WARNINGS - Signal.MINOR).reversed()) {
             car.set(Source.RADIO, signal, 1f)
             // The most serious one is always the one that is shown.
             assertEquals(signal, car.warning)
@@ -108,7 +110,7 @@ class CarTest {
     @Test
     fun `what is only read cannot be changed`() {
         val changes = Signal.entries.filter { it.changes }.map { it.kind }.toSet()
-        assertEquals(setOf(Signal.Kind.CLIMATE, Signal.Kind.SEATS, Signal.Kind.WINDOWS, Signal.Kind.MIRRORS, Signal.Kind.LIGHT), changes)
+        assertEquals(setOf(Signal.Kind.CLIMATE, Signal.Kind.SEATS, Signal.Kind.WINDOWS, Signal.Kind.MIRRORS, Signal.Kind.LIGHT, Signal.Kind.LOCKS, Signal.Kind.CAMERAS), changes)
         assertFalse(Signal.SPEED.changes || Signal.GEAR.changes || Signal.WARN_BRAKES.changes || Signal.DOOR_FL.changes)
     }
 }

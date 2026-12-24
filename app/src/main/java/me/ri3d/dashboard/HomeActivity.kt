@@ -245,15 +245,21 @@ class HomeActivity : Activity() {
         }
     }
 
-    private var reversed = false
+    /** The sensors that are looked at, or null. */
+    private var looks: List<Signal>? = null
 
-    /** Shows what is behind the car as long as it goes backwards. Whoever hides it is not shown it again before the next time. */
+    /**
+     * Shows what is behind the car as long as it goes backwards, and what is in front of it when the car asks for that.
+     * Whoever hides it is not shown it again before the next time.
+     */
     private fun rear() {
         val car = app.live.car
-        val now = car.reverses && car.knowsAny(Signal.SENSORS)
-        if (now == reversed || app.rescue) return
-        reversed = now
-        if (now) open(ReversePage(this)) else pile.find { it is ReversePage }?.let { close(it) }
+        val now = if (car.reverses) Signal.SENSORS else if (car.on(Signal.PARKING)) Signal.AHEAD else null
+        val wanted = now?.takeIf { car.knowsAny(it) }
+        if (wanted == looks || app.rescue) return
+        looks = wanted
+        pile.find { it is ReversePage }?.let { close(it) }
+        if (wanted != null) open(ReversePage(this, wanted === Signal.AHEAD))
     }
 
     /** Draws everything anew, for a change that reaches into every page: another theme, other units. */
