@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Which of the two services listens for songs: Android 5 and later, or 4.4. See live/MediaEar.kt. -->
+    <bool name="media_ear">true</bool>
+    <bool name="kitkat_ear">false</bool>
+</resources>

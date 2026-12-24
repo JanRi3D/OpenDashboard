@@ -1,5 +1,6 @@
 *.iml
 .gradle
+.kotlin
 /local.properties
 /.idea/caches
 /.idea/libraries
@@ -13,3 +14,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+# What the release is signed with
+keystore.properties
+*.jks
+*.keystore
+# Recordings from a car, see tools/adayo-record.ps1
+/radio-logs

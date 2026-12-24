@@ -1,0 +1,188 @@
+package me.ri3d.dashboard.live
+
+import kotlin.math.roundToInt
+
+/**
+ * Everything a car can tell, and what can be changed in it. The [key] is the name on the open interface,
+ * see docs/car-interface.md. Every value is a number: km, km/h, °C, %, bar, or 0 and 1.
+ * What never stands still has a [step]: less than that is not worth drawing the screen again.
+ */
+enum class Signal(val key: String, val kind: Kind, val step: Float = 0f) {
+    SPEED("speed", Kind.READ, .5f),
+    /** 0 P, 1 R, 2 N, 3 D, from 11 on the first, second … gear. */
+    GEAR("gear", Kind.READ),
+    RPM("rpm", Kind.READ, 50f),
+    COOLANT("coolant", Kind.READ),
+    FUEL("fuel", Kind.READ),
+    RANGE("range", Kind.READ),
+    RUNNING("running", Kind.READ),
+    INSIDE("inside", Kind.READ),
+    OUTSIDE("outside", Kind.READ),
+    VOLTAGE("voltage", Kind.READ),
+    USE("use", Kind.READ),
+    OIL("oil", Kind.READ),
+    TOTAL("total", Kind.READ),
+    FAULTS("faults", Kind.READ),
+
+    /** 1 is open. */
+    DOOR_FL("door.fl", Kind.READ),
+    DOOR_FR("door.fr", Kind.READ),
+    DOOR_RL("door.rl", Kind.READ),
+    DOOR_RR("door.rr", Kind.READ),
+    BOOT("door.boot", Kind.READ),
+    BONNET("door.bonnet", Kind.READ),
+
+    /** 1 is too low. */
+    TYRE_FL("tyre.fl", Kind.READ),
+    TYRE_FR("tyre.fr", Kind.READ),
+    TYRE_RL("tyre.rl", Kind.READ),
+    TYRE_RR("tyre.rr", Kind.READ),
+
+    /** Room behind the car, from left to right: 0 very close, 1 close, 2 some room, more is free. */
+    REAR_1("rear.1", Kind.READ),
+    REAR_2("rear.2", Kind.READ),
+    REAR_3("rear.3", Kind.READ),
+    REAR_4("rear.4", Kind.READ),
+
+    WARN_OIL("warn.oil", Kind.WARN),
+    WARN_BRAKES("warn.brakes", Kind.WARN),
+    WARN_COOLANT("warn.coolant", Kind.WARN),
+    WARN_STEERING("warn.steering", Kind.WARN),
+    WARN_BATTERY("warn.battery", Kind.WARN),
+    WARN_ENGINE("warn.engine", Kind.WARN),
+    WARN_TYRE("warn.tyre", Kind.WARN),
+
+    TEMP_LEFT("climate.left", Kind.CLIMATE),
+    TEMP_RIGHT("climate.right", Kind.CLIMATE),
+    /** 0 to 8. */
+    FAN("climate.fan", Kind.CLIMATE),
+    /** 0 face, 1 face and feet, 2 feet, 3 feet and window. */
+    AIR("climate.air", Kind.CLIMATE),
+    AUTO("climate.auto", Kind.CLIMATE),
+    COOL("climate.cool", Kind.CLIMATE),
+    MAX("climate.max", Kind.CLIMATE),
+    LOOP("climate.loop", Kind.CLIMATE),
+    FRONT("climate.front", Kind.CLIMATE),
+    REAR("climate.rear", Kind.CLIMATE),
+
+    /** 0 to 3 each. */
+    HEAT_LEFT("seat.left.heat", Kind.SEATS),
+    HEAT_RIGHT("seat.right.heat", Kind.SEATS),
+    VENT_LEFT("seat.left.cool", Kind.SEATS),
+    VENT_RIGHT("seat.right.cool", Kind.SEATS),
+    RUB_LEFT("seat.left.massage", Kind.SEATS),
+    RUB_RIGHT("seat.right.massage", Kind.SEATS),
+    /** Programme 0 to 3. */
+    PROGRAMME_LEFT("seat.left.programme", Kind.SEATS),
+    PROGRAMME_RIGHT("seat.right.programme", Kind.SEATS),
+    WHEEL("wheel.heat", Kind.SEATS),
+    WARM_ITSELF("seat.warm.auto", Kind.SEATS),
+    COOL_ITSELF("seat.cool.auto", Kind.SEATS),
+    ENTRY("seat.entry", Kind.SEATS),
+
+    /** 0 closed, 1 a little open, 2 open. */
+    WINDOW_FL("window.fl", Kind.WINDOWS),
+    WINDOW_FR("window.fr", Kind.WINDOWS),
+    WINDOW_RL("window.rl", Kind.WINDOWS),
+    WINDOW_RR("window.rr", Kind.WINDOWS),
+    ROOF("window.roof", Kind.WINDOWS),
+    /** 0 closed, 1 open. */
+    SHADE("window.shade", Kind.WINDOWS),
+    /** 0 folded, 1 out. */
+    MIRRORS("mirrors", Kind.MIRRORS),
+
+    /** RGB as one number. */
+    LIGHT_COLOR("light.color", Kind.LIGHT),
+    /** 0 to 100. */
+    LIGHT_LEVEL("light.level", Kind.LIGHT),
+    LIGHT_DASH("light.dashboard", Kind.LIGHT),
+    LIGHT_DOORS("light.doors", Kind.LIGHT),
+    LIGHT_ROOF("light.roof", Kind.LIGHT),
+    LIGHT_MUSIC("light.music", Kind.LIGHT),
+    LIGHT_WELCOME("light.welcome", Kind.LIGHT),
+    LIGHT_OUTSIDE("light.outside", Kind.LIGHT);
+
+    enum class Kind { READ, WARN, CLIMATE, SEATS, WINDOWS, MIRRORS, LIGHT }
+
+    /** Whether it can be changed, not only read. */
+    val changes get() = kind != Kind.READ && kind != Kind.WARN
+
+    companion object {
+        val DOORS = listOf(DOOR_FL, DOOR_FR, DOOR_RL, DOOR_RR, BOOT, BONNET)
+        val TYRES = listOf(TYRE_FL, TYRE_FR, TYRE_RL, TYRE_RR)
+        val WINDOWS = listOf(WINDOW_FL, WINDOW_FR, WINDOW_RL, WINDOW_RR)
+        val SENSORS = listOf(REAR_1, REAR_2, REAR_3, REAR_4)
+        val WARNINGS = entries.filter { it.kind == Kind.WARN }
+        private val byKey = entries.associateBy { it.key }
+
+        operator fun get(key: String): Signal? = byKey[key]
+    }
+}
+
+/** Where a value comes from. */
+enum class Source { RADIO, OBD, POSITION }
+
+/** What is known about the car. Each source keeps its own values, so that one can stand in for the other. */
+class Car(val allowed: (Source, Signal) -> Boolean = { _, _ -> true }, private val first: () -> Source = { Source.RADIO }) {
+    private val values = HashMap<Source, HashMap<Signal, Float>>()
+
+    /** Who speaks for a signal. Every picture asks for it dozens of times, so it is kept until [sort]. */
+    private val speakers = HashMap<Signal, Source?>()
+
+    /** Is a source set up at all? Without one the home screen shows the way to one. */
+    var hasSource = false
+
+    /** The source that answered last, for the page "Car data". */
+    fun from(signal: Signal): Source? {
+        if (signal !in speakers) speakers[signal] = order().firstOrNull { values[it]?.get(signal) != null && allowed(it, signal) }
+        return speakers[signal]
+    }
+
+    /** The settings have changed: another source could be the right one now. */
+    fun sort() = speakers.clear()
+
+    operator fun get(signal: Signal): Float? = from(signal)?.let { values[it]?.get(signal) }
+
+    /** Returns whether anybody could see the difference. */
+    fun set(source: Source, signal: Signal, value: Float?): Boolean {
+        val own = values.getOrPut(source) { HashMap() }
+        val old = if (value == null) own.remove(signal) else own.put(signal, value)
+        if (old == null || value == null) {
+            speakers -= signal
+            return old != value
+        }
+        return if (signal.step == 0f) old != value else (old / signal.step).roundToInt() != (value / signal.step).roundToInt()
+    }
+
+    /** What a source has said, whether it is used or not. */
+    fun said(source: Source): Map<Signal, Float> = values[source].orEmpty()
+
+    fun forget(source: Source) {
+        values.remove(source)
+        sort()
+    }
+
+    fun int(signal: Signal, default: Int = 0): Int = get(signal)?.toInt() ?: default
+
+    fun on(signal: Signal): Boolean = int(signal) > 0
+
+    /** The temperature to ask for, some degrees from here. 33 is what comes after 32: as warm as it gets. */
+    fun warmer(signal: Signal, by: Int): Int = (int(signal) + by).coerceIn(16, 33)
+
+    fun knows(signal: Signal): Boolean = get(signal) != null
+
+    fun knowsAny(signals: List<Signal>): Boolean = signals.any { knows(it) }
+
+    val speed: Float get() = get(Signal.SPEED) ?: 0f
+
+    /** Walking pace and less counts as standing: the speed of a position is never quite still. */
+    val moves: Boolean get() = speed >= 3f
+
+    val reverses: Boolean get() = int(Signal.GEAR) == 1
+
+    val warning: Signal? get() = Signal.WARNINGS.firstOrNull { on(it) }
+
+    private fun order(): List<Source> =
+        if (first() == Source.OBD) listOf(Source.OBD, Source.RADIO, Source.POSITION)
+        else listOf(Source.RADIO, Source.OBD, Source.POSITION)
+}
