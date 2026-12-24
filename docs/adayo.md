@@ -110,10 +110,11 @@ adb shell "su -c 'pm enable com.adayo.ac/com.adayo.ac.ACService'"
 This takes about ten minutes. The car is parked outside, not in a garage, because the engine runs for a part of it, and the
 parking brake stays on. There are two ways, and the first needs no computer:
 
-- **In OpenDashboard:** connect the car in *Settings > Car data > This car*, go through the list, and then *Settings >
-  Diagnostics > Save a report*. The report holds all numbers and the last ten changes of each, with the time. It goes to a
-  USB stick if one is plugged in and the radio lets apps write to it. Otherwise it is in the memory of the radio, in the
-  folder `OpenDashboard`: a file manager or `adb pull /sdcard/OpenDashboard` gets it out.
+- **In OpenDashboard** (2.0.1 or newer): connect the car in *Settings > Car data > This car* and go through the list. Where it
+  says **Report**, choose *Settings > Diagnostics > Save a report*. A report holds all numbers as they are at that moment, but
+  only the last ten changes of each, with the time. That is why there are two. More do no harm, each one is a file of its own.
+  They go to a USB stick if one is plugged in and the radio lets apps write to it. Otherwise they are in the memory of the
+  radio, in the folder `OpenDashboard`: a file manager or `adb pull /sdcard/OpenDashboard` gets them out.
 - **With a computer**, if the radio allows adb: `tools/adayo-record.ps1` leads through the list and writes down every change.
   What is typed before Enter becomes a note, for what the instruments say. The recording lands in the folder `radio-logs`.
 
@@ -127,6 +128,7 @@ The list, in this order. What the car does not have is left out.
 6. The other windows, each down and up: front right, rear left, rear right.
 7. Sunroof: tilt, open, close. Then the shade: open, close.
 8. Fold the mirrors with the button in the car, and fold them out.
+   **Report**, the first one, with everything closed again.
 9. Foot on the brake, engine still off: lever to R, N, D and back to P, two seconds each. With a manual gearbox: each gear.
 10. Lever in R, engine still off: somebody walks slowly past behind the car, from left to right. Then back to P.
 11. Start the engine. Write down what the instruments say: total distance, range, fuel, revs.
@@ -135,7 +137,9 @@ The list, in this order. What the car does not have is left out.
 14. Fan from lowest to highest, each direction of the air, A/C, recirculation, automatic, windscreen, rear window, off.
 15. Seats and steering wheel: heating, ventilation and massage through all levels, and off.
 16. Light in the cabin, in the radio's settings: another colour, brighter, darker, each part off and on, with the music.
-17. Engine off, ignition off.
+17. Engine still running: open all windows, the sunroof and the shade. Write down total distance, range, fuel and revs.
+    **Report**, the second one, while they are open and the engine runs. What the instruments say now belongs to it.
+18. Close everything. Engine off, ignition off.
 
 Also useful: which car it is, with engine and gearbox.
 

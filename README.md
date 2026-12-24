@@ -71,6 +71,10 @@ What appears depends on your car. Values it doesn’t report aren’t shown.
 **OpenDashboard changes nothing in the car until you allow it.** On ADAYO radios it only does so
 while the car stands still. It never changes brakes, steering or driving assistants.
 
+**The radio’s climate window:** Whenever the climate changes, ADAYO radios slide a window of their own
+over the screen. You can switch it off under **Settings › Car data › This car**. Switch it on again
+before you remove OpenDashboard, or it stays off.
+
 ## Make it yours
 
 - **Look:** Choose one of four arrangements and an accent colour under **Settings › Look**. The colours follow the time of day.
@@ -127,6 +131,7 @@ These parts come from others:
 
 - [Barlow](https://github.com/jpt/barlow) by the Barlow Project Authors, under the [SIL Open Font License 1.1](app/src/main/assets/fonts/OFL.txt). The bundled files are a smaller version, made with [`tools/fonts.py`](tools/fonts.py).
 - Some icons follow [Lucide](https://github.com/lucide-icons/lucide/blob/main/LICENSE) (ISC), [Feather](https://github.com/feathericons/feather/blob/main/LICENSE) (MIT) and [Material Icons](https://github.com/google/material-design-icons/blob/master/LICENSE) (Apache 2.0).
+- The colour tables for the cabin light on ADAYO radios, in [`AdayoCar.kt`](app/src/main/java/me/ri3d/dashboard/live/AdayoCar.kt), come from the maker’s own settings app.
 - The [Kotlin standard library](https://github.com/JetBrains/kotlin/blob/master/license/LICENSE.txt), under the Apache License 2.0.
 - Weather data by [Open-Meteo](https://open-meteo.com/en/license) and place names by [GeoNames](https://www.geonames.org), both under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 

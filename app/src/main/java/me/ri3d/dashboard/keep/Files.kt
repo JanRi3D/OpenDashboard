@@ -16,6 +16,7 @@ import me.ri3d.dashboard.HomeActivity
 import me.ri3d.dashboard.R
 import me.ri3d.dashboard.page.FilesPage
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.Executors
 import kotlin.math.max
@@ -84,7 +85,11 @@ object Files {
             val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(type).putExtra(Intent.EXTRA_TITLE, name)
             if (answers(home, intent) && home.ask(intent) { answer ->
                     val uri = answer?.data ?: return@ask
-                    write(home, name, content, R.string.saved_as, done) { text -> home.contentResolver.openOutputStream(uri, "w")!!.use { it.write(text.toByteArray()) } }
+                    write(home, name, content, R.string.saved_as, done) { text ->
+                        home.contentResolver.openOutputStream(uri, "w")!!.use { it.write(text.toByteArray()) }
+                        // Android or the user may have given it another name.
+                        of(home, uri).name
+                    }
                 }
             ) return
         }
@@ -97,24 +102,24 @@ object Files {
             val said = if (stick != null) R.string.saved_on_the_stick else if (folder == own) R.string.saved_in_folder else R.string.saved_as
             write(home, name, content, said, done) { text ->
                 folder.mkdirs()
-                File(folder, name).writeText(text)
+                folder.writeNew(name, text)
             }
         }
     }
 
-    private fun write(home: HomeActivity, name: String, content: () -> String, said: Int, done: () -> Unit, to: (String) -> Unit) {
+    private fun write(home: HomeActivity, name: String, content: () -> String, said: Int, done: () -> Unit, to: (String) -> String) {
         val text = content()
         worker.execute {
-            val works = try {
+            val saved = try {
                 to(text)
-                true
             } catch (e: Exception) {
                 Log.write("Files", "Could not write $name", e)
-                false
+                null
             }
             main.post {
-                home.hint(if (works) said else R.string.could_not_be_saved, name)
-                if (works) done()
+                if (saved == null) return@post home.hint(R.string.could_not_be_saved)
+                home.hint(said, saved)
+                done()
             }
         }
     }
@@ -203,4 +208,22 @@ object Files {
 
     private const val FOLDER = "OpenDashboard"
     private val FILE_SYSTEMS = setOf("vfat", "fuseblk", "ntfs", "exfat", "texfat", "tntfs", "ufsd", "ext4", "fuse", "sdfat", "sdcardfs")
+}
+
+/**
+ * Writes a new file into this folder and gives back its name. What has this name already stays as it is, and the new one
+ * gets a number, as in the window of Android.
+ */
+internal fun File.writeNew(name: String, text: String): String {
+    var file = File(this, name)
+    var number = 0
+    while (file.exists()) file = File(this, "${name.substringBeforeLast('.')} (${++number}).${name.substringAfterLast('.')}")
+    try {
+        file.writeText(text)
+    } catch (e: IOException) {
+        // Half a file helps nobody.
+        file.delete()
+        throw e
+    }
+    return file.name
 }
