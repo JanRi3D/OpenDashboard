@@ -28,7 +28,7 @@ For radios by ADAYO the translator is built in, see [ADAYO radios](adayo.md). Al
 
 | Name | Value |
 | --- | --- |
-| `speed` | km/h |
+| `speed` | km/h. Below 0 and above 300 counts as not known |
 | `gear` | 0 P, 1 R, 2 N, 3 D; 11, 12, 13 … for the first, second, third gear of a manual gearbox |
 | `rpm` | Engine speed, turns a minute |
 | `running` | 1 while the engine runs |

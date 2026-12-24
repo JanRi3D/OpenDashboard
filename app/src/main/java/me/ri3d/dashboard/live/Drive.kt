@@ -25,6 +25,12 @@ class Drive(private val store: SharedPreferences?) {
         km = store.getFloat("trip.km", 0f).toDouble()
         // A radio without a battery for its clock wakes up in the past.
         rest = ((now - store.getLong("trip.at", 0)) / 1000.0).takeIf { it >= 0 } ?: LONG
+        // Up to version 2.0.1, a parked car could count 461 km/h. The next trip begins anew then.
+        if (km * 3600 > seconds * Car.TOO_FAST) {
+            seconds = 0.0
+            km = 0.0
+            rest = LONG
+        }
         kept = km
     }
 

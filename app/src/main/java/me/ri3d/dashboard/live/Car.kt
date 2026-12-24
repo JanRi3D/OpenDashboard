@@ -145,6 +145,7 @@ class Car(val allowed: (Source, Signal) -> Boolean = { _, _ -> true }, private v
 
     /** Returns whether anybody could see the difference. */
     fun set(source: Source, signal: Signal, value: Float?): Boolean {
+        if (signal == Signal.SPEED && value != null && value !in 0f..TOO_FAST) return set(source, signal, null)
         val own = values.getOrPut(source) { HashMap() }
         val old = if (value == null) own.remove(signal) else own.put(signal, value)
         if (old == null || value == null) {
@@ -185,4 +186,9 @@ class Car(val allowed: (Source, Signal) -> Boolean = { _, _ -> true }, private v
     private fun order(): List<Source> =
         if (first() == Source.OBD) listOf(Source.OBD, Source.RADIO, Source.POSITION)
         else listOf(Source.RADIO, Source.OBD, Source.POSITION)
+
+    companion object {
+        /** km/h. Above this it is no speed: cars say with the highest number they have that they do not know, and a position can jump. */
+        const val TOO_FAST = 300f
+    }
 }

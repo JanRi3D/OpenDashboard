@@ -40,9 +40,21 @@ class AdayoCar {
     private val numbers = Array(Table.entries.size) { FloatArray(Table.entries[it].size) }
     private val spoke = BooleanArray(Table.entries.size)
 
-    /** km/h. Below 0 as long as the car does not say it. */
+    /**
+     * km/h. Below 0 as long as the car does not say it. A car that does not know sets all 13 bits, which is 460.74 km/h.
+     * The service only knows that sign with 16 bits, and passes this one on as if it were a speed.
+     */
     @Volatile
     var speed = -1f
+        set(value) {
+            heard = value
+            field = if (value < Car.TOO_FAST) value else -1f
+        }
+
+    /** The speed as the service says it, for a report. */
+    @Volatile
+    private var heard = -1f
+
     /** Volts of the 12-volt battery, or 0. */
     var volts = 0f
     /** When the engine began to run, or 0 while it does not. */
@@ -314,7 +326,7 @@ class AdayoCar {
     @Synchronized
     fun asText(): String = buildString {
         fun short(value: Float) = if (value % 1 == 0f) value.toInt().toString() else value.toString()
-        appendLine("  Speed $speed, volts $volts")
+        appendLine("  Speed $heard, volts $volts")
         for (table in Table.entries) {
             appendLine("  $table" + if (spoke[table.ordinal] || table == HAS) "" else ", not heard of yet")
             for ((i, row) in numbers[table.ordinal].toList().chunked(10).withIndex()) appendLine("    %3d  ".format(i * 10) + row.joinToString(" ") { short(it) })

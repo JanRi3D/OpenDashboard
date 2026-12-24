@@ -13,7 +13,7 @@ One tap on the large button starts Android Auto.
 It comes in English and German, has no ads and needs no account. The APK is about 0.4 MB.
 
 > [!NOTE]
-> Version 2 hasn’t been tried in a car yet. So far it has only run on emulators with Android 4.1 and 17.
+> Version 2 is new. It has run on emulators with Android 4.1 and 17 and in one parked car with an ADAYO radio, but hasn’t been tried on the road yet.
 
 [Screenshots](#screenshots) · [Getting started](#getting-started) · [Connect your car](#connect-your-car) · [Make it yours](#make-it-yours) · [Troubleshooting](#troubleshooting) · [Known issues](#known-issues) · [Building](#building)
 

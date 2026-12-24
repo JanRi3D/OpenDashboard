@@ -26,6 +26,19 @@ class CarTest {
     }
 
     @Test
+    fun `a speed that no car reaches is none`() {
+        car.set(Source.OBD, Signal.SPEED, 50f)
+        for (speed in listOf(460.74f, 301f, -1f)) {
+            car.set(Source.RADIO, Signal.SPEED, 30f)
+            car.set(Source.RADIO, Signal.SPEED, speed)
+            assertEquals(50f, car.speed, 0f)
+        }
+        car.set(Source.OBD, Signal.SPEED, 1000f)
+        assertFalse(car.knows(Signal.SPEED))
+        assertFalse(car.moves)
+    }
+
+    @Test
     fun `another source steps in when one falls silent`() {
         car.set(Source.RADIO, Signal.FUEL, 60f)
         car.set(Source.OBD, Signal.FUEL, 58f)

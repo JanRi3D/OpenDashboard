@@ -8,7 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The numbers in here are made up after the maker's own apps. None of them was recorded in a car. */
+/** The numbers in here are made up after the maker's own apps. Only the speed that is none was seen in a car. */
 class AdayoCarTest {
     private val car = AdayoCar()
     private var now = 1000L
@@ -45,6 +45,21 @@ class AdayoCarTest {
         assertEquals(14.1f, tells(Signal.VOLTAGE))
         car.forget()
         assertEquals(emptyMap<Signal, Float>(), car.tells(now))
+    }
+
+    @Test
+    fun `a car that does not know its speed is not fast`() {
+        // Parked, on 24 December 2026: 461 km/h. That is 13 bits, all of them set, in steps of 0.05625.
+        car.speed = 0x1FFF * .05625f
+        assertNull(tells(Signal.SPEED))
+        for ((lever, stands) in listOf(7 to true, 6 to false, 4 to false, 0 to false)) {
+            say(Table.BODY, 1 to lever)
+            assertEquals("lever $lever", stands, car.stands)
+        }
+        assertTrue("460.7" in car.asText())
+        car.speed = 0x320 * .05625f
+        assertEquals(45f, tells(Signal.SPEED))
+        assertFalse(car.stands)
     }
 
     @Test

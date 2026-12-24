@@ -8,7 +8,8 @@ to it. So does OpenDashboard. Nothing has to be installed for it, and on every o
 - `live/AdayoLink.kt` speaks with the service, and switches the maker's window for the climate on and off.
 
 **State: 24 December 2026.** Everything below was read out of the maker's apps, and tried with the maker's own service on
-an emulator, with a made-up car behind it. It has not been in a car yet. What only the car can tell is marked with a **?**.
+an emulator, with a made-up car behind it. That evening it ran in a car for the first time, parked and only reading. What
+only the car can tell is marked with a **?**.
 
 ## What this radio has
 
@@ -17,7 +18,7 @@ column is what the car must have been built with; the radio remembers that in th
 
 | In OpenDashboard | Number | Means | Only with |
 | --- | --- | --- | --- |
-| `speed` | call 11 | km/h, below 0 is unknown | |
+| `speed` | call 11 | km/h in steps of 0.05625, below 0 is unknown. So is 460.74, seen in a parked car: all 13 bits are set. The service only knows that sign with 16 bits, and passes this one on | |
 | `gear` | `BODY` 1 | 7 P, 6 R, 5 N, 4 D. What a manual gearbox says is open **?** | |
 | `running` | `BODY` 11 | The engine turns if this is not 0 | not electric, `HAS` 37 |
 | `fuel` | `BODY` 13 | A bare number, taken for % **?** | |

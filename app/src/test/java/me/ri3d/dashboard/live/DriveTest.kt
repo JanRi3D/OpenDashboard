@@ -87,6 +87,22 @@ class DriveTest {
     }
 
     @Test
+    fun `a trip that was too fast to be true is forgotten`() {
+        val store = memory()
+        Drive(store).run {
+            begin(now)
+            go(461f, 420)
+        }
+        val again = Drive(store).apply { begin(now) }
+        assertNull(again.trip)
+        // The time it stands before it leaves does not belong to the new one.
+        again.go(0f, 600)
+        again.go(60f, 60)
+        assertEquals(60, again.trip!!.seconds)
+        assertEquals(60f, again.trip!!.average, .1f)
+    }
+
+    @Test
     fun `a clock in the past begins a new trip`() {
         val store = memory()
         Drive(store).run {
